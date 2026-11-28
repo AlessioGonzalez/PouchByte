@@ -1051,3 +1051,30 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .ws-piece p{font-weight:600}
 @media (max-width:520px){ .wscard{grid-template-columns:84px minmax(0,1fr) auto} }
 @media (prefers-reduced-motion:reduce){ .shop .pc{transition:none} }
+
+/* ---------- Caza el bug, revisión y Pruébalo ---------- */
+.ex-kind.bug{background:color-mix(in srgb, var(--heart) 14%, transparent);color:color-mix(in srgb, var(--heart) 70%, var(--ink))}
+.ex-kind.review{background:color-mix(in srgb, var(--gem) 14%, transparent);color:color-mix(in srgb, var(--gem) 70%, var(--ink))}
+.ex-kind.bug svg,.ex-kind.review svg{width:13px;height:13px}
+.bugcode{display:flex;flex-direction:column;padding:8px 0;border-radius:var(--r);background:var(--code-bg);border:1px solid var(--code-border);overflow-x:auto}
+.bugline{display:flex;align-items:baseline;gap:12px;width:100%;min-height:34px;padding:4px 14px 4px 8px;border:0;border-left:3px solid transparent;background:none;color:var(--code-fg);text-align:left;font:450 .9375rem/1.55 var(--f-mono);white-space:pre;cursor:pointer}
+.bugline .ln{width:1.6em;flex:none;text-align:right;color:var(--code-ln);font-size:.8125rem}
+.bugline code{font:inherit;background:none;padding:0;color:inherit}
+.bugline:hover:not(:disabled){background:var(--code-chrome);border-left-color:var(--code-ln)}
+.bugline:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.bugline:disabled{cursor:default}
+.bugline.found{background:color-mix(in srgb, var(--bad) 22%, transparent);border-left-color:var(--bad)}
+.bugline.fixed{background:color-mix(in srgb, var(--ok) 22%, transparent);border-left-color:var(--ok)}
+.bugline.nope{animation:shake .35s}
+.bugfix{display:flex;flex-direction:column;gap:6px}
+.opts.review .opt{align-items:flex-start}
+.opts.review pre.t{margin:0;font:450 .8125rem/1.5 var(--f-mono);white-space:pre;overflow-x:auto;text-align:left;max-width:100%}
+.codebtns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.codebtns .copybtn{position:static}
+.copybtn.try{display:inline-flex;align-items:center;gap:4px}
+.copybtn.try svg{width:13px;height:13px}
+@media (max-width:700px){ .codebtns{position:static;align-self:flex-end} }
+@media (prefers-reduced-motion:reduce){ .bugline.nope{animation:none} }
+/* Sin ligaduras en el código: quien aprende tiene que ver >= y != tal como se escriben, no ≥ ni ≠.
+   !important: las reglas con font: abreviado (más específicas) las vuelven a activar. */
+:is(code,pre,kbd,.mono,.code,.opt.mono,.bugline,.runin,.cm-editor,.chip,.line-in,.blank-in,.hex),:is(code,pre,.mono,.code,.opt.mono,.bugline,.cm-editor,.chip) *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}

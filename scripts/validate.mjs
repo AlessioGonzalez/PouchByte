@@ -96,6 +96,17 @@ for (const course of courses) {
         if (e.t === 'order' && (!Array.isArray(e.w) || e.w.length < 2)) err(we, 'order sin piezas');
         if (e.t === 'order' && !e.q) err(we, 'order sin pregunta');
         if (e.t === 'type' && (!Array.isArray(e.a) || !e.a.length)) err(we, 'type sin respuestas');
+        if (!['mc', 'out', 'fill', 'order', 'type', 'bug', 'review'].includes(e.t)) err(we, `tipo desconocido: ${e.t}`);
+        // Caza el bug: una línea mal (line) y sus arreglos (el correcto primero, ninguno igual a la línea con el bug).
+        if (e.t === 'bug') {
+          const lines = String(e.c || '').split('\n');
+          if (!e.q || !(Number.isInteger(e.line) && e.line >= 0 && e.line < lines.length)) err(we, 'bug sin pregunta o con line fuera del código');
+          else if (!Array.isArray(e.o) || e.o.length < 3 || new Set(e.o).size !== e.o.length) err(we, 'bug: 3 o más arreglos distintos');
+          else if (e.o.includes(lines[e.line])) err(we, 'bug: un arreglo es igual a la línea con el bug');
+        }
+        // Revisión: código que funciona y 3 o 4 versiones, la mejor primero; ninguna igual al original.
+        if (e.t === 'review' && (!e.q || !e.c || !Array.isArray(e.o) || e.o.length < 3 || e.o.length > 4 || new Set(e.o).size !== e.o.length || e.o.includes(e.c)))
+          err(we, 'review: pregunta, código y 3 o 4 versiones distintas del original');
       });
     });
   }

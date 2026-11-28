@@ -9,6 +9,10 @@
   S.fill = (c, o, e, q = '') => ({ t: 'fill', q, c, o, e });
   S.ord = (q, w, x, e) => ({ t: 'order', q, w, x, e });
   S.typ = (q, c, a, e) => ({ t: 'type', q, c, a: Array.isArray(a) ? a : [a], e });
+  // Caza el bug: c con UNA línea mal (line, desde 0); o: arreglos de esa línea, el correcto primero; out: lo que muestra arreglado.
+  S.bug = (q, c, line, o, e, out = '') => ({ t: 'bug', q, c, line, o, e, out });
+  // Revisión: c funciona pero se puede mejorar; o: versiones del código, la mejor primero.
+  S.review = (q, c, o, e) => ({ t: 'review', q, c, o, e });
   // Escribir un programa entero en el editor (day.lab). tests: [{ in: entrada, out: salida exacta }]; sol: una solución.
   S.code = (q, start, tests, sol, e) => ({ t: 'code', q, start, tests, sol, e });
   S.addCourse = (course, locale, data) => {

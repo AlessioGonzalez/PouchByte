@@ -18,10 +18,15 @@ async function start(page) {
 async function answer(page, right) {
   const lesson = page.locator('#lesson');
   const raw = await lesson.getAttribute('data-sol');
-  const { t, sol } = JSON.parse(raw);
+  const { t, sol, line } = JSON.parse(raw);
   if (t === 'order') {
     if (right) for (const w of sol) await page.locator('#bank .chip:not(.used)').filter({ hasText: exact(w) }).first().click();
     else await page.locator('[data-act="skip"]').click();
+  } else if (t === 'bug') {
+    // Primero, si se pide mal, una línea que no es; después la buena y el arreglo.
+    await page.locator(`[data-bugline="${line}"]`).click();
+    const n = await page.locator('#bugfix [data-opt]').count();
+    await page.locator(`#bugfix [data-opt="${right ? sol : (sol + 1) % n}"]`).click();
   } else if (t === 'run') {
     await page.locator('#runIn').fill(right ? sol : 'x = (');
   } else if (t === 'type') {
@@ -33,7 +38,8 @@ async function answer(page, right) {
   const btn = page.locator('#checkBtn');
   if (await btn.getAttribute('data-act') === 'check') await btn.click();
   // Un programa se ejecuta de verdad: la primera vez, Python tarda unos segundos en cargarse.
-  await expect(btn).toHaveAttribute('data-act', 'next', { timeout: t === 'run' ? 30000 : 5000 });
+  // Los programas y las secciones de predecir se ejecutan de verdad: la primera vez, Python tarda unos segundos.
+  await expect(btn).toHaveAttribute('data-act', 'next', { timeout: 30000 });
   await btn.click();
   // Espera a que cambie la sección o a que aparezca la pantalla final.
   await expect.poll(async () => (await page.locator('.done-screen').count()) > 0 || (await lesson.getAttribute('data-sol')) !== raw
@@ -272,4 +278,35 @@ test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade 
   }
   await expect(page.locator('.shop .pc.on')).toHaveCount(1);
   await expect(page.locator('.wsproj.done')).toHaveCount(1);
+});
+
+test('13. Caza el bug: tocar una línea buena no corrige; la del error muestra los arreglos', async ({ page }) => {
+  await start(page);
+  await page.goto('/?e2e=1#day-1-practice');
+  await page.locator('.level.current [data-start]').click();
+  const lesson = page.locator('#lesson');
+  for (let i = 0; i < 12; i++) {
+    const { t, line } = JSON.parse(await lesson.getAttribute('data-sol'));
+    if (t === 'bug') {
+      const other = line === 0 ? 1 : 0;
+      await page.locator(`[data-bugline="${other}"]`).click();
+      await expect(page.locator('#bugfix')).toBeHidden();
+      await page.locator(`[data-bugline="${line}"]`).click();
+      await expect(page.locator('#bugfix')).toBeVisible();
+      return;
+    }
+    await answer(page, true);
+  }
+  throw new Error('el nivel 1 no tiene caza el bug');
+});
+
+test('14. Pruébalo: un ejemplo de la guía se abre en el editor y se ejecuta', async ({ page }) => {
+  test.setTimeout(60000);
+  await start(page);
+  await page.goto('/?e2e=1#day-1-guide');
+  await page.locator('.copybtn.try').first().click();
+  await expect(page.locator('#editor .cm-content')).toBeVisible();
+  await expect(page.locator('[data-act="code-check"]')).toHaveCount(0);
+  await page.locator('[data-act="code-run"]').click();
+  await expect(page.locator('#outpanel .runstate.ok')).toBeVisible({ timeout: 45000 });
 });

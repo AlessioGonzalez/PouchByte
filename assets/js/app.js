@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.13.0';
+const VERSION = '4.14.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -322,6 +322,7 @@ function parseHash() {
   let m;
   if (h === 'taller') return { v: 'workshop' };
   if ((m = h.match(/^taller-([a-z]+)-(\d)$/))) return { v: 'code', ws: { pid: m[1], s: Math.max(0, +m[2] - 1) } };
+  if ((m = h.match(/^day-(\d+)-try-(\d+)$/))) return { v: 'code', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), tryI: +m[2] };
   if ((m = h.match(/^day-(\d+)-code-(\d+)$/))) return { v: 'code', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), i: +m[2] };
   if ((m = h.match(/^day-(\d+)(?:-(guide|practice))?$/))) return { v: 'day', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), tab: m[2] || null };
   if (h === 'courses' || h === 'profile' || h === 'kibi') return { v: h };
@@ -532,7 +533,7 @@ function renderDay() {
     h += `<div class="readbar" aria-hidden="true"><i></i></div><div class="guide">${day.guide.map((s, i) => `<section class="gsec ${s.real ? 'real' : ''}">
       <h2>${esc(s.h)}${s.real ? `<span class="tag-real">${I.bulb}${t('day.real')}</span>` : ''}</h2>
       ${s.p.map(p => `<p>${rich(p)}</p>`).join('')}
-      ${s.code ? `<div class="codewrap">${codeBlock(s.code, c)}<button class="copybtn" data-copy="${d}:${i}">${t('day.copy')}</button></div>` : ''}</section>`).join('')}
+      ${s.code ? `<div class="codewrap">${codeBlock(s.code, c)}<div class="codebtns"><button class="copybtn" data-copy="${d}:${i}">${t('day.copy')}</button><button class="copybtn try" data-go="day-${d + 1}-try-${i}">${I.play}${t('try.btn')}</button></div></div>` : ''}</section>`).join('')}
       ${(day.lab || []).map((ex, i) => `<section class="labcard"><span class="ex-kind write">${I.code}${t('code.kind')}</span><h2>${t('code.title')}</h2><p>${rich(ex.q)}</p>
         <button class="btn" data-go="${dayHash(d)}-code-${i}">${I.code}${t('code.open')}</button></section>`).join('')}
       <div class="guide-end">${kibi('happy', 64)}<p>${t('day.guideEnd')}</p><button class="btn primary" data-go="${dayHash(d, 'practice')}">${I.target}${t('day.startPractice')}</button></div></div>
@@ -562,8 +563,29 @@ const CM_SRC = 'assets/vendor/codemirror-6.44.2.js';
 const SYMBOLS = ['(', ')', '[', ']', '{', '}', ':', ';', '"', "'", '=', '<', '>', '\t'];
 let cm = null, cmLoad = null, cmPending = null, draftTimer = 0;
 const labKey = (c, d, i) => `${c}:${dayId(c, d)}:lab:${i}`;
-const labEx = () => { if (route.ws) return wsReady() ? wsExercise(route.ws.pid, route.ws.s) : null; const day = dayData(route.d); return day && day.lab ? day.lab[route.i] : null; };
-const curLabKey = () => (route.ws ? wsKey(S.course, route.ws.pid, route.ws.s) : labKey(S.course, route.d, route.i));
+const labEx = () => {
+  if (route.ws) return wsReady() ? wsExercise(route.ws.pid, route.ws.s) : null;
+  const day = dayData(route.d);
+  if (route.tryI !== undefined) { const g = day && day.guide[route.tryI]; return g && g.code ? { q: t('try.q'), start: runnable(g.code, S.course), tests: [], sol: '', e: '', h: g.h } : null; }
+  return day && day.lab ? day.lab[route.i] : null;
+};
+// Los ejemplos de Java y C++ de la guía suelen ser fragmentos: se meten en un programa completo para poder ejecutarlos.
+// Las definiciones (clases y funciones, que empiezan en la columna 0) van fuera de main.
+function runnable(code, lang) {
+  if (lang === 'java' ? /class\s+Main\b/.test(code) : lang === 'cpp' ? /\bmain\s*\(/.test(code) : true) return code;
+  const DEF = lang === 'java' ? /^(static |class |interface |record |enum |public class )/ : /^(class |struct |enum |template)|^(?!(if|for|while|switch|else|return)\b)[\w:<>]+[\s*&]+\w+\([^;]*\)\s*(const\s*)?\{$/;
+  const defs = [], body = []; let inDef = false;
+  for (const l of code.split('\n')) {
+    if (!inDef && DEF.test(l)) inDef = true;
+    (inDef ? defs : body).push(l);
+    if (inDef && /^\};?$/.test(l)) inDef = false;
+  }
+  const inner = body.map(l => (l ? '        ' + l : l)).join('\n'), outer = defs.map(l => (l ? '    ' + l : l)).join('\n');
+  return lang === 'java'
+    ? `import java.util.*;\n\npublic class Main {\n${outer ? outer + '\n\n' : ''}    public static void main(String[] args) {\n${inner}\n    }\n}\n`
+    : `#include <iostream>\n#include <string>\n#include <vector>\n#include <map>\n#include <algorithm>\n\n${defs.length ? defs.join('\n') + '\n\n' : ''}int main() {\n${body.map(l => (l ? '    ' + l : l)).join('\n')}\n    return 0;\n}\n`;
+}
+const curLabKey = () => (route.ws ? wsKey(S.course, route.ws.pid, route.ws.s) : route.tryI !== undefined ? `${S.course}:${dayId(S.course, route.d)}:try:${route.tryI}` : labKey(S.course, route.d, route.i));
 function loadCM() {
   if (window.NibbleCM) return Promise.resolve(window.NibbleCM);
   return cmLoad || (cmLoad = new Promise((ok, ko) => {
@@ -591,15 +613,15 @@ function renderCode() {
     ? `<header class="dayhead"><div class="top"><button class="crumb" data-go="taller">${I.left}${t('ws.title')}</button></div>
       <p class="eyebrow">${esc(wt('w.' + ex.f.w.id))} · ${t('ws.step', { n: ex.s + 1, m: ex.f.p.steps.length })}</p><h1>${esc(wt('p.' + ex.f.p.id))}</h1><p class="lead">${rich(ex.q)}</p></header>`
     : `<header class="dayhead"><div class="top"><button class="crumb" data-go="${dayHash(d, 'guide')}">${I.left}${esc(dayData(d).t)}</button></div>
-      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t('code.kind')}</p><h1>${t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>`;
+      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t(ex.h ? 'try.btn' : 'code.kind')}</p><h1>${ex.h ? esc(ex.h) : t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>`;
   return `<div class="wrap codeview">${head}
-    ${ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>
+    ${ex.tests.length && ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}${ex.tests.length ? `<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>` : ''}
     ${route.ws ? `<section class="hints" id="hints">${hintsHTML(ex, curLabKey())}</section>` : ''}
     <div class="editor" id="editor"><p class="editor-msg">${t('code.loading')}</p></div>
     <div class="symbar" role="toolbar" aria-label="${t('code.symbols')}">${SYMBOLS.map(s => `<button type="button" data-sym="${esc(s)}" aria-label="${s === '\t' ? t('code.tab') : esc(s)}">${s === '\t' ? '⇥' : esc(s)}</button>`).join('')}</div>
     <div class="code-actions"><small class="mono" id="draftNote" aria-live="polite">${P.draft(S, curLabKey()) !== null ? t('code.saved') : ''}</small>
       <button class="btn ghost" data-act="code-reset">${t('code.reset')}</button>
-      ${canRun ? `<button class="btn ghost" data-act="code-check">${I.check}${t('code.check')}</button><button class="btn primary" data-act="code-run">${I.play}${t('code.run')}</button>`
+      ${canRun ? `${ex.tests.length ? `<button class="btn ghost" data-act="code-check">${I.check}${t('code.check')}</button>` : ''}<button class="btn primary" data-act="code-run">${I.play}${t('code.run')}</button>`
         : `<button class="btn primary" disabled data-soon title="${t('code.soon')}">${I.play}${t('code.run')}<small>${t('code.soon')}</small></button>`}</div>
     <section class="outpanel" id="outpanel" aria-live="polite"><h2>${t('code.output')}</h2><p>${canRun ? t('run.hint') : t('code.outputSoon')}</p>${server ? `<p class="note">${t(Store.user ? 'run.srv.note' : 'run.srv.auth')}</p>` : ''}</section></div>`;
 }
@@ -706,7 +728,7 @@ async function runCode(check) {
   setOut(`<p class="runstate busy">${t(server ? 'run.srv.running' : 'run.running')}</p>`);
   try {
   if (!check) {
-    const t0 = performance.now(), r = await run(code, ex.tests[0].in || ''), ms = Math.round(performance.now() - t0);
+    const t0 = performance.now(), r = await run(code, (ex.tests[0] && ex.tests[0].in) || ''), ms = Math.round(performance.now() - t0);
     setOut(`<p class="runstate ${r.type ? 'bad' : 'ok'}">${r.type ? t('run.failed') : t('run.done', { ms })}</p>${r.out ? preOut(r.out, 'stdout') : ''}${r.err ? preOut(r.err, 'stderr') : ''}
       ${r.cut ? `<p class="note">${t('run.cut')}</p>` : ''}${r.type ? errHelp(r) : r.out ? '' : `<p class="note">${t('run.empty', { fn: py ? 'print()' : S.course === 'javascript' ? 'console.log()' : S.course === 'java' ? 'System.out.println()' : 'std::cout' })}</p>`}${server && r.remaining !== undefined ? `<p class="note">${t('run.srv.left', { n: r.remaining })}</p>` : ''}`);
   } else {
@@ -1284,14 +1306,32 @@ const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(se
 function addPrograms(list, d, m) {
   const progs = window.NibblePractice && NibblePractice.programs ? NibblePractice.programs(CUR.course, d + 1, m, Math.random, t) : [];
   if (!progs.length) return list;
-  const out = list.slice(0, list.length - progs.length), step = Math.max(2, Math.floor(list.length / (progs.length + 1)));
+  // Hace hueco quitando secciones del final, pero nunca un "caza el bug" ni una revisión.
+  const out = list.slice();
+  for (let n = progs.length, i = out.length - 1; n > 0 && i >= 0; i--) if (out[i].t !== 'bug' && out[i].t !== 'review') { out.splice(i, 1); n--; }
+  const step = Math.max(2, Math.floor(list.length / (progs.length + 1)));
   progs.forEach((ex, i) => out.splice(Math.min(out.length, step * (i + 1) - 1 + i), 0, ex));
+  return out;
+}
+// Pone un "caza el bug" y, si both, una revisión en lugar de secciones de elegir generadas (las de escribir se quedan).
+function addSpecial(list, d, both) {
+  if (!window.NibblePractice || !NibblePractice.special) return list;
+  const out = list.slice();
+  const put = (ex, from) => {
+    if (!ex) return;
+    // Primero una de elegir generada; si no hay (las de elegir son del temario), una de escribir generada.
+    const free = x => x.gen && x.t !== 'run' && x.t !== 'bug' && x.t !== 'review';
+    const tries = [(x, j) => j >= from && free(x) && x.t !== 'type', x => free(x) && x.t !== 'type', (x, j) => j >= from && free(x), free];
+    for (const f of tries) { const i = out.findIndex(f); if (i >= 0) { out[i] = ex; return; } }
+  };
+  put(NibblePractice.special(CUR.course, d + 1, 'bug', Math.random, t), 2);
+  if (both) put(NibblePractice.special(CUR.course, d + 1, 'review', Math.random, t), 4);
   return out;
 }
 function buildLevel(d, k, replay) {
   const days = CUR.data.days, own = days[d].x.slice(0, RETO), n = sectionsOf(k);
   const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}`));
-  if (k === RETO) return addPrograms(mixSections([...shuffle(own.slice(), rnd).slice(0, 3), ...fresh(d, 8)], n - 1), d, 1).concat(days[d].x[RETO]);
+  if (k === RETO) return addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, 3), ...fresh(d, 8)], n - 1), d, false), d, 1).concat(days[d].x[RETO]);
   /* Cada nivel: su práctica del día (x[k], que solo sale en este nivel), 1 o 2 de repaso de días
      anteriores (un trozo distinto para cada nivel) y el resto, ejercicios nuevos generados al azar
      sobre los temas ya vistos (practice.js): no se repiten entre niveles ni al volver a jugar. */
@@ -1304,7 +1344,7 @@ function buildLevel(d, k, replay) {
   rev.forEach((ex, i) => list.splice(2 + i * 3, 0, ex));
   // Si el generador no está disponible, completa con las demás prácticas del día.
   if (list.length < n) list.push(...[0, 2, 4, 6, 1, 3, 5].map(j => own[(k + j) % RETO]));
-  return addPrograms(mixSections(list, n, k % 2 === 1), d, n >= 8 ? 3 : 2);
+  return addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2);
 }
 // Ejercicios nuevos del generador; los temas con menos aciertos salen más a menudo.
 const fresh = (d, count) => (window.NibblePractice ? window.NibblePractice.generate(CUR.course, d + 1, count, Math.random, t, P.weak(S, CUR.course).map(w => w.day)) : []);
@@ -1349,6 +1389,23 @@ function setBar(shine) {
   L.prog = p;
 }
 const isMono = s => !/\s/.test(s) || s.includes('(');
+// Predice: en Python y JavaScript, la salida que escribes se comprueba ejecutando el código de verdad.
+const canPredict = () => S.course === 'python' || S.course === 'javascript';
+// Caza el bug: cada línea es un botón; al tocar la buena aparecen los arreglos.
+function bugHTML(ex) {
+  const lines = ex.c.split('\n');
+  return `${ex.out ? `<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.out)}</pre></div>` : ''}
+    <p class="hint">${t('ex.bugPick')}</p><div class="bugcode code" role="group" aria-label="${t('ex.bugPick')}">${lines.map((l, i) => `<button class="bugline" data-bugline="${i}" aria-label="${t('ex.bugLine', { n: i + 1 })}"><span class="ln">${i + 1}</span><code>${hl(l, L.course) || ' '}</code></button>`).join('')}</div>
+    <div class="bugfix" id="bugfix" hidden><p class="hint">${t('ex.bugFix')}</p><div class="opts" role="group">${ex.opts.map((o, i) => `<button class="opt mono" data-opt="${i}"><span class="k">${i + 1}</span><span class="t">${esc(o.t.trim())}</span></button>`).join('')}</div></div>`;
+}
+function pickBugLine(i) {
+  const ex = L && L.queue[0]; if (!ex || ex.t !== 'bug' || L.phase !== 'answer') return;
+  const b = LS.querySelector(`[data-bugline="${i}"]`);
+  if (i !== ex.line) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); sfx('bad'); toast(t('ex.bugNotHere')); return; }
+  ex.found = true; b.classList.add('found'); LS.querySelectorAll('.bugline').forEach(x => { x.disabled = true; });
+  const f = $('#bugfix'); f.hidden = false; f.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  const first = f.querySelector('[data-opt]'); if (first) first.focus();
+}
 // Programa: enunciado, salida esperada y un cuadro de código; se corrige ejecutándolo (Pyodide o sandbox.html).
 function runHTML(ex) {
   return `<div class="ex-tags"><span class="ex-sec">${t('ex.section', { n: ex.pos + 1, m: L.total })}</span>${ex.retry ? `<span class="ex-kind">${t('ex.retryTag')}</span>` : ''}
@@ -1362,10 +1419,13 @@ function exHTML(ex) {
   const isRetoQ = L.mode === 'reto' && ex.src === dayData(L.d).x[RETO];
   const write = ex.t === 'type', inp = cls => `<input class="${cls}" id="typeIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${t('ex.answer')}">`;
   let h = `<div class="ex-tags"><span class="ex-sec">${t('ex.section', { n: ex.pos + 1, m: L.total })}</span>${ex.retry ? `<span class="ex-kind">${t('ex.retryTag')}</span>` : ''}`;
-  h += isRetoQ ? `<span class="ex-kind">${I.crown}${t('node.reto')}</span>` : `<span class="ex-kind ${write ? 'write' : 'pick'}">${write ? I.code : I.target}${t(write ? 'ex.kind.write' : 'ex.kind.pick')}</span>`;
+  const predict = write && ex.line === 'out' && !!ex.c && canPredict();
+  const kind = ex.t === 'bug' ? ['bug', I.search, 'ex.kind.bug'] : ex.t === 'review' ? ['review', I.check, 'ex.kind.review'] : predict ? ['write', I.play, 'ex.kind.predict'] : write ? ['write', I.code, 'ex.kind.write'] : ['pick', I.target, 'ex.kind.pick'];
+  h += isRetoQ ? `<span class="ex-kind">${I.crown}${t('node.reto')}</span>` : `<span class="ex-kind ${kind[0]}">${kind[1]}${t(kind[2])}</span>`;
   h += `</div><div class="ex-head">${kibi('idle', 56)}<h2 class="ex-q">${rich(ex.q || t('ex.q.' + ex.t))}</h2></div>`;
-  if (ex.c) h += codeBlock(ex.c, L.course, ex.t === 'fill' ? `<span class="blank" id="blank">&nbsp;</span>` : write && !ex.line ? inp('blank-in') : '');
-  if (ex.t === 'mc' || ex.t === 'out') h += `<div class="opts" role="group">${ex.opts.map((o, i) => `<button class="opt ${ex.t === 'out' || isMono(o.t) ? 'mono' : ''}" data-opt="${i}"><span class="k">${i + 1}</span><span class="t">${esc(o.t)}</span></button>`).join('')}</div>`;
+  if (ex.t === 'bug') h += bugHTML(ex);
+  else if (ex.c) h += codeBlock(ex.c, L.course, ex.t === 'fill' ? `<span class="blank" id="blank">&nbsp;</span>` : write && !ex.line ? inp('blank-in') : '');
+  if (ex.t === 'mc' || ex.t === 'out' || ex.t === 'review') h += `<div class="opts ${ex.t === 'review' ? 'review' : ''}" role="group">${ex.opts.map((o, i) => `<button class="opt ${ex.t !== 'mc' || isMono(o.t) ? 'mono' : ''}" data-opt="${i}"><span class="k">${i + 1}</span>${o.t.includes('\n') ? `<pre class="t">${hl(o.t, L.course)}</pre>` : `<span class="t">${esc(o.t)}</span>`}</button>`).join('')}</div>`;
   if (ex.t === 'fill') h += `<div class="chips" role="group">${ex.opts.map((o, i) => `<button class="chip" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`;
   if (ex.t === 'order') h += `<div class="answer-line" id="aline" aria-label="${t('ex.answer')}"></div><div class="chips" id="bank"></div>`;
   if (write && ex.line) h += `<label class="term ${ex.line}"><span class="pr">${ex.line === 'out' ? '$ ' + t('ex.output') : '&gt;'}</span>${inp('line-in')}</label>`;
@@ -1378,7 +1438,7 @@ const E2E = /[?&]e2e=1\b/.test(location.search);
 const solutionOf = ex => ex.opts ? ex.opts.findIndex(o => o.ok) : ex.t === 'order' ? ex.w : ex.t === 'run' ? ex.sol : ex.a[0];
 function renderEx() {
   const ex = L.queue[0]; L.sel = null; L.phase = 'answer';
-  if (E2E) LS.dataset.sol = JSON.stringify({ t: ex.t, sol: solutionOf(ex) });
+  if (E2E) LS.dataset.sol = JSON.stringify({ t: ex.t, sol: solutionOf(ex), line: ex.line });
   LS.innerHTML = `<div class="ls-top">${topHTML()}</div><div class="ls-body"><div class="ex">${exHTML(ex)}</div></div>
    <div class="ls-foot" id="foot"><div class="foot-in"><button class="btn ghost" data-act="skip">${t('ex.skip')}</button><div class="fb" id="fb" role="status" aria-live="polite"></div><button class="btn primary" id="checkBtn" data-act="check" disabled>${t('ex.check')}</button></div></div>`;
   setBar(false);
@@ -1402,6 +1462,7 @@ function renderEx() {
     ta.addEventListener('focus', () => setTimeout(() => { fitLesson(); ta.scrollIntoView({ block: 'center' }); }, 320));
     setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
   }
+  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict()) (S.course === 'python' ? pyWorker() : jsFrame()).catch(() => {});
   if (ex.t === 'type') { const inp = $('#typeIn'); inp.addEventListener('input', () => { if (!ex.line) inp.style.width = Math.max(6, inp.value.length + 2) + 'ch'; $('#checkBtn').disabled = !inp.value.trim(); });
     // Con el teclado ya abierto, deja el campo a la vista dentro de la lección.
     inp.addEventListener('focus', () => setTimeout(() => { fitLesson(); inp.scrollIntoView({ block: 'center' }); }, 320));
@@ -1429,6 +1490,14 @@ async function check(skipped) {
     if (L !== cur) return;
     L.phase = 'answer';
   }
+  // Predice: se ejecuta el código para enseñar lo que sale de verdad (si falla el entorno, se corrige como siempre).
+  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict() && !skipped) {
+    const cur = L, btn = $('#checkBtn');
+    L.phase = 'running'; btn.disabled = true; btn.textContent = t('run.running');
+    try { ran = await (S.course === 'python' ? pyRun : jsRun)(ex.c, ''); } catch (e) { ran = null; }
+    if (L !== cur) return;
+    L.phase = 'answer';
+  }
   if (ex.opts) { sol = ex.o[0]; ok = !skipped && L.sel !== null && ex.opts[L.sel].ok; if (L.sel !== null) yours = ex.opts[L.sel].t; }
   else if (ex.t === 'order') { sol = joinTokens(ex.w); const seq = ex.picked.map(id => ex.bank.find(b => b.id === id).t); ok = !skipped && seq.join('\u0001') === ex.w.join('\u0001'); yours = joinTokens(seq); }
   else if (ex.t === 'run') { sol = ex.sol; ok = !skipped && !!ran && !ran.type && normOut(ran.out) === normOut(ex.out); const ta = $('#runIn'); ta.readOnly = true; if (!ok) ta.classList.add('wrong'); }
@@ -1449,12 +1518,13 @@ async function check(skipped) {
   Store.save();
   if (ex.opts) LS.querySelectorAll('[data-opt]').forEach(b => { const o = ex.opts[+b.dataset.opt]; b.disabled = true; if (o.ok) b.classList.add('right'); else if (+b.dataset.opt === L.sel) b.classList.add('wrong'); });
   if (ex.t === 'fill' && !ok) $('#blank').classList.add('wrong');
+  if (ex.t === 'bug') { LS.querySelectorAll('.bugline').forEach(x => { x.disabled = true; }); const bl = LS.querySelector(`[data-bugline="${ex.line}"]`); if (bl) bl.classList.add(ok ? 'fixed' : 'found'); }
   if (ex.t === 'order') { LS.querySelectorAll('#aline .chip,#bank .chip').forEach(b => { b.disabled = true; }); $('#aline').classList.add(ok ? 'ok' : 'bad'); }
   const foot = $('#foot'); foot.classList.add(ok ? 'ok' : 'bad');
   const oks = window.I18N.list('ex.ok');
   const sparks = ok && !reduceMotion() ? Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--c:var(${['--gold', '--ok', '--lang', '--heart', '--gem'][i % 5]})"></i>`).join('') : '';
   $('#fb').innerHTML = `<span class="sparks">${kibi(ok ? 'happy' : 'sad', 60)}${sparks}</span><div><p class="fb-t">${ok ? (L.combo >= 3 ? t('ex.combo', { n: L.combo }) : oks[Math.floor(Math.random() * oks.length)]) : (skipped ? t('ex.skipped') : t('ex.wrong'))}</p>
-    ${ex.t === 'run' ? runFeedback(ok, skipped, ran, sol) : `${!ok && !skipped && yours ? `<p class="fb-yours">${t('ex.yours')} <code>${esc(yours)}</code></p>` : ''}${!ok ? `<p class="fb-sol">${t('ex.solution')} <code>${esc(sol)}</code></p>` : ''}`}${!ok && !skipped && why ? `<p class="fb-why">${t(why)}</p>` : ''}<p class="fb-e">${rich(ex.e)}</p>${run === 'add' ? `<p class="fb-run">${I.chain}${t('ex.run', { n: S.run.cur })}</p>` : run === 'reset' && runBefore >= 3 ? `<p class="fb-run lost">${I.chain}${t('ex.runLost', { n: runBefore })}</p>` : ''}</div>`;
+    ${ex.t === 'run' ? runFeedback(ok, skipped, ran, sol) : `${!ok && !skipped && yours ? `<p class="fb-yours">${t('ex.yours')} <code>${esc(yours)}</code></p>` : ''}${!ok ? `<p class="fb-sol">${t('ex.solution')} <code>${esc(sol)}</code></p>` : ''}`}${!ok && !skipped && why ? `<p class="fb-why">${t(why)}</p>` : ''}${ran && ex.t === 'type' && !ran.type ? `<p class="fb-lbl">${t('ex.ranOut')}</p><pre class="fb-pre">${esc(ran.out || ' ')}</pre>` : ''}<p class="fb-e">${rich(ex.e)}</p>${run === 'add' ? `<p class="fb-run">${I.chain}${t('ex.run', { n: S.run.cur })}</p>` : run === 'reset' && runBefore >= 3 ? `<p class="fb-run lost">${I.chain}${t('ex.runLost', { n: runBefore })}</p>` : ''}</div>`;
   foot.querySelector('[data-act="skip"]').hidden = true;
   const btn = $('#checkBtn'); btn.disabled = false; btn.textContent = t('ex.continue'); btn.dataset.act = 'next'; btn.className = 'btn ' + (ok ? 'good' : 'danger'); btn.focus();
   LS.querySelector('.ls-top').innerHTML = topHTML(); setBar(ok);
@@ -1842,6 +1912,7 @@ document.addEventListener('click', async e => {
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
   if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
+  if (d.bugline !== undefined && L) { pickBugLine(+d.bugline); return; }
   if (d.opt !== undefined && L) { selectOpt(+d.opt); return; }
   if (d.bank !== undefined && L && L.phase === 'answer') { const ex = L.queue[0], bb = ex.bank.find(x => x.id === +d.bank); if (bb && !bb.used) { bb.used = true; ex.picked.push(bb.id); renderOrder(); } return; }
   if (d.pick !== undefined && L && L.phase === 'answer') { const ex = L.queue[0], id = +d.pick; ex.picked = ex.picked.filter(x => x !== id); ex.bank.find(x => x.id === id).used = false; renderOrder(); return; }
@@ -1891,7 +1962,7 @@ document.addEventListener('keydown', e => {
   }
   if (!L || !$('#modal').hidden) return;
   if (e.key === 'Enter') { const btn = $('#checkBtn'); if (!btn || btn.disabled || document.activeElement === btn) return; e.preventDefault(); btn.click(); return; }
-  if (L.phase === 'answer' && /^[1-9]$/.test(e.key) && document.activeElement.tagName !== 'INPUT') { const ex = L.queue[0]; if (ex.opts) selectOpt(+e.key - 1); }
+  if (L.phase === 'answer' && /^[1-9]$/.test(e.key) && document.activeElement.tagName !== 'INPUT') { const ex = L.queue[0]; if (ex.opts && (ex.t !== 'bug' || ex.found)) selectOpt(+e.key - 1); }
 });
 // La barra de símbolos no se lleva el foco: el editor lo conserva y el teclado del móvil no se cierra.
 for (const ev of ['pointerdown', 'mousedown']) document.addEventListener(ev, e => { if (e.target.closest('.symbar button')) e.preventDefault(); });

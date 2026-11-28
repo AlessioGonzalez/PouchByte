@@ -44,6 +44,11 @@ function cases(course) {
       if (ex.t === 'out') list.push({ where, code: ex.c, want: ex.o[0] });
       if (ex.t === 'fill') list.push({ where, code: ex.c.replace('___', ex.o[0]), want: ex.q });
     }
+    // Caza el bug: el código con el arreglo correcto.
+    for (let k = 0; k < 4; k++) {
+      const b = P.special(course, day, 'bug', Math.random, t);
+      if (b) list.push({ where: `${course} día ${day} ${b.fam}`, code: b.c.split('\n').map((l, i) => (i === b.line ? b.o[0] : l)).join('\n'), want: b.out });
+    }
   }
   return list;
 }

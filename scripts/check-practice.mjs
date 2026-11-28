@@ -76,6 +76,27 @@ for (const course of ['python', 'javascript']) for (let day = 1; day <= 30; day+
 }
 if (!progs) err('programas', 'no se ha generado ninguno');
 
+// Caza el bug y revisión (special): estructura en los 4 cursos; en Python y JavaScript se ejecutan todas las versiones del bug.
+let specials = 0;
+for (const course of ['python', 'javascript', 'java', 'cpp']) for (let day = 1; day <= 30; day++) for (const kind of ['bug', 'review']) for (let k = 0; k < 6; k++) {
+  const ex = P.special(course, day, kind, Math.random, t), where = `${course} día ${day} ${kind}`;
+  if (!ex) { err(where, 'no hay ejercicio'); continue; }
+  specials++;
+  if (/undefined|NaN/.test(JSON.stringify(ex))) err(where, 'contiene undefined o NaN');
+  if (ex.o.length < 3 || new Set(ex.o).size !== ex.o.length) err(where, 'menos de 3 opciones o repetidas');
+  if (kind === 'review' && ex.o.includes(ex.c)) err(where, 'una opción es igual al código original');
+  if (kind !== 'bug') continue;
+  const lines = ex.c.split('\n');
+  if (!(ex.line >= 0 && ex.line < lines.length)) { err(where, 'línea fuera del código'); continue; }
+  if (ex.o.includes(lines[ex.line])) err(where, 'una opción es la propia línea con el bug');
+  if (course !== 'python' && course !== 'javascript') continue;
+  const with_ = fix => lines.map((l, i) => (i === ex.line ? fix : l)).join('\n');
+  const bucket = course === 'python' ? py : js;
+  bucket.push({ where: where + ' (arreglo)', code: with_(ex.o[0]), want: ex.out });
+  // El código con bug y los arreglos incorrectos no pueden dar la salida pedida (como las opciones de fill).
+  [lines[ex.line], ...ex.o.slice(1)].forEach(o => bucket.push({ where: where + ' (incorrecto)', code: with_(o), want: ex.out, fill: true, first: false }));
+}
+
 // JavaScript: se ejecuta aquí mismo, capturando console.log.
 for (const c of js) {
   let outp = [];
@@ -123,4 +144,4 @@ else {
 }
 
 if (errors.length) { console.error(errors.join('\n\n')); console.error(`\n${errors.length}+ errores en ${total} ejercicios generados.`); process.exit(1); }
-console.log(`OK: ${total} ejercicios generados y ${progs} programas; ${py.length} fragmentos de Python y ${js.length} de JavaScript ejecutados.`);
+console.log(`OK: ${total} ejercicios generados, ${progs} programas y ${specials} de bug y revisión; ${py.length} fragmentos de Python y ${js.length} de JavaScript ejecutados.`);

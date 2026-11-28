@@ -588,5 +588,112 @@
     return res;
   }
 
-  g.NibblePractice = { generate, programs, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
+
+  /* ---------- caza el bug y revisión (bloque 17) ----------
+     special(curso, día, 'bug' | 'review', rnd, t) -> un ejercicio de ese tipo sobre un tema ya visto.
+     bug:    { t: 'bug', q, c, line, o, out, e }  c tiene UNA línea mal (line, desde 0); o: arreglos para esa línea,
+             el correcto primero; out: lo que muestra el programa arreglado (check-practice y check-compiled lo comprueban).
+     review: { t: 'review', q, c, o, e }  c funciona; o: versiones del código, la mejor revisión primero. */
+  const SPECIAL_BASE = {
+    bug: { print: 'print', arith: 'arith', vars: 'vars', cond: 'cond', loop: 'loop', list: 'list', func: 'func' },
+    review: { style: 'print', names: 'vars', repeat: 'vars', bool: 'cond', sum: 'loop', ret: 'func' },
+  };
+  function special(course, day, kind, rnd = Math.random, t = k => k) {
+    const Lg = LANG[course], un = UNLOCK[course]; if (!Lg || !SPECIAL_BASE[kind]) return null;
+    const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+    const py = course === 'python', js = course === 'javascript', cpp = course === 'cpp';
+    const ind = js ? '  ' : '    ', end = py ? [] : ['}'];
+    const iff = c => (py ? `if ${c}:` : `if (${c}) {`);
+    const forTo = (from, cmp, to) => `for (${js ? 'let' : 'int'} i = ${from}; i ${cmp} ${to}; i++) {`;
+    const forPy = (a, b) => `for i in range(${a === 0 ? '' : a + ', '}${b}):`;
+    const bool = py ? 'True' : 'true', boolDecl = v => (py ? `${v} = True` : js ? `const ${v} = true;` : `${cpp ? 'bool' : 'boolean'} ${v} = true;`);
+    const B = {
+      print() {
+        const s1 = pick(TEXTS), s2 = pick(TEXTS.filter(x => x !== s1));
+        const good = Lg.show(`"${s2}"`), q2 = `"${s2}"`;
+        const w3 = py ? good.slice(0, -1) : good.endsWith(');') ? good.slice(0, -2) + ';' : good.slice(0, -1);
+        return [[Lg.show(`"${s1}"`), good.replace(q2, `"${s2}`)], 1, [good, good.replace(q2, `'${s2}"`), w3, good.replace(q2, `'${s2}`)], `${s1}\n${s2}`];
+      },
+      arith() {
+        const a = ri(3, 12), b = ri(3, 9), tot = op => Lg.decl('total', `price ${op} qty`);
+        return [[Lg.decl('price', a), Lg.decl('qty', b), tot('+'), Lg.show('total')], 2, [tot('*'), tot('-'), tot('%'), tot(py ? '//' : '/')], String(a * b)];
+      },
+      vars() {
+        const v = pick(['total', 'score', 'level', 'count', 'points', 'speed']), n = ri(5, 99), typo = v[0] + v[2] + v[1] + v.slice(3);
+        return [[Lg.decl(v, n), Lg.show(typo)], 1, [Lg.show(v), Lg.show(`"${v}"`), Lg.show(v[0].toUpperCase() + v.slice(1)), Lg.show(`${v} + 1`)], String(n)];
+      },
+      cond() {
+        const n = ri(10, 30);
+        return [[Lg.decl('x', n), iff(`x > ${n}`), ind + Lg.show('"ok"'), ...end], 1, [iff(`x >= ${n}`), iff(`x < ${n}`), iff(`x != ${n}`), iff(`x == ${n + 1}`)], 'ok'];
+      },
+      loop() {
+        const n = ri(3, 5), body = [ind + Lg.show('i'), ...end];
+        const heads = py ? [forPy(1, n + 1), forPy(0, n), forPy(0, n + 1), forPy(2, n + 1)] : [forTo(1, '<=', n), forTo(0, '<', n), forTo(0, '<=', n), forTo(2, '<=', n)];
+        return [[py ? forPy(1, n) : forTo(1, '<', n), ...body], 0, heads, Array.from({ length: n }, (_, i) => i + 1).join('\n')];
+      },
+      list() {
+        const v = [ri(1, 9), ri(10, 19), ri(20, 29)].sort(() => rnd() - 0.5);
+        const decl = py ? `nums = [${v.join(', ')}]` : js ? `const nums = [${v.join(', ')}];` : course === 'java' ? `int[] nums = {${v.join(', ')}};` : `std::vector<int> nums = {${v.join(', ')}};`;
+        const at = i => Lg.show(cpp ? `nums.at(${i})` : `nums[${i}]`);
+        return [[decl, at(3)], 1, [at(2), at(1), at(0), at(4)], String(v[2])];
+      },
+      func() {
+        const a = ri(3, 9), b = ri(3, 9), call = Lg.show(`area(${a}, ${b})`);
+        const head = py ? 'def area(w, h):' : js ? 'function area(w, h) {' : course === 'java' ? 'static int area(int w, int h) {' : 'int area(int w, int h) {';
+        const stmt = s => ind + s + (py ? '' : ';');
+        return [[head, stmt('w * h'), ...end, '', call], 1, [stmt('return w * h'), stmt('return w + h'), ind + Lg.show('w * h'), stmt(py || js ? 'w = w * h' : 'int r = w * h')], String(a * b)];
+      },
+    };
+    const R = {
+      style() {
+        const s = pick(TEXTS), good = Lg.show(`"${s}"`);
+        const spaced = py ? `print( "${s}" )` : js ? `console.log( "${s}" ) ;` : course === 'java' ? `System.out.println( "${s}" ) ;` : `std::cout<<"${s}"<<"\\n" ;`;
+        const noParen = py ? `print "${s}"` : js ? `console.log "${s}";` : course === 'java' ? `System.out.println "${s}";` : `std::cout "${s}" << "\\n";`;
+        const caps = py ? good.replace('print', 'Print') : js ? good.replace('console', 'Console') : course === 'java' ? good.replace('System', 'system') : good.replace('cout', 'Cout');
+        return [spaced, [good, noParen, caps, good.replace(`"${s}"`, `"${s}`)]];
+      },
+      names() {
+        const a = ri(2, 9), b = ri(2, 9), code = (x, y, z) => [Lg.decl(x, a), Lg.decl(y, b), Lg.decl(z, `${x} * ${y}`), Lg.show(z)].join('\n');
+        return [code('a', 'b', 'c'), [code('price', 'qty', 'total'), (py ? '# ' : '// ') + t('gen.rev.cmt') + '\n' + code('a', 'b', 'c'), Lg.show(String(a * b)), code('x1', 'x2', 'x3')]];
+      },
+      repeat() {
+        const a = ri(2, 9), b = ri(2, 9), e = `${a} * ${b}`;
+        const orig = [1, 2, 3].map(k => Lg.show(`${e} + ${k}`)).join('\n');
+        return [orig, [[Lg.decl('base', e), ...[1, 2, 3].map(k => Lg.show(`base + ${k}`))].join('\n'), [1, 2, 3].map(k => Lg.show(String(a * b + k))).join('\n'),
+          [Lg.decl('base', e), orig].join('\n'), Lg.show(`${e} + 1 + 2 + 3`)]];
+      },
+      bool() {
+        const code = c => [boolDecl('done'), iff(c), ind + Lg.show('"ready"'), ...end].join('\n');
+        const eq = js ? '===' : '==';
+        return [code(`done ${eq} ${bool}`), [code('done'), code(`done ${eq} "${bool}"`), code(py ? 'not done == False' : `!(done ${eq} false)`), code(py ? 'True' : 'true')]];
+      },
+      sum() {
+        const tail = [Lg.show('total')], add = k => Lg.add('total', k);
+        const loop = to => (py ? [forPy(1, to + 1), ind + Lg.add('total', 'i')] : [forTo(1, '<=', to), ind + Lg.add('total', 'i'), '}']);
+        const orig = [Lg.decl('total', 0), ...[1, 2, 3, 4].map(add), ...tail].join('\n');
+        return [orig, [[Lg.decl('total', 0), ...loop(4), ...tail].join('\n'), [Lg.decl('total', 10), ...tail].join('\n'), [Lg.decl('total', 0), ...loop(3), ...tail].join('\n'),
+          (py ? '# ' : '// ') + t('gen.rev.cmtSum') + '\n' + orig]];
+      },
+      ret() {
+        const name = py ? 'is_adult' : 'isAdult', ret = x => (py ? `return ${x}` : `return ${x};`);
+        const head = py ? `def ${name}(age):` : js ? `function ${name}(age) {` : `${cpp ? 'bool' : 'static boolean'} ${name}(int age) {`;
+        const T = py ? 'True' : 'true', F = py ? 'False' : 'false', i2 = ind + ind;
+        const full = py ? [head, ind + iff('age >= 18'), i2 + ret(T), ind + 'else:', i2 + ret(F)] : [head, ind + iff('age >= 18'), i2 + ret(T), ind + '} else {', i2 + ret(F), ind + '}', '}'];
+        const one = x => [head, ind + ret(x), ...end].join('\n');
+        const noElse = py ? [head, ind + iff('age >= 18'), i2 + ret(T)].join('\n') : [head, ind + iff('age >= 18'), i2 + ret(T), ind + '}', '}'].join('\n');
+        return [full.join('\n'), [one('age >= 18'), one('age > 18'), one(T), noElse]];
+      },
+    };
+    const fams = Object.keys(SPECIAL_BASE[kind]).filter(f => un[SPECIAL_BASE[kind][f]] && un[SPECIAL_BASE[kind][f]] <= day);
+    if (!fams.length) return null;
+    const recent = fams.filter(f => day - un[SPECIAL_BASE[kind][f]] <= 6), f = rnd() < 0.6 && recent.length ? pick(recent) : pick(fams);
+    if (kind === 'bug') {
+      const [lines, line, o, out] = B[f]();
+      return { t: 'bug', q: t('gen.bug.q'), c: lines.join('\n'), line, o: uniq(o), out, e: t('gen.bug.e.' + f), gen: 1, fam: 'bug-' + f };
+    }
+    const [c, o] = R[f]();
+    return { t: 'review', q: t('gen.rev.q.' + f), c, o: uniq(o), e: t('gen.rev.e.' + f), gen: 1, fam: 'review-' + f };
+  }
+
+  g.NibblePractice = { generate, programs, special, SPECIAL_BASE, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
 })(typeof window !== 'undefined' ? window : globalThis);
