@@ -13,6 +13,8 @@
    - Repaso (state.review): ejercicios del temario fallados, { 'curso:día:índice': [fallado, arreglado] }
      con las fechas de cada cosa; está pendiente mientras la última vez fue un fallo.
    - Logros (state.ach): fecha en que se consiguió cada uno.
+   - Taller de Kibi (state.ws): fecha de cada paso ('curso:ws:proyecto:paso') y proyecto ('curso:ws:proyecto') terminados;
+     state.wsSol: pasos en los que se vio la solución (ya no dan XP).
    - v4: las claves usan el identificador del día (order.js), no su número: 'python:py-loops:3' en lugar de
      'python:9:3'. Así reordenar el temario no mueve el progreso. upgrade() convierte las copias v3 con el
      orden actual, y merge() acepta copias v3 y v4 (un dispositivo sin actualizar puede subir una v3). */
@@ -37,7 +39,7 @@
     v: V, course: 'python', locale: null, theme: 'auto', xp: 0, hearts: MAXH, heartsTs: 0,
     streak: 0, maxStreak: 0, lastDay: null, daily: { day: null, xp: 0 }, goal: 30,
     done: {}, courseXp: {}, sound: true, savedAt: 0, resetAt: 0,
-    stats: zeroStats(), dev: {}, run: { cur: 0, best: 0, at: 0 }, passed: {}, review: {}, ach: {}, skill: {}, drafts: {},
+    stats: zeroStats(), dev: {}, run: { cur: 0, best: 0, at: 0 }, passed: {}, review: {}, ach: {}, skill: {}, drafts: {}, ws: {}, wsSol: {},
   });
 
   // v3 → v4: cambia el número de día de cada clave ('curso:número:...') por su identificador. off: 0 si el
@@ -71,7 +73,7 @@
     const st = Object.assign(fresh(), s ? clone(s) : {});
     st.stats = Object.assign(zeroStats(), st.stats);
     st.run = Object.assign({ cur: 0, best: 0, at: 0 }, st.run);
-    for (const k of ['passed', 'review', 'ach', 'drafts']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
+    for (const k of ['passed', 'review', 'ach', 'drafts', 'ws', 'wsSol']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
     if (!s || !s.dev || typeof s.dev !== 'object') {
       // Estado de antes de los contadores por dispositivo: lo que había pasa a la cuenta "base".
       st.dev = {};
@@ -145,6 +147,10 @@
     m.maxStreak = Math.max(A.maxStreak || 0, B.maxStreak || 0);
     m.review = maxPairs(A.review, B.review);
     m.drafts = keepDrafts(Object.assign({}, A.drafts, ...Object.keys(B.drafts).filter(k => !A.drafts[k] || B.drafts[k][0] > A.drafts[k][0]).map(k => ({ [k]: B.drafts[k] }))));
+    // Taller de Kibi: pasos y proyectos terminados (fecha) y soluciones vistas. Se une todo; la fecha, la más antigua.
+    m.ws = {};
+    for (const k of new Set([...Object.keys(A.ws), ...Object.keys(B.ws)])) m.ws[k] = Math.min(A.ws[k] || Infinity, B.ws[k] || Infinity);
+    m.wsSol = Object.assign({}, A.wsSol, B.wsSol);
     m.ach = {};
     for (const k of new Set([...Object.keys(A.ach), ...Object.keys(B.ach)])) m.ach[k] = Math.min(A.ach[k] || Infinity, B.ach[k] || Infinity);
     const s = (A.lastDay || '') >= (B.lastDay || '') ? A : B;
