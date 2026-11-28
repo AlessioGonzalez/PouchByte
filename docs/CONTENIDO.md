@@ -49,6 +49,17 @@ Los temarios de Python y JavaScript van por semanas (`NibbleWeeks` en `order.js`
 
 Los programas del editor (`lab: [code(...)]`) llevan pruebas con entrada (`in`, lo que lee `input()`) y salida esperada (`out`). En Python y JavaScript, `node scripts/validate.mjs` ejecuta la solución (`sol`) con cada prueba y falla si no da la salida esperada; el botón Comprobar compara igual (sin espacios al final de línea ni líneas vacías al final). En el navegador solo está la biblioteca estándar de Python: nada de pip, archivos del disco ni red. En JavaScript, la salida es `console.log`, la entrada se lee con `prompt()` (una línea cada vez) y no hay página (DOM), almacenamiento ni red.
 
+### Taller de Kibi
+
+Los proyectos del Taller están en `content/workshop/`: `code-1.js` y `code-2.js` (pruebas y solución en los 4 lenguajes de cada paso) y `text.js` (títulos, enunciados y la pista 1 en los 4 idiomas). Reglas:
+
+- Cada proyecto tiene 3 pasos. La solución de un paso es el punto de partida del siguiente, así que cada paso amplía el anterior.
+- Las salidas usan etiquetas fijas en inglés (`total:`, `pay:`…) y solo números enteros: así las pruebas valen igual en los 4 idiomas y los 4 lenguajes.
+- La entrada son líneas con datos separados por espacios: Python `input()`, JavaScript `prompt()`, Java `Scanner` y C++ `std::cin`.
+- C++ compatible con C++14 (el GCC de Judge0); Java con la clase `Main`.
+- `node scripts/check-code.mjs` ejecuta todas las soluciones contra sus pruebas y comprueba que no falta ningún texto. En el CI corre con `--require-all` y falla si una solución no pasa.
+- La pista 2 (línea clave) sale sola: es la primera línea nueva del paso que no sea estructura ni lectura de datos.
+
 Los días cuyo código no se puede ejecutar en el navegador (pip, entornos virtuales, Node.js, peticiones a webs externas, servidores) usan ejercicios de elegir y de escribir, sin simular la ejecución.
 
 ### Temario y textos propios

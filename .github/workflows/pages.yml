@@ -42,9 +42,13 @@ jobs:
       - name: Compilar los ejercicios de Java y C++
         run: node scripts/check-compiled.mjs
 
+      # Soluciones de los programas (Taller de Kibi y editor) contra sus pruebas, en los 4 lenguajes. Si una falla, falla el CI.
+      - name: Ejecutar las soluciones de los programas
+        run: node scripts/check-code.mjs --require-all
+
       # Racha de secciones, contadores por dispositivo, unión de copias y borrado del progreso.
       - name: Probar la lógica del progreso
-        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs
+        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs
 
       # Pruebas de interfaz con Playwright (10 recorridos a 375 y 1280 px; los marcados @motores también en Firefox y WebKit), antes de poner la configuración
       # de Supabase: la app se prueba en modo local.

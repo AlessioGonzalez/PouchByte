@@ -250,3 +250,14 @@ test('v4: los ids de order.js son únicos y hay 30 por curso', () => {
     assert.equal(ids.length, 30); assert.equal(new Set(ids).size, 30);
   }
 });
+
+test('Taller de Kibi: al unir copias se conservan los pasos de las dos y la fecha más antigua', () => {
+  const base = P.totals(P.upgrade(null)); base.savedAt = 1;
+  const a = reload(base), b = reload(base);
+  a.ws = { 'python:ws:ticket:0': 100, 'python:ws:ticket:1': 300 }; a.savedAt = 5;
+  b.ws = { 'python:ws:ticket:1': 200, 'java:ws:stock:0': 400 }; b.wsSol = { 'java:ws:stock:0': 1 }; b.savedAt = 6;
+  const m = P.merge(a, b);
+  assert.deepEqual(m.ws, { 'python:ws:ticket:0': 100, 'python:ws:ticket:1': 200, 'java:ws:stock:0': 400 });
+  assert.deepEqual(m.wsSol, { 'java:ws:stock:0': 1 });
+  assert.deepEqual(P.upgrade({ v: 4 }).ws, {});
+});

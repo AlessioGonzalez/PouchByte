@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.12.0';
+const VERSION = '4.13.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -120,6 +120,7 @@ const I = {
   chat: sv('<path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5zM9 11h6M9 14.5h4"/>'),
   chain: sv('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'),
+  store: sv('<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5v10h16v-10M9.5 19.5v-5h5v5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>'),
   hanger: sv('<path d="M12 7.5a2.2 2.2 0 1 1 2.2-2.2c0 1.3-2.2 1.6-2.2 3.1V9l8.6 6.3a1.4 1.4 0 0 1-.8 2.6H4.2a1.4 1.4 0 0 1-.8-2.6L12 9"/>'),
   sparkle: sv('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', 1),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
@@ -319,6 +320,8 @@ const dayTitle = d => (dayData(d) ? dayData(d).t : t('day.soon'));
 function parseHash() {
   const h = location.hash.replace(/^#/, '');
   let m;
+  if (h === 'taller') return { v: 'workshop' };
+  if ((m = h.match(/^taller-([a-z]+)-(\d)$/))) return { v: 'code', ws: { pid: m[1], s: Math.max(0, +m[2] - 1) } };
   if ((m = h.match(/^day-(\d+)-code-(\d+)$/))) return { v: 'code', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), i: +m[2] };
   if ((m = h.match(/^day-(\d+)(?:-(guide|practice))?$/))) return { v: 'day', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), tab: m[2] || null };
   if (h === 'courses' || h === 'profile' || h === 'kibi') return { v: h };
@@ -402,6 +405,7 @@ function navItems() {
     ['map', t('nav.map'), I.map, '#map', 'var(--lang)'],
     ['today', t('nav.today'), I.play, '#' + dayHash(cd), 'var(--ok)'],
     ['courses', t('nav.courses'), I.grid, '#courses', 'var(--gem)'],
+    ['workshop', t('nav.workshop'), I.store, '#taller', 'var(--heart)'],
     ['kibi', t('nav.kibi'), I.hanger, '#kibi', 'var(--kibi)'],
     ['profile', t('nav.profile'), I.user, '#profile', '#8B6CEF'],
     ['suggest', t('nav.suggest'), I.chat, '#sugerencias', 'var(--muted)'],
@@ -414,7 +418,7 @@ const navBtn = ([id, label, ic, href, c], cls = '') => { const on = navOn(id);
 function navHTML(compact) {
   const it = Object.fromEntries(navItems().map(r => [r[0], r]));
   if (compact) return ['map', 'courses', 'today', 'kibi', 'profile'].map(id => navBtn(it[id], id === 'today' ? 'navcta' : '')).join('');
-  return `<p class="navsec">${t('nav.sec.learn')}</p>${['map', 'today', 'courses'].map(id => navBtn(it[id])).join('')}
+  return `<p class="navsec">${t('nav.sec.learn')}</p>${['map', 'today', 'workshop', 'courses'].map(id => navBtn(it[id])).join('')}
     <p class="navsec">${t('nav.sec.you')}</p>${['kibi', 'profile'].map(id => navBtn(it[id])).join('')}`;
 }
 // Selector de curso del lateral (en pantallas estrechas va en la barra superior).
@@ -495,6 +499,7 @@ function renderMap() {
     <div class="hero-visual">${registerHTML(c, cd, { cur: all ? -1 : cur % PER_DAY })}</div>
     <span class="meter course" role="progressbar" aria-label="${t('map.title', { c: META[c].name })}" aria-valuemin="0" aria-valuemax="${DAYS * PER_DAY}" aria-valuenow="${dn}"><i style="width:${dn / (DAYS * PER_DAY) * 100}%"></i></span></section>`;
   h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(S.stats.lessons === 0 ? `<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}` : kibiSays())}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
+  h += wsCardHTML(c);
   // Un curso con semanas (NibbleWeeks) se agrupa por semana; el resto, en tres bloques de 10 días.
   const weeks = window.NibbleWeeks && NibbleWeeks[c];
   const groups = weeks ? weeks.map((b, i) => [i ? weeks[i - 1] : 0, b, t('phase.week', { n: i + 1 })]) : [0, 1, 2].map(p => [p * 10, p * 10 + 10, t('phase.' + p)]);
@@ -519,6 +524,7 @@ function renderDay() {
      <div class="nav2"><button class="iconbtn" data-go="${dayHash(d - 1)}" ${d === 0 ? 'disabled' : ''} aria-label="${t('day.prev')}">${I.left}</button><button class="iconbtn" data-go="${dayHash(d + 1)}" ${d === DAYS - 1 ? 'disabled' : ''} aria-label="${t('day.next')}">${I.right}</button></div></div>
      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t('lvl.' + phase(d))}</p><h1>${esc(day.t)}</h1><p class="lead">${esc(day.d)}</p>
      <div class="daybyte">${bitsHTML(c, d, curK)}<code class="hex">${hex(byteOf(c, d))}</code><small>${t('bits.aria', { n, m: PER_DAY })}</small></div></header>
+   ${[7, 14, 21, 30].includes(d + 1) ? `<button class="wsbanner" data-go="taller">${I.store}<span>${t('ws.dayBanner')}</span><b>${t('ws.open')}</b></button>` : ''}
    <div class="tabs" role="tablist" data-tab="${tab}">
      <button role="tab" aria-selected="${tab === 'guide'}" class="${tab === 'guide' ? 'on' : ''}" data-go="${dayHash(d, 'guide')}">${I.book}${t('day.guide')}</button>
      <button role="tab" aria-selected="${tab === 'practice'}" class="${tab === 'practice' ? 'on' : ''}" data-go="${dayHash(d, 'practice')}">${I.target}${t('day.practice')}</button></div>`;
@@ -556,7 +562,8 @@ const CM_SRC = 'assets/vendor/codemirror-6.44.2.js';
 const SYMBOLS = ['(', ')', '[', ']', '{', '}', ':', ';', '"', "'", '=', '<', '>', '\t'];
 let cm = null, cmLoad = null, cmPending = null, draftTimer = 0;
 const labKey = (c, d, i) => `${c}:${dayId(c, d)}:lab:${i}`;
-const labEx = () => { const day = dayData(route.d); return day && day.lab ? day.lab[route.i] : null; };
+const labEx = () => { if (route.ws) return wsReady() ? wsExercise(route.ws.pid, route.ws.s) : null; const day = dayData(route.d); return day && day.lab ? day.lab[route.i] : null; };
+const curLabKey = () => (route.ws ? wsKey(S.course, route.ws.pid, route.ws.s) : labKey(S.course, route.d, route.i));
 function loadCM() {
   if (window.NibbleCM) return Promise.resolve(window.NibbleCM);
   return cmLoad || (cmLoad = new Promise((ok, ko) => {
@@ -577,15 +584,20 @@ function flushDraft() {
   const note = $('#draftNote'); if (note) note.textContent = ok ? t('code.saved') : t('code.tooLong');
 }
 function renderCode() {
-  const c = S.course, d = route.d, day = dayData(d), ex = labEx(), canRun = true, server = c === 'java' || c === 'cpp';
+  const c = S.course, d = route.d, ex = labEx(), canRun = true, server = c === 'java' || c === 'cpp';
+  if (route.ws && (!ex || !wsOpen(c, ex.f.w))) return renderWorkshop();
   if (!ex) return renderDay();
-  return `<div class="wrap codeview">
-    <header class="dayhead"><div class="top"><button class="crumb" data-go="${dayHash(d, 'guide')}">${I.left}${esc(day.t)}</button></div>
-      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t('code.kind')}</p><h1>${t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>
-    <div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>
+  const head = route.ws
+    ? `<header class="dayhead"><div class="top"><button class="crumb" data-go="taller">${I.left}${t('ws.title')}</button></div>
+      <p class="eyebrow">${esc(wt('w.' + ex.f.w.id))} · ${t('ws.step', { n: ex.s + 1, m: ex.f.p.steps.length })}</p><h1>${esc(wt('p.' + ex.f.p.id))}</h1><p class="lead">${rich(ex.q)}</p></header>`
+    : `<header class="dayhead"><div class="top"><button class="crumb" data-go="${dayHash(d, 'guide')}">${I.left}${esc(dayData(d).t)}</button></div>
+      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t('code.kind')}</p><h1>${t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>`;
+  return `<div class="wrap codeview">${head}
+    ${ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>
+    ${route.ws ? `<section class="hints" id="hints">${hintsHTML(ex, curLabKey())}</section>` : ''}
     <div class="editor" id="editor"><p class="editor-msg">${t('code.loading')}</p></div>
     <div class="symbar" role="toolbar" aria-label="${t('code.symbols')}">${SYMBOLS.map(s => `<button type="button" data-sym="${esc(s)}" aria-label="${s === '\t' ? t('code.tab') : esc(s)}">${s === '\t' ? '⇥' : esc(s)}</button>`).join('')}</div>
-    <div class="code-actions"><small class="mono" id="draftNote" aria-live="polite">${P.draft(S, labKey(c, d, route.i)) !== null ? t('code.saved') : ''}</small>
+    <div class="code-actions"><small class="mono" id="draftNote" aria-live="polite">${P.draft(S, curLabKey()) !== null ? t('code.saved') : ''}</small>
       <button class="btn ghost" data-act="code-reset">${t('code.reset')}</button>
       ${canRun ? `<button class="btn ghost" data-act="code-check">${I.check}${t('code.check')}</button><button class="btn primary" data-act="code-run">${I.play}${t('code.run')}</button>`
         : `<button class="btn primary" disabled data-soon title="${t('code.soon')}">${I.play}${t('code.run')}<small>${t('code.soon')}</small></button>`}</div>
@@ -593,7 +605,7 @@ function renderCode() {
 }
 async function mountEditor() {
   const host = $('#editor'), ex = labEx(); if (!host || !ex) return;
-  const key = labKey(S.course, route.d, route.i);
+  const key = curLabKey();
   try {
     const CM = await loadCM();
     if (!host.isConnected) return;
@@ -700,8 +712,8 @@ async function runCode(check) {
   } else {
     const rows = [];
     for (const tc of ex.tests) { const r = await run(code, tc.in || ''); rows.push({ tc, r, ok: !r.type && normOut(r.out) === normOut(tc.out) }); }
-    const pass = rows.filter(x => x.ok).length, all = pass === rows.length;
-    setOut(`<div class="runhelp">${kibi(all ? 'happy' : 'sad', 44)}${bubble(all ? t('run.allPass') : t('run.somePass', { n: pass, m: rows.length }))}</div>
+    const pass = rows.filter(x => x.ok).length, all = pass === rows.length, wsMsg = all && route.ws ? wsPassed() : '';
+    setOut(`${wsMsg}<div class="runhelp">${kibi(all ? 'happy' : 'sad', 44)}${bubble(all ? t('run.allPass') : t('run.somePass', { n: pass, m: rows.length }))}</div>
       <ol class="cases">${rows.map(({ tc, r, ok }, i) => `<li class="case ${ok ? 'ok' : 'bad'}"><span class="mark">${ok ? I.check : I.x}</span><div><b>${t('run.case', { n: i + 1 })}</b>
         ${tc.in ? `<small>${t('run.input')}: <code>${esc(tc.in.trimEnd())}</code></small>` : ''}
         ${ok ? '' : `<div class="diff"><span>${t('run.expected')}</span>${preOut(tc.out, 'exp')}<span>${t('run.got')}</span>${preOut(r.out || ' ', 'got')}</div>${r.type ? errHelp(r) : ''}`}</div></li>`).join('')}</ol>`);
@@ -724,6 +736,124 @@ function onScroll() {
   if (fab && end) fab.classList.toggle('show', p > 0.4 && end.getBoundingClientRect().top > innerHeight - 40);
 }
 window.addEventListener('scroll', onScroll, { passive: true });
+
+
+/* ---------- Taller de Kibi: proyectos de varios pasos (content/workshop/) ----------
+   4 talleres (días 7, 14, 21 y 30) con 3 proyectos de 3 pasos cada uno. Cada paso parte del código del anterior
+   (el del alumno si lo superó, si no la solución). Cada proyecto terminado añade una pieza a la tienda de Kibi. */
+const WS_XP = 15;
+const WSD = () => window.NibbleWorkshop;
+const wsReady = () => !!(WSD() && WSD().text && WSD().text.es && WSD().workshops.length >= 4);
+let wsLoad = null;
+function loadWorkshop() {
+  if (wsReady()) return Promise.resolve();
+  return wsLoad || (wsLoad = Promise.all(['code-1', 'code-2', 'text'].map(f => loadScript(`content/workshop/${f}.js?v=${VERSION}`))).catch(e => { wsLoad = null; throw e; }));
+}
+const wsList = () => WSD().workshops.slice().sort((a, b) => a.day - b.day);
+const wt = (k, v) => { const T = WSD().text, s = (T[S.locale] || T.es)[k] || T.es[k] || k; return v ? s.replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m)) : s; };
+function wsFind(pid) { for (const w of wsList()) for (const p of w.projects) if (p.id === pid) return { w, p }; return null; }
+const wsKey = (c, pid, s) => `${c}:ws:${pid}` + (s === undefined ? '' : ':' + s);
+const wsOpen = (c, w) => dayUnlocked(c, w.day - 1);
+// Proyectos terminados del curso (sin cargar los datos: basta con el estado).
+const wsDoneCount = c => Object.keys(S.ws || {}).filter(k => k.startsWith(c + ':ws:') && k.split(':').length === 3).length;
+const WS_TOTAL = 12;
+const WS_START = {
+  python: c => `# ${c}\n`,
+  javascript: c => `// ${c}\n`,
+  java: c => `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // ${c}\n    }\n}\n`,
+  cpp: c => `#include <iostream>\n\nint main() {\n    // ${c}\n    return 0;\n}\n`,
+};
+// Pista 2: la primera línea nueva respecto al paso anterior que no sea estructura ni lectura de datos.
+const BOILER = /^(import |#include|public class|public static void main|Scanner sc|int main\(|return 0;|[{}();]*$|\}?\s*else\s*[:{]?$)/;
+const READS = /input\(|prompt\(|sc\.next|std::cin/;
+function keyLine(sol, prev) {
+  const old = new Set(prev.split('\n').map(l => l.trim()));
+  const lines = sol.split('\n').map(l => l.trim()).filter(l => !old.has(l) && !BOILER.test(l));
+  return lines.find(l => !READS.test(l)) || lines[0] || '';
+}
+function wsExercise(pid, s) {
+  const f = wsFind(pid); if (!f || !f.p.steps[s]) return null;
+  const c = S.course, st = f.p.steps[s], prev = s ? f.p.steps[s - 1].sol[c] : '';
+  const start = s === 0 ? WS_START[c](t('gen.run.start')) : (S.ws[wsKey(c, pid, s - 1)] && P.draft(S, wsKey(c, pid, s - 1))) || prev + '\n';
+  return { q: wt(`s.${pid}.${s}`), start, tests: st.tests, sol: st.sol[c], idea: wt(`s.${pid}.${s}.i`), key: keyLine(st.sol[c], prev), e: '', f, s };
+}
+
+// La tienda de Kibi: una pieza por proyecto (Kibi no cambia). [proyecto, caja del icono, dibujo]
+const PIECES = [
+  ['product', '14 4 292 40', [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${20 + i * 35}" y="8" width="35" height="20" fill="${i % 2 ? '#FBEFE2' : '#D9534F'}"/><path d="M${20 + i * 35} 28a17.5 9 0 0 0 35 0z" fill="${i % 2 ? '#FBEFE2' : '#D9534F'}"/>`).join('') + '<rect x="16" y="5" width="288" height="5" rx="2.5" fill="#8A5A33"/>'],
+  ['inventory', '24 44 80 64', '<rect x="28" y="48" width="72" height="56" rx="4" fill="#CFE6FF" stroke="#8A6A43" stroke-width="3"/><path d="M64 48v56M28 76h72" stroke="#8A6A43" stroke-width="2.5"/><path d="M34 54l12 0M34 59l7 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'],
+  ['orders', '236 52 62 120', '<rect x="240" y="56" width="54" height="114" rx="4" fill="#B57A45" stroke="#6E4423" stroke-width="2.5"/><rect x="250" y="66" width="34" height="32" rx="3" fill="#CFE6FF"/><rect x="250" y="104" width="34" height="13" rx="2.5" fill="#3DBE74"/><text x="267" y="113.5" font-size="8" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">OPEN</text><circle cx="285" cy="128" r="3" fill="#F2C230"/>'],
+  ['stock', '116 40 72 66', '<rect x="120" y="62" width="64" height="4" rx="2" fill="#8A5A33"/><rect x="120" y="98" width="64" height="4" rx="2" fill="#8A5A33"/>' + [124, 140, 156, 170].map((x, i) => `<rect x="${x}" y="46" width="${i === 3 ? 10 : 12}" height="16" rx="2" fill="#F3D9A4" stroke="#C9A227"/><rect x="${x}" y="82" width="${i === 3 ? 10 : 12}" height="16" rx="2" fill="${i % 2 ? '#F3D9A4' : '#E8B86A'}" stroke="#C9A227"/>`).join('')],
+  ['products', '192 42 40 38', '<rect x="194" y="44" width="36" height="34" rx="3" fill="#fff" stroke="#2B2F3A" stroke-width="1.5"/><rect x="200" y="62" width="5" height="12" fill="#3DBE74"/><rect x="208" y="55" width="5" height="19" fill="#F2C230"/><rect x="216" y="49" width="5" height="25" fill="#E0445A"/>'],
+  ['day', '100 0 24 48', '<path d="M112 0v22" stroke="#2B2F3A" stroke-width="1.6"/><circle cx="112" cy="37" r="10" fill="#FFE98A" opacity=".35"/><path d="M102 34l4-12h12l4 12z" fill="#F2C230" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"/><circle cx="112" cy="36.5" r="3.5" fill="#FFF2B0"/>'],
+  ['ticket', '58 112 168 60', '<rect x="66" y="120" width="152" height="50" rx="4" fill="#B57A45" stroke="#6E4423" stroke-width="2"/><rect x="60" y="114" width="164" height="8" rx="3" fill="#8A5A33"/><path d="M104 128v34M142 128v34M180 128v34" stroke="#6E4423" stroke-width="1.5" opacity=".6"/>'],
+  ['functions', '172 90 42 32', '<rect x="176" y="104" width="34" height="16" rx="3" fill="#6B7380" stroke="#3F4651" stroke-width="1.2"/><rect x="180" y="93" width="20" height="11" rx="2" fill="#2B2F3A"/><path d="M183 98.5h8" stroke="#7CF2B0" stroke-width="2"/>' + [0, 1, 2].map(i => `<rect x="${181 + i * 9}" y="108" width="6" height="3.5" rx="1" fill="#CFD5DD"/><rect x="${181 + i * 9}" y="113" width="6" height="3.5" rx="1" fill="#CFD5DD"/>`).join('')],
+  ['points', '76 92 26 30', '<rect x="80" y="100" width="18" height="20" rx="5" fill="rgba(200,230,255,.7)" stroke="#8AA3B8" stroke-width="1.4"/><rect x="79" y="95" width="20" height="5" rx="2" fill="#E0445A"/>' + [[85, 108], [90, 112], [93, 106], [86, 115], [92, 116]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="1.2" fill="#6E4423"/>`).join('')],
+  ['list', '14 112 50 60', '<path d="M24 150l-6 20M54 150l6 20" stroke="#8A5A33" stroke-width="3" stroke-linecap="round"/><rect x="20" y="118" width="38" height="34" rx="2" fill="#2B2F3A" stroke="#8A5A33" stroke-width="3"/><path d="M26 127h20M26 134h24M26 141h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>'],
+  ['offer', '78 44 30 30', '<path transform="translate(92 58) scale(1.5)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/><text x="92" y="61" font-size="6.5" font-weight="800" text-anchor="middle" fill="#6E4423" font-family="system-ui,sans-serif">3x2</text>'],
+  ['clean', '296 126 24 46', '<path d="M301 154h14l-2 16h-10z" fill="#C8323C" stroke="#8E1F27" stroke-width="1.2"/><path d="M308 154c-1-10-8-14-10-22 6 2 9 8 10 14 1-8 6-14 11-16-1 9-6 14-8 24z" fill="#3DBE74" stroke="#1E6E49" stroke-width="1.2" stroke-linejoin="round"/>'],
+];
+function shopSVG(c, cls = '') {
+  const on = id => !!S.ws[wsKey(c, id)];
+  return `<svg class="shop ${cls}" viewBox="0 0 320 200" role="img" aria-label="${t('ws.pieces', { n: wsDoneCount(c), m: WS_TOTAL })}">
+    <rect x="0" y="0" width="320" height="172" rx="14" fill="var(--shop-wall)"/><rect x="0" y="168" width="320" height="32" rx="6" fill="var(--shop-floor)"/>
+    ${PIECES.map(([id, , g]) => `<g class="pc ${on(id) ? 'on' : 'off'}">${g}</g>`).join('')}</svg>`;
+}
+const pieceIcon = pid => { const pc = PIECES.find(p => p[0] === pid); return pc ? `<svg class="pieceic" viewBox="${pc[1]}" aria-hidden="true">${pc[2]}</svg>` : ''; };
+const wsCardHTML = c => `<button class="wscard" data-go="taller">${shopSVG(c, 'mini')}<span><b>${t('ws.title')}</b><small>${t('ws.cardDesc', { n: wsDoneCount(c), m: WS_TOTAL })}</small></span>${I.right}</button>`;
+
+function renderWorkshop() {
+  if (!wsReady()) {
+    loadWorkshop().then(() => { if (route.v === 'workshop' || route.ws) render(); }, () => { const m = $('#wsMsg'); if (m) m.textContent = t('ws.loadError'); });
+    return `<div class="page"><p class="note" id="wsMsg">${t('ws.loading')}</p></div>`;
+  }
+  const c = S.course, done = wsDoneCount(c);
+  let h = `<div class="page wspage"><header class="wshead"><p class="eyebrow">${META[c].name}</p><h1>${t('ws.title')}</h1><p class="lead">${t('ws.lead')}</p></header>
+    <div class="shopwrap">${shopSVG(c)}<div class="shop-kibi">${pokeKibi(done === WS_TOTAL ? 'happy' : 'idle', 80)}</div></div>
+    <p class="mono note shop-count">${t('ws.pieces', { n: done, m: WS_TOTAL })}</p>`;
+  wsList().forEach((w, wi) => {
+    const open = wsOpen(c, w);
+    h += `<section class="wsweek ${open ? '' : 'locked'}"><div class="phase-h"><h2>${t('phase.week', { n: wi + 1 })} · ${esc(wt('w.' + w.id))}</h2>
+      <span class="mono">${open ? t('ws.dayN', { d: w.day }) : t('ws.lockedDay', { d: w.day })}</span></div><div class="wsgrid">`;
+    for (const p of w.projects) {
+      const steps = p.steps.map((_, i) => !!S.ws[wsKey(c, p.id, i)]), n = steps.filter(Boolean).length, all = n === steps.length, first = steps.indexOf(false);
+      h += `<article class="wsproj ${all ? 'done' : ''}"><div class="wsp-top">${pieceIcon(p.id)}<div><b>${esc(wt('p.' + p.id))}</b><p>${esc(wt('p.' + p.id + '.d'))}</p></div></div>
+        <div class="wsp-foot"><span class="steps" role="img" aria-label="${t('ws.stepsDone', { n, m: steps.length })}">${steps.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>
+        ${open ? `<button class="btn small ${all || n ? 'ghost' : 'primary'}" data-go="taller-${p.id}-${all ? 1 : first + 1}">${t(all ? 'ws.again' : n ? 'ws.continue' : 'ws.start')}</button>` : `<span class="lockic">${I.lock}</span>`}</div></article>`;
+    }
+    h += `</div></section>`;
+  });
+  return h + `</div>`;
+}
+// Pistas: 1 la idea, 2 la línea clave, 3 la solución (ver la solución hace que el paso no dé XP).
+const hintLv = {};
+function hintsHTML(ex, key) {
+  const lv = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0);
+  let h = '';
+  if (lv >= 1) h += `<div class="hint"><b>${t('ws.hint1')}</b><p>${rich(ex.idea)}</p></div>`;
+  if (lv >= 2) h += `<div class="hint"><b>${t('ws.hint2')}</b><pre>${esc(ex.key)}</pre></div>`;
+  if (lv >= 3) h += `<div class="hint"><b>${t('ws.hint3')}</b><pre>${esc(ex.sol)}</pre></div>`;
+  if (lv < 3) h += `<button class="btn small ghost" data-act="hint">${I.bulb}${lv === 2 ? t('ws.solWarn') : t('ws.hint', { n: lv + 1 })}</button>`;
+  return h;
+}
+// Paso superado con Comprobar: lo marca, da XP (si no se vio la solución) y, si acaba el proyecto, una pieza.
+function wsPassed() {
+  const { pid, s } = route.ws, c = S.course, key = wsKey(c, pid, s), f = wsFind(pid);
+  let msg = '';
+  if (!S.ws[key]) {
+    S.ws[key] = Date.now();
+    const xp = S.wsSol[key] ? 0 : WS_XP;
+    if (xp) P.add(S, Store.dev, { xp, course: c }, today());
+    msg = `<p class="ws-xp">${xp ? `${I.bolt}${t('ws.xp', { n: xp })}` : t('ws.noXp')}</p>`;
+    if (f.p.steps.every((_, i) => S.ws[wsKey(c, pid, i)]) && !S.ws[wsKey(c, pid)]) {
+      S.ws[wsKey(c, pid)] = Date.now(); // también sirve para el bonus de liga (bloque 21)
+      msg += `<div class="ws-piece">${pieceIcon(pid)}<p>${t('ws.piece')}</p></div>`;
+    }
+    Store.save(); renderChrome();
+  }
+  const last = s + 1 >= f.p.steps.length;
+  return `<div class="wsdone">${msg}<button class="btn primary" data-go="${last ? 'taller' : `taller-${pid}-${s + 2}`}">${t(last ? 'ws.back' : 'ws.next')}</button></div>`;
+}
 
 /* ---------- vista: cursos ---------- */
 function renderCourses() {
@@ -962,8 +1092,8 @@ function render(swap) {
   const m = $('#main');
   if (cm) { flushDraft(); cm.destroy(); cm = null; }
   m.classList.toggle('swap', !!swap && !firstRender);
-  if (!CUR.data && !['profile', 'courses', 'suggest', 'kibi'].includes(route.v)) m.innerHTML = `<div class="wrap"><div class="nextday">${kibi('sad', 90)}<h2>${t('content.missing')}</h2><button class="btn primary" data-go="courses">${t('nav.courses')}</button></div></div>`;
-  else m.innerHTML = route.v === 'day' ? renderDay() : route.v === 'code' ? renderCode() : route.v === 'courses' ? renderCourses() : route.v === 'profile' ? renderProfile() : route.v === 'kibi' ? renderWardrobe() : route.v === 'suggest' ? renderSuggest() : renderMap();
+  if (!CUR.data && !['profile', 'courses', 'suggest', 'kibi', 'workshop'].includes(route.v) && !route.ws) m.innerHTML = `<div class="wrap"><div class="nextday">${kibi('sad', 90)}<h2>${t('content.missing')}</h2><button class="btn primary" data-go="courses">${t('nav.courses')}</button></div></div>`;
+  else m.innerHTML = route.v === 'day' ? renderDay() : route.v === 'code' ? renderCode() : route.v === 'courses' ? renderCourses() : route.v === 'profile' ? renderProfile() : route.v === 'kibi' ? renderWardrobe() : route.v === 'workshop' ? renderWorkshop() : route.v === 'suggest' ? renderSuggest() : renderMap();
   firstRender = false;
   if (route.v === 'code' && CUR.data) mountEditor();
 }
@@ -1711,7 +1841,7 @@ document.addEventListener('click', async e => {
   }
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
-  if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [labKey(S.course, route.d, route.i), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
+  if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
   if (d.opt !== undefined && L) { selectOpt(+d.opt); return; }
   if (d.bank !== undefined && L && L.phase === 'answer') { const ex = L.queue[0], bb = ex.bank.find(x => x.id === +d.bank); if (bb && !bb.used) { bb.used = true; ex.picked.push(bb.id); renderOrder(); } return; }
   if (d.pick !== undefined && L && L.phase === 'answer') { const ex = L.queue[0], id = +d.pick; ex.picked = ex.picked.filter(x => x !== id); ex.bank.find(x => x.id === id).used = false; renderOrder(); return; }
@@ -1720,6 +1850,7 @@ document.addEventListener('click', async e => {
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
     case 'poke': pokeAt(b); break;
+    case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
     case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }
     case 'outfit-random': randomOutfit(); break;
     case 'outfit-clear': S.outfit = {}; Store.save(); render(); break;

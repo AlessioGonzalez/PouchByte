@@ -13,6 +13,8 @@ Java y C++ se compilan en el servidor: la Edge Function `supabase/functions/run-
 
 En el curso de Python, los programas del editor se ejecutan en el propio navegador con [Pyodide](https://pyodide.org) dentro de un Web Worker: **Ejecutar** muestra la salida y los errores (explicados en una frase), y **Comprobar** pasa las pruebas del ejercicio. Un programa que tarda más de 5 s se corta sin congelar la página. Pyodide (unos 13 MB) se descarga la primera vez que se pulsa Ejecutar y después funciona sin conexión.
 
+El **Taller de Kibi** (pestaña Taller) tiene 12 proyectos por curso sobre la tienda de Kibi: 3 en cada uno de los días 7, 14, 21 y 30 (la caja registradora, la agenda de clientes, el informe de ventas y la tienda completa). Cada proyecto son 3 pasos encadenados: cada paso parte del código del anterior. Hay pistas en 3 niveles (la idea, la línea clave y la solución, que deja el paso sin XP) y cada proyecto terminado añade una pieza a la ilustración de la tienda. Los proyectos están en `content/workshop/` y `node scripts/check-code.mjs` ejecuta sus soluciones en los 4 lenguajes.
+
 Si falta la traducción de un curso, la app muestra la versión en español.
 
 ## Pruebas
@@ -20,7 +22,8 @@ Si falta la traducción de un curso, la app muestra la versión en español.
 ```
 npm test                          # progreso, textos, generador, seguridad y la función run-code
 npm install && npx playwright install chromium firefox webkit
-npm run e2e                       # 11 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
+node scripts/check-code.mjs       # soluciones del Taller y del editor contra sus pruebas (Java y C++ si hay javac y g++)
+npm run e2e                       # 12 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
 node scripts/validate.mjs         # contenido de los 4 cursos (y ejecuta las soluciones de los programas de Python y JavaScript)
 node scripts/build-vendor.mjs     # regenera CodeMirror y copia Pyodide a assets/vendor/
 ```

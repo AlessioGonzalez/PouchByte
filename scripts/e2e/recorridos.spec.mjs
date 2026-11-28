@@ -249,3 +249,27 @@ test('11. Java sin cuenta: Ejecutar explica que hacen falta conexión y cuenta, 
   await expect(page.locator('#outpanel .runhelp')).toBeVisible();
   expect(calls).toHaveLength(0);
 });
+
+test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade una pieza a la tienda', async ({ page }) => {
+  test.setTimeout(90000);
+  await start(page);
+  // Progreso hasta el día 7 (abre el primer taller) sin jugar los niveles.
+  await page.evaluate(() => { const st = window.SintaxisStore.state; for (let d = 0; d < 6; d++) for (let k = 0; k < 8; k++) st.done['python:' + window.NibbleOrder.python[d] + ':' + k] = true; window.SintaxisStore.save(); });
+  await page.goto('/?e2e=1#taller');
+  await expect(page.locator('.wsproj')).toHaveCount(12);
+  await expect(page.locator('.shop .pc.on')).toHaveCount(0);
+  await page.locator('[data-go="taller-stock-1"]').click();
+  const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
+  const sol = i => page.evaluate(i => window.NibbleWorkshop.workshops.find(w => w.id === 'register').projects.find(p => p.id === 'stock').steps[i].sol.python, i);
+  for (let i = 0; i < 3; i++) {
+    await expect(editor).toBeVisible();
+    // Cada paso empieza con el código del anterior.
+    if (i) await expect(editor).toContainText('bag');
+    await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(await sol(i));
+    await page.locator('[data-act="code-check"]').click();
+    await expect(out.locator('.wsdone')).toBeVisible({ timeout: 60000 });
+    await out.locator('.wsdone [data-go]').click();
+  }
+  await expect(page.locator('.shop .pc.on')).toHaveCount(1);
+  await expect(page.locator('.wsproj.done')).toHaveCount(1);
+});

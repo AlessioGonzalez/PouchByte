@@ -1003,3 +1003,51 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .ks-next .meter i{background:var(--kibi)}
 @media (max-width:520px){ .kibistat{grid-template-columns:1fr;justify-items:center;text-align:center} .ks-body{align-items:center} }
 .fb-lbl{font-weight:600;margin-top:2px}
+
+/* ---------- Taller de Kibi ---------- */
+:root{ --shop-wall:color-mix(in srgb, var(--kibi) 10%, var(--surface)); --shop-floor:color-mix(in srgb, var(--kibi) 32%, var(--surface-2)) }
+.shop{display:block;width:100%;height:auto}
+.shop .pc{transition:opacity .5s var(--ease),filter .5s}
+.shop .pc.off{opacity:.16;filter:grayscale(1)}
+.shopwrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--kibi-line);background:var(--shop-wall)}
+.shop-kibi{position:absolute;left:41%;bottom:2%;width:20%}
+.shop-kibi .kibi{width:100%;height:auto}
+.shop-count{text-align:center;margin-top:-12px}
+.wspage .wshead{display:flex;flex-direction:column;gap:8px}
+.wsweek{display:flex;flex-direction:column;gap:12px}
+.wsweek.locked .wsproj{opacity:.6}
+.wsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.wsproj{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface)}
+.wsproj.done{border-color:color-mix(in srgb, var(--ok) 45%, var(--line))}
+.wsp-top{display:flex;gap:12px;align-items:flex-start}
+.wsp-top b{display:block;margin-bottom:3px}
+.wsp-top p{font-size:.875rem;color:var(--muted)}
+.pieceic{width:44px;height:44px;flex:none;padding:4px;border-radius:12px;background:var(--shop-wall)}
+.wsp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.steps{display:inline-flex;gap:5px}
+.steps i{width:10px;height:10px;border-radius:3px;border:1.5px solid var(--line-2)}
+.steps i.on{background:var(--ok);border-color:var(--ok)}
+.lockic svg{width:18px;height:18px;color:var(--muted)}
+.wscard{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:10px 14px 10px 10px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left}
+.wscard:hover{border-color:var(--kibi-line)}
+.wscard .shop.mini{border-radius:10px}
+.wscard b{display:block}
+.wscard small{color:var(--muted);font-size:.8125rem}
+.wscard > svg:last-child{width:18px;height:18px;color:var(--muted)}
+.wsbanner{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:var(--r-lg);border:1px solid var(--kibi-line);background:var(--kibi-soft);color:var(--ink);text-align:left}
+.wsbanner span{flex:1;font-size:.9375rem}
+.wsbanner b{color:var(--kibi-text);white-space:nowrap}
+.wsbanner svg{width:20px;height:20px;color:var(--kibi-text)}
+.hints{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.hint{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--kibi-line);background:var(--kibi-soft)}
+.hint b{display:block;font-size:.8125rem;color:var(--kibi-text);margin-bottom:4px}
+.hint pre{margin:0;padding:8px 10px;border-radius:8px;background:var(--code-bg);color:var(--code-fg);font:450 .8125rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.hints .btn svg{width:16px;height:16px}
+.wsdone{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px;border-radius:12px;background:var(--ok-soft);border:1px solid color-mix(in srgb, var(--ok) 35%, var(--line))}
+.wsdone .ws-xp{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ok-ink)}
+.wsdone .ws-xp svg{width:16px;height:16px;color:var(--gold)}
+.ws-piece{display:flex;align-items:center;gap:10px;flex:1 1 100%}
+.ws-piece .pieceic{width:52px;height:52px}
+.ws-piece p{font-weight:600}
+@media (max-width:520px){ .wscard{grid-template-columns:84px minmax(0,1fr) auto} }
+@media (prefers-reduced-motion:reduce){ .shop .pc{transition:none} }
