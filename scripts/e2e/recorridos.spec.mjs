@@ -234,3 +234,18 @@ test('10. @motores JavaScript en el editor: Comprobar y un bucle infinito cortad
   await page.locator('[data-act="code-run"]').click();
   await expect(out.locator('.stdout')).toHaveText('otra vez');
 });
+
+test('11. Java sin cuenta: Ejecutar explica que hacen falta conexión y cuenta, sin llamar al servidor', async ({ page }) => {
+  const calls = [];
+  page.on('request', r => { if (r.url().includes('/functions/v1/')) calls.push(r.url()); });
+  await start(page);
+  await page.goto('/?e2e=1#courses');
+  await page.locator('[data-course="java"][data-open]').click();
+  await expect(page.locator('.hero .eyebrow')).toContainText('Java');
+  await page.goto('/?e2e=1#day-1-code-0');
+  await expect(page.locator('#editor .cm-content')).toBeVisible();
+  await expect(page.locator('#outpanel .note')).toBeVisible();
+  await page.locator('[data-act="code-run"]').click();
+  await expect(page.locator('#outpanel .runhelp')).toBeVisible();
+  expect(calls).toHaveLength(0);
+});

@@ -9,6 +9,8 @@ Te acompaña **Kibi**, un hámster programador que mordisquea código. Lleva una
 
 En JavaScript, los programas se ejecutan en `sandbox.html`, abierta en un `<iframe sandbox="allow-scripts">` con su propia CSP: origen aislado, sin acceso a la sesión, localStorage, IndexedDB, cookies ni red, y con un Worker dentro. `console.log` va al panel de salida y `prompt()` lee la entrada del ejercicio.
 
+Java y C++ se compilan en el servidor: la Edge Function `supabase/functions/run-code` reenvía el código a [Judge0](https://judge0.com) (propio o de RapidAPI) solo para usuarios con sesión y con un límite diario por usuario (tabla `run_quota`). Sin conexión o sin cuenta, la app lo explica. Para activarlo: vuelve a ejecutar `supabase/schema.sql`, define los secretos de la función (`JUDGE0_URL`, `JUDGE0_KEY`, `JUDGE0_HOST`, `ALLOWED_ORIGINS` y, si quieres, `RUN_DAILY_LIMIT`; detalles al principio de `index.ts`) y publícala con `supabase functions deploy run-code`. La clave de Judge0 vive solo en los secretos de Supabase.
+
 En el curso de Python, los programas del editor se ejecutan en el propio navegador con [Pyodide](https://pyodide.org) dentro de un Web Worker: **Ejecutar** muestra la salida y los errores (explicados en una frase), y **Comprobar** pasa las pruebas del ejercicio. Un programa que tarda más de 5 s se corta sin congelar la página. Pyodide (unos 13 MB) se descarga la primera vez que se pulsa Ejecutar y después funciona sin conexión.
 
 Si falta la traducción de un curso, la app muestra la versión en español.
@@ -16,9 +18,9 @@ Si falta la traducción de un curso, la app muestra la versión en español.
 ## Pruebas
 
 ```
-npm test                          # progreso, textos, generador y seguridad
+npm test                          # progreso, textos, generador, seguridad y la función run-code
 npm install && npx playwright install chromium firefox webkit
-npm run e2e                       # 10 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
+npm run e2e                       # 11 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
 node scripts/validate.mjs         # contenido de los 4 cursos (y ejecuta las soluciones de los programas de Python y JavaScript)
 node scripts/build-vendor.mjs     # regenera CodeMirror y copia Pyodide a assets/vendor/
 ```

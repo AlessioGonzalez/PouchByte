@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.11.0';
+const VERSION = '4.12.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -577,7 +577,7 @@ function flushDraft() {
   const note = $('#draftNote'); if (note) note.textContent = ok ? t('code.saved') : t('code.tooLong');
 }
 function renderCode() {
-  const c = S.course, d = route.d, day = dayData(d), ex = labEx(), canRun = c === 'python' || c === 'javascript';
+  const c = S.course, d = route.d, day = dayData(d), ex = labEx(), canRun = true, server = c === 'java' || c === 'cpp';
   if (!ex) return renderDay();
   return `<div class="wrap codeview">
     <header class="dayhead"><div class="top"><button class="crumb" data-go="${dayHash(d, 'guide')}">${I.left}${esc(day.t)}</button></div>
@@ -589,7 +589,7 @@ function renderCode() {
       <button class="btn ghost" data-act="code-reset">${t('code.reset')}</button>
       ${canRun ? `<button class="btn ghost" data-act="code-check">${I.check}${t('code.check')}</button><button class="btn primary" data-act="code-run">${I.play}${t('code.run')}</button>`
         : `<button class="btn primary" disabled data-soon title="${t('code.soon')}">${I.play}${t('code.run')}<small>${t('code.soon')}</small></button>`}</div>
-    <section class="outpanel" id="outpanel" aria-live="polite"><h2>${t('code.output')}</h2><p>${canRun ? t('run.hint') : t('code.outputSoon')}</p></section></div>`;
+    <section class="outpanel" id="outpanel" aria-live="polite"><h2>${t('code.output')}</h2><p>${canRun ? t('run.hint') : t('code.outputSoon')}</p>${server ? `<p class="note">${t(Store.user ? 'run.srv.note' : 'run.srv.auth')}</p>` : ''}</section></div>`;
 }
 async function mountEditor() {
   const host = $('#editor'), ex = labEx(); if (!host || !ex) return;
@@ -666,11 +666,13 @@ const JSERR = ['ReferenceError', 'TypeError', 'SyntaxError', 'RangeError'];
 // Lo que el entorno aislado no tiene (página, almacenamiento, cookies, red) se explica aparte.
 const SANDBOXED = /localStorage|sessionStorage|indexedDB|document|window|cookie|fetch|XMLHttpRequest|NetworkError|Content Security Policy|SecurityError/i;
 function errText(r) {
+  if (S.course === 'java' || S.course === 'cpp') return t('srverr.' + (['Compile', 'Runtime', 'Timeout'].includes(r.type) ? r.type : 'other'), { type: r.type });
   const js = S.course === 'javascript';
   const k = r.type === 'Timeout' ? 'Timeout' : js && SANDBOXED.test(r.err || '') ? 'Sandbox' : (js ? JSERR : PYERR).includes(r.type) ? r.type : 'other';
   return (r.line ? t('run.line', { n: r.line }) + ' ' : '') + t((js ? 'jserr.' : 'pyerr.') + k, { type: r.type });
 }
 function errHelp(r) {
+  if (S.course === 'java' || S.course === 'cpp') return `<div class="runhelp">${kibi('sad', 44)}${bubble(esc(errText(r)))}</div>`;
   const js = S.course === 'javascript';
   const k = r.type === 'Timeout' ? 'Timeout' : js && SANDBOXED.test(r.err || '') ? 'Sandbox' : (js ? JSERR : PYERR).includes(r.type) ? r.type : 'other';
   return `<div class="runhelp">${kibi('sad', 44)}${bubble(`${r.line ? `<b>${t('run.line', { n: r.line })}</b> ` : ''}${esc(t((js ? 'jserr.' : 'pyerr.') + k, { type: r.type }))}`)}</div>`;
@@ -681,18 +683,20 @@ function setRunBusy(on) { runBusy = on; document.querySelectorAll('.code-actions
 async function runCode(check) {
   const ex = labEx(); if (runBusy || !cm || !ex) return;
   setRunBusy(true); flushDraft();
-  const code = cm.get(), py = S.course === 'python', run = py ? pyRun : jsRun;
+  const code = cm.get(), py = S.course === 'python', server = S.course === 'java' || S.course === 'cpp';
+  const run = py ? pyRun : server ? (c, input) => Store.runRemote(S.course, c, input) : jsRun;
   if (py) {
     let first = true; try { first = !localStorage.getItem('nibble.py'); } catch (e) { /* */ }
     setOut(`<p class="runstate busy">${t(first && !pyW ? 'run.first' : 'run.loading', { mb: PY_MB })}</p>`);
   }
-  try { await (py ? pyWorker() : jsFrame()); if (py) try { localStorage.setItem('nibble.py', '1'); } catch (e) { /* */ } }
+  if (!server) try { await (py ? pyWorker() : jsFrame()); if (py) try { localStorage.setItem('nibble.py', '1'); } catch (e) { /* */ } }
   catch (e) { setOut(`<p class="runstate bad">${t(py ? 'run.bootError' : 'run.jsError')}</p>`); setRunBusy(false); return; }
-  setOut(`<p class="runstate busy">${t('run.running')}</p>`);
+  setOut(`<p class="runstate busy">${t(server ? 'run.srv.running' : 'run.running')}</p>`);
+  try {
   if (!check) {
     const t0 = performance.now(), r = await run(code, ex.tests[0].in || ''), ms = Math.round(performance.now() - t0);
     setOut(`<p class="runstate ${r.type ? 'bad' : 'ok'}">${r.type ? t('run.failed') : t('run.done', { ms })}</p>${r.out ? preOut(r.out, 'stdout') : ''}${r.err ? preOut(r.err, 'stderr') : ''}
-      ${r.cut ? `<p class="note">${t('run.cut')}</p>` : ''}${r.type ? errHelp(r) : r.out ? '' : `<p class="note">${t('run.empty', { fn: py ? 'print()' : 'console.log()' })}</p>`}`);
+      ${r.cut ? `<p class="note">${t('run.cut')}</p>` : ''}${r.type ? errHelp(r) : r.out ? '' : `<p class="note">${t('run.empty', { fn: py ? 'print()' : S.course === 'javascript' ? 'console.log()' : S.course === 'java' ? 'System.out.println()' : 'std::cout' })}</p>`}${server && r.remaining !== undefined ? `<p class="note">${t('run.srv.left', { n: r.remaining })}</p>` : ''}`);
   } else {
     const rows = [];
     for (const tc of ex.tests) { const r = await run(code, tc.in || ''); rows.push({ tc, r, ok: !r.type && normOut(r.out) === normOut(tc.out) }); }
@@ -702,6 +706,11 @@ async function runCode(check) {
         ${tc.in ? `<small>${t('run.input')}: <code>${esc(tc.in.trimEnd())}</code></small>` : ''}
         ${ok ? '' : `<div class="diff"><span>${t('run.expected')}</span>${preOut(tc.out, 'exp')}<span>${t('run.got')}</span>${preOut(r.out || ' ', 'got')}</div>${r.type ? errHelp(r) : ''}`}</div></li>`).join('')}</ol>`);
     sfx(all ? 'win' : 'bad');
+  }
+  } catch (e) {
+    // Solo Java y C++ (servidor): sin conexión, sin sesión, sin cuota o el ejecutor no responde.
+    const k = ['offline', 'auth', 'quota'].includes(e.message) ? e.message : 'runner';
+    setOut(`<div class="runhelp">${kibi('sad', 44)}${bubble(esc(t('run.srv.' + k)))}</div>`);
   }
   setRunBusy(false);
 }

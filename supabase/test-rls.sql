@@ -138,5 +138,42 @@ begin
   perform * from analytics.retention; perform * from analytics.funnel; perform * from analytics.accuracy;
 end $$;
 
+-- 6. run_quota: el navegador no puede gastar cuota ni ver la de otros; el servidor sí gasta hasta el límite.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$
+begin
+  begin
+    perform public.consume_run_quota('00000000-0000-4000-8000-00000000000a', 1000);
+    raise exception 'consume_run_quota: un usuario ha podido llamarla desde el navegador';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.run_quota (user_id, used) values ('00000000-0000-4000-8000-00000000000a', 0);
+    raise exception 'run_quota: un usuario ha podido escribir su cuota';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+set local role service_role;
+do $$
+declare r int;
+begin
+  r := public.consume_run_quota('00000000-0000-4000-8000-00000000000a', 2);
+  assert r = 1, 'consume_run_quota: con límite 2, la primera ejecución debería dejar 1';
+  r := public.consume_run_quota('00000000-0000-4000-8000-00000000000a', 2);
+  assert r = 0, 'consume_run_quota: la segunda debería dejar 0';
+  r := public.consume_run_quota('00000000-0000-4000-8000-00000000000a', 2);
+  assert r = -1, 'consume_run_quota: pasada la cuota debería devolver -1';
+end $$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$ begin
+  assert (select count(*) from public.run_quota) = 0, 'RLS run_quota: B ve la cuota de A';
+end $$;
+reset role;
+
 do $$ begin raise notice 'Nibble: todas las pruebas de la base de datos han pasado'; end $$;
 rollback;

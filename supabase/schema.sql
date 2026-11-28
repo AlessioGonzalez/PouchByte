@@ -290,3 +290,46 @@ from public.events group by 1, 2 order by 1 desc, 2;
 -- Días desbloqueados por curso según los eventos (cuentas y portada juntas, sin identificar a nadie).
 create or replace view analytics.days_reached as
 select course, day, count(*) as times from public.events where type = 'day' group by course, day order by course, day;
+
+-- =====================================================================
+-- 5. Ejecución de Java y C++: cuota diaria por usuario (la usa la Edge Function run-code).
+-- =====================================================================
+-- Una fila por usuario y día con las ejecuciones gastadas. Cada usuario puede leer la suya;
+-- solo el servidor (service_role, desde la Edge Function) la cambia, con consume_run_quota.
+create table if not exists public.run_quota (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null default current_date,
+  used int not null default 0 check (used >= 0),
+  primary key (user_id, day)
+);
+alter table public.run_quota enable row level security;
+drop policy if exists "run_quota: leer la propia" on public.run_quota;
+create policy "run_quota: leer la propia" on public.run_quota for select to authenticated using (user_id = (select auth.uid()));
+revoke insert, update, delete on public.run_quota from anon, authenticated;
+
+-- Gasta una ejecución si quedan. Devuelve las que quedan hoy (0 o más) o -1 si ya no quedaba ninguna.
+-- El límite lo pone la Edge Function (variable RUN_DAILY_LIMIT; los Pro tendrán más, bloque 24):
+-- por eso solo service_role puede llamarla, nunca el navegador.
+create or replace function public.consume_run_quota(p_user uuid, p_limit int)
+returns int language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  insert into public.run_quota (user_id, day, used) values (p_user, current_date, 1)
+  on conflict (user_id, day) do update set used = public.run_quota.used + 1
+    where public.run_quota.used < p_limit
+  returning used into n;
+  if n is null then return -1; end if;
+  return p_limit - n;
+end $$;
+revoke all on function public.consume_run_quota(uuid, int) from public, anon, authenticated;
+grant execute on function public.consume_run_quota(uuid, int) to service_role;
+
+-- Los días viejos no sirven para nada: se borran los de hace más de una semana al gastar.
+create or replace function public.run_quota_trim() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.run_quota where day < current_date - 7;
+  return null;
+end $$;
+revoke all on function public.run_quota_trim() from public, anon, authenticated;
+drop trigger if exists run_quota_trim on public.run_quota;
+create trigger run_quota_trim after insert on public.run_quota for each statement execute function public.run_quota_trim();
