@@ -194,6 +194,17 @@
       return { via: 'github', url: `${base}${base.includes('?') ? '&' : '?'}title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}` };
     },
 
+    /* Ejecuta Java o C++ en el servidor (Edge Function run-code, que usa Judge0). Necesita conexión y sesión.
+       Devuelve { out, err, type, cut, remaining } o lanza Error con message 'offline' | 'auth' | 'quota' | 'runner'. */
+    async runRemote(lang, code, input) {
+      if (!navigator.onLine) throw new Error('offline');
+      if (!this.configured || !this.client || !this.user) throw new Error('auth');
+      const { data, error } = await this.client.functions.invoke('run-code', { body: { lang, code, input } });
+      if (!error) return data;
+      const status = error.context && error.context.status;
+      throw new Error(status === 401 ? 'auth' : status === 429 ? 'quota' : error.name === 'FunctionsFetchError' ? 'offline' : 'runner');
+    },
+
     // Inicio de sesión con Google: Supabase lleva a la página de Google y vuelve a esta misma dirección,
     // donde init() recoge la sesión de la URL (detectSessionInUrl). Requiere activar Google en Supabase.
     async signInGoogle() {
