@@ -433,3 +433,52 @@ test.describe('sin conexión', () => {
     await expect(page.locator('[data-offline]')).toHaveCount(0);
   });
 });
+
+test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se cambia el nombre, se añade un amigo y se reporta', async ({ page }) => {
+  await start(page);
+  await page.goto('/?e2e=1#liga');
+  await expect(page.locator('.lgnote')).toBeVisible();
+  // Servidor simulado: responde a las funciones de schema.sql (sección 6) como lo haría Supabase.
+  await page.evaluate(() => {
+    const db = window.__lgdb = { name: 'Kibi-AB12', public: false, friends: [], reports: 0 };
+    const ok = data => Promise.resolve({ data, error: null });
+    const chain = { upsert: () => ok(null), insert: () => ok(null), select: () => chain, eq: () => chain, maybeSingle: () => ok(null) };
+    const S = window.SintaxisStore;
+    S.user = { id: '00000000-0000-4000-8000-0000000000e2', email: 'e2e@nibble.test' };
+    S.client = {
+      from: () => chain,
+      rpc: (n, a) => {
+        if (n === 'league_me') return ok([{ name: db.name, public: db.public, tier: 1, invite_code: 'ABCD1234', league_id: db.public ? 1 : null, week_end: '2026-12-06', promote: 5, demote: 5 }]);
+        if (n === 'league_set') { if (a.p_name !== undefined) db.name = a.p_name; if (a.p_public !== undefined) db.public = a.p_public; return ok(null); }
+        if (n === 'league_standings') return ok([{ ref: 'r1', name: db.name, points: 40, me: true, rank: 1 }, { ref: 'r2', name: 'Bea', points: 30, me: false, rank: 2 }]);
+        if (n === 'friend_list') return ok(db.friends);
+        if (n === 'friend_add') { if (a.p_code !== 'CARL1234') return Promise.resolve({ data: null, error: { hint: 'code', message: 'code' } }); db.friends.push({ code: a.p_code, name: 'Carla', streak: 4, tier: 2 }); return ok('Carla'); }
+        if (n === 'league_report') { db.reports++; return ok(null); }
+        return ok(1);
+      },
+    };
+  });
+  await page.goto('/?e2e=1#map');
+  await page.goto('/?e2e=1#liga');
+  await page.locator('[data-act="lg-join"]').click();
+  await expect(page.locator('.lgtable .lgrows li')).toHaveCount(2);
+  await expect(page.locator('.lgrows li.me')).toContainText('Kibi-AB12');
+  // Nombre: el filtro del navegador rechaza lo que no cumple el formato antes de llamar al servidor.
+  await page.locator('#lgName').fill('<b>');
+  await page.locator('[data-act="lg-name"]').click();
+  await expect(page.locator('.toast')).toBeVisible();
+  await page.locator('#lgName').fill('Ana_99');
+  await page.locator('[data-act="lg-name"]').click();
+  await expect(page.locator('.lgrows li.me')).toContainText('Ana_99');
+  // Amigos: un código que no existe da aviso; uno bueno aparece en la lista con su racha y su liga.
+  await page.locator('#frCode').fill('ZZZZZZZZ');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect(page.locator('.lgfriends .lgrows li')).toHaveCount(0);
+  await page.locator('#frCode').fill('carl1234');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect(page.locator('.lgfriends .lgrows li')).toContainText('Carla');
+  // Reportar a alguien del grupo.
+  await page.locator('[data-lgreport="r2"]').click();
+  await page.locator('#modal [data-act="lg-rep"][data-kind="name"]').click();
+  await expect.poll(() => page.evaluate(() => window.__lgdb.reports)).toBe(1);
+});

@@ -1112,3 +1112,32 @@ main.swap > *{animation:swapIn .28s var(--ease)}
   .wtabs{flex-wrap:wrap;overflow:visible}
   .lhero{padding-bottom:8px}
 }
+
+/* Liga semanal y amigos (bloque 21) */
+.lgnote{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:20px}
+.lgladder{display:flex;gap:4px;list-style:none;margin:0;padding:4px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);overflow-x:auto}
+.lgladder li{flex:1;min-width:56px;padding:8px 4px;border-radius:8px;text-align:center;font:500 .8125rem var(--f-mono);color:var(--muted)}
+.lgladder li.past{color:var(--ink-2)}
+.lgladder li.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm),0 0 0 1px var(--line)}
+.lgjoin,.lgme,.lgfriends,.lgtable{display:flex;flex-direction:column;gap:12px;padding:20px}
+.lgjoin .btn{align-self:flex-start}
+.lgrows{list-style:none;margin:0 -8px;padding:0;display:flex;flex-direction:column}
+.lgrows li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 36px;gap:10px;align-items:center;min-height:44px;padding:4px 8px;border-radius:8px}
+.lgfriends .lgrows li{grid-template-columns:minmax(0,1fr) auto 36px}
+.lgrows li + li{border-top:1px solid var(--line)}
+.lgrows li.me{background:var(--lang-soft)}
+.lgrows li.up .lgrank{color:var(--ok)}
+.lgrows li.down .lgrank{color:var(--bad)}
+.lgrank{font-size:.875rem;color:var(--muted);text-align:right}
+.lgname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.lgname small{color:var(--muted);font-weight:400}
+.lgrows b{font-size:.875rem}
+.lgrows small{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:.8125rem}
+.lgrows small svg{width:14px;height:14px;color:var(--flame)}
+.lgrows .iconbtn svg{width:16px;height:16px}
+.lgform{display:flex;gap:8px}
+.lgform input{flex:1;min-width:0;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:500 .9375rem var(--f-mono)}
+.lgcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lgcode span{color:var(--muted);font-size:.875rem}
+.lgcode code{font:600 1.0625rem var(--f-mono);letter-spacing:.08em}
+@media (max-width:620px){ .lgladder li{min-width:0;padding:8px 2px;font-size:.6875rem} }
