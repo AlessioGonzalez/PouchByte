@@ -104,6 +104,8 @@ for (const c of js) {
   const ctx = vm.createContext({ prompt: () => (lines.length ? lines.shift() : null), console: { log: (...a) => outp.push(a.map(x => (typeof x === 'string' ? x : String(x))).join(' ')) } });
   // Una opción incorrecta de fill puede dar error al ejecutarse: también vale, no da el resultado pedido.
   try { vm.runInContext(c.code, ctx, { timeout: 2000 }); } catch (e) { if (!(c.fill && !c.first)) err(c.where, `error al ejecutar: ${e.message}\n${c.code}`); continue; }
+  // Las promesas (then, async) se resuelven después: se espera a que terminen antes de leer la salida.
+  if (/Promise|async /.test(c.code)) await new Promise(r => setImmediate(r));
   if (c.syntax) continue;
   const got = outp.join('\n');
   if (c.fill) { if (c.first ? got !== c.want : got === c.want) err(c.where, `fill ambiguo o mal: con "${c.code}" sale ${got}, se pedía ${c.want}`); }
