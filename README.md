@@ -1,8 +1,8 @@
-# NibbleBytes
+# PouchByte
 
 Aprende **Python, Java, JavaScript y C++** byte a byte, con retos de 30 días, rachas, energía, semillas, experiencia y ejercicios cortos. Un *nibble* son 4 bits, uno por cada lenguaje del curso; cada día del reto es un byte y cada uno de sus 8 niveles, un bit.
 
-El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python de Asabeneh. El temario, las lecciones y los ejercicios de NibbleBytes son propios.
+El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python de Asabeneh. El temario, las lecciones y los ejercicios de PouchByte son propios.
 
 Te acompaña **Kibi**, un hámster programador que mordisquea código. Lleva una tarjeta `</>` del color del curso que estás haciendo. Tiene armario con 43 disfraces: 14 llegan con los logros y 29 al completar niveles (del 3 al 240) que le pones en la pestaña **Kibi**. Los disfraces se dibujan encima de Kibi sin cambiar su forma, su cara ni sus colores.
 
@@ -14,6 +14,8 @@ Java y C++ se compilan en el servidor: la Edge Function `supabase/functions/run-
 Ligas semanales y amigos (pantalla Liga): necesitan cuenta. Seis ligas (Bit a QWord), grupos de unas 30 personas y semana de lunes a domingo en Europe/Madrid. Los puntos los calcula la base de datos a partir de `level_results` (tope diario, menos XP al repetir niveles, sin resultados de tiempo imposible y bonus por reto diario y Taller); el navegador solo ve el nombre visible y los puntos de su grupo, y el nombre, la racha y la liga de sus amigos. Para activarlas: vuelve a ejecutar `supabase/schema.sql` con la extensión **pg_cron** activada (Supabase > Database > Extensions) para que el cierre semanal se programe solo. Las cifras (tamaño del grupo, cuántos suben y bajan, tope diario, bonus) están en la tabla `league_config`, y los reportes de nombres o puntuaciones, en `reports`.
 
 Cuenta y privacidad: antes de empezar, la app pide la edad (mínimo 14 años, sin excepción con permiso de los padres) y aceptar las condiciones y la privacidad; solo se guarda la aceptación y la versión de los textos, nunca la edad. En Perfil > Ajustes se pueden **descargar los datos** (JSON) y **eliminar la cuenta** (escribiendo ELIMINAR). Para que eliminar funcione, publica la Edge Function con `supabase functions deploy delete-account` (usa el secreto `ALLOWED_ORIGINS`, el mismo que run-code); borra el usuario y, en cascada, todas sus filas. Textos legales: `terminos.html`, `privacidad.html`, `aviso-legal.html` (rellena los huecos de nombre, NIF y domicilio) y `condiciones-centros.html`; deben revisarlos un profesional antes de cobrar.
+
+Dominio: la web se publica en **https://pouchbyte.com** (GitHub Pages con dominio propio; el DNS está en Cloudflare). Con despliegue por GitHub Actions no hace falta archivo `CNAME`: el dominio se pone en Settings > Pages > Custom domain. Tras cambiar de dominio, añade `https://pouchbyte.com` en Supabase (Authentication > URL Configuration: Site URL y Redirect URLs), en Google Cloud (orígenes de JavaScript autorizados) y en el secreto `ALLOWED_ORIGINS` de las Edge Functions. El progreso sin cuenta vive en el navegador de cada origen, así que no pasa solo de la dirección antigua a la nueva; con cuenta se recupera al iniciar sesión.
 
 En el curso de Python, los programas del editor se ejecutan en el propio navegador con [Pyodide](https://pyodide.org) dentro de un Web Worker: **Ejecutar** muestra la salida y los errores (explicados en una frase), y **Comprobar** pasa las pruebas del ejercicio. Un programa que tarda más de 5 s se corta sin congelar la página. Pyodide (unos 13 MB) se descarga la primera vez que se pulsa Ejecutar y después funciona sin conexión.
 

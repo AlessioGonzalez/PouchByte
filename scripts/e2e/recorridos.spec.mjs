@@ -511,7 +511,7 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await page.locator('[data-ob="skip"]').click();
   // Solo se guarda la aceptación y la versión, nunca la edad; al recargar no se vuelve a preguntar.
   const gate = await page.evaluate(() => localStorage.getItem('nibble.gate'));
-  expect(gate).not.toContain('14');
+  expect(Object.keys(JSON.parse(gate)).sort()).toEqual(['at', 'v']);
   await page.reload();
   await expect(page.locator('.dayrow').first()).toBeVisible();
   await expect(page.locator('.gate')).toHaveCount(0);
@@ -519,7 +519,7 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await page.goto('/?e2e=1#profile-ajustes');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act="data-export"]').click()]);
   const data = JSON.parse(readFileSync(await dl.path(), 'utf8'));
-  expect(data.app).toBe('NibbleBytes');
+  expect(data.app).toBe('PouchByte');
   expect(data.progress).toBeTruthy();
   // Eliminar la cuenta: hay que escribir la palabra exacta; después se llama a delete-account y se vuelve al acceso.
   await page.evaluate(() => {

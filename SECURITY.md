@@ -2,7 +2,7 @@
 
 ## Cómo avisar de un fallo
 
-Si encuentras un fallo de seguridad en NibbleBytes (la web, la base de datos o el inicio de sesión), escríbenos a **nibblebytesproyect@gmail.com** con el asunto «Seguridad». No abras una incidencia pública en GitHub.
+Si encuentras un fallo de seguridad en PouchByte (la web, la base de datos o el inicio de sesión), escríbenos a **nibblebytesproyect@gmail.com** con el asunto «Seguridad». No abras una incidencia pública en GitHub.
 
 Incluye, si puedes:
 

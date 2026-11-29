@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-NibbleBytes incluye estos componentes, que conservan sus propias licencias. La licencia de NibbleBytes (ver `LICENSE`) no se aplica a ellos.
+PouchByte incluye estos componentes, que conservan sus propias licencias. La licencia de PouchByte (ver `LICENSE`) no se aplica a ellos.
 
 | Componente | Archivo | Licencia |
 |---|---|---|

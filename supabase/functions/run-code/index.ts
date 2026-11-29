@@ -5,7 +5,7 @@
 //   JUDGE0_URL        p. ej. https://judge0-ce.p.rapidapi.com o la dirección de un Judge0 propio
 //   JUDGE0_KEY        clave de RapidAPI (vacía si el Judge0 es propio y no la pide)
 //   JUDGE0_HOST       cabecera X-RapidAPI-Host (solo con RapidAPI), p. ej. judge0-ce.p.rapidapi.com
-//   ALLOWED_ORIGINS   orígenes de la web separados por comas, p. ej. https://usuario.github.io
+//   ALLOWED_ORIGINS   orígenes de la web separados por comas, p. ej. https://pouchbyte.com
 //   RUN_DAILY_LIMIT   ejecuciones por usuario y día (50 si no se pone)
 //   JUDGE0_JAVA_ID / JUDGE0_CPP_ID   ids de lenguaje si tu Judge0 no usa los de Judge0 CE (62 y 54)
 // SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
