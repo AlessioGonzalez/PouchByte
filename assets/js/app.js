@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.18.0';
+const VERSION = '4.19.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -187,6 +187,8 @@ const OUTFITS = [
   // Ropa: va por debajo del cartel y de las patas, recortada a la silueta de Kibi.
   ['tshirt', 'body', null], ['sailor', 'body', 'lv:2'], ['hoodie', 'body', 'lv:11'], ['overalls', 'body', 'lv:17'], ['raincoat', 'body', 'lv:27'],
   ['labcoat', 'body', 'lv:33'], ['jersey', 'body', 'lv:42'], ['xmas', 'body', 'lv:65'],
+['argyle', 'body', 'lv:36'], ['polo', 'body', 'lv:38'], ['tracksuit', 'body', 'lv:44'], ['gi', 'body', 'lv:48'], ['chefcoat', 'body', 'lv:52'],
+  ['scrubs', 'body', 'lv:58'], ['firefighter', 'body', 'lv:75'], ['hawaiian', 'body', 'lv:85'], ['denim', 'body', 'lv:95'], ['leather', 'body', 'lv:105'], ['scuba', 'body', 'lv:115'], ['puffer', 'body', 'lv:125'], ['ninja', 'body', 'lv:135'], ['gown', 'body', 'lv:170'], ['sheriff', 'body', 'lv:190'], ['mechanic', 'body', 'lv:220'], ['pumpkin', 'body', 'shop:90'], ['bee', 'body', 'shop:120'], ['frog', 'body', 'shop:130'], ['tiger', 'body', 'shop:150'], ['rainbow', 'body', 'shop:160'], ['robe', 'body', 'shop:210'], ['robot', 'body', 'shop:240'], ['knight', 'body', 'shop:270'],
   ['pajamas', 'body', 'shop:85'], ['dress', 'body', 'shop:95'], ['tux', 'body', 'shop:230'], ['hero', 'body', 'shop:280'], ['spacesuit', 'body', 'shop:300'],
   ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
   ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
@@ -214,6 +216,30 @@ function wearing() {
 }
 const DARK = '#2B2F3A', GOLD = '#F2C230', GOLD_D = '#B8860B', RED = '#D9534F', RED_D = '#A23431';
 const KIT = {
+  argyle: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#7FA35C" stroke="#4E6B35" stroke-width="1.4"/><path d="M14 58l4 5-4 5-4-5zM66 58l4 5-4 5-4-5zM22 66l4 5-4 5-4-5zM58 66l4 5-4 5-4-5z" fill="#A9C77F"/>`,
+  polo: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E94B6A" stroke="#A82A47" stroke-width="1.4"/><path d="M31 55.5l4 4 3-2.5M49 55.5l-4 4-3-2.5" fill="#fff" stroke="#A82A47" stroke-width="1"/>`,
+  tracksuit: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2E4FA3" stroke="#1C3170" stroke-width="1.4"/><path d="M19 56v26M61 56v26" stroke="#fff" stroke-width="1.6"/>`,
+  gi: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FFFFFF" stroke="#BDB6AA" stroke-width="1.4"/><path d="M31 55.5 44 70M49 55.5 38 66" stroke="#BDB6AA" stroke-width="1.6"/><path d="M0 70.5h80" stroke="#1E2129" stroke-width="2.6"/>`,
+  chefcoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FAFAFA" stroke="#BDB6AA" stroke-width="1.4"/><circle cx="24" cy="61" r="1.1" fill="#9AA1AE"/><circle cx="24" cy="66" r="1.1" fill="#9AA1AE"/><circle cx="56" cy="61" r="1.1" fill="#9AA1AE"/><circle cx="56" cy="66" r="1.1" fill="#9AA1AE"/>`,
+  scrubs: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5FB3A1" stroke="#3C7F71" stroke-width="1.4"/><path d="M34 56 40 63 46 56" fill="none" stroke="#3C7F71" stroke-width="1.3"/><rect x="15" y="62" width="7" height="5" rx="1" fill="none" stroke="#3C7F71" stroke-width="1.1"/>`,
+  firefighter: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#D9822B" stroke="#9A5512" stroke-width="1.4"/><path d="M0 63h80M0 69h80" stroke="#F2E85C" stroke-width="2"/><path d="M0 63h80M0 69h80" stroke="#BFC5CC" stroke-width=".8"/>`,
+  hawaiian: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2DB3C9" stroke="#1B7F8F" stroke-width="1.4"/><g transform="translate(16 61)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(63 63)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(22 70)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(58 71)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g>`,
+  denim: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#4A78B8" stroke="#2C4F80" stroke-width="1.4"/><path d="M14 62h10M56 62h10" stroke="#F2C230" stroke-width=".9" stroke-dasharray="1.5 1"/><path d="M31 55.5l4 5M49 55.5l-4 5" stroke="#2C4F80" stroke-width="1.2"/>`,
+  leather: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2B2B30" stroke="#111114" stroke-width="1.4"/><path d="M47 56 54 74" stroke="#BFC5CC" stroke-width="1.2" stroke-dasharray="1 .8"/><path d="M31 55.5l5 6M49 55.5l-5 6" stroke="#4A4A52" stroke-width="1.3"/>`,
+  scuba: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M14 56v26M66 56v26" stroke="#2DB3C9" stroke-width="2.2"/>`,
+  puffer: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E0445A" stroke="#A82A3D" stroke-width="1.4"/><path d="M0 61h80M0 66h80M0 71h80" stroke="#A82A3D" stroke-width="1"/>`,
+  ninja: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2B2F3A" stroke="#14161C" stroke-width="1.4"/><path d="M0 69h80" stroke="#C8323C" stroke-width="2.4"/>`,
+  gown: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M30 55.5 33 82M50 55.5 47 82" stroke="#F2C230" stroke-width="3"/>`,
+  sheriff: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#B07A45" stroke="#7A4E25" stroke-width="1.4"/><path d="M57 59l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#F2C230" stroke="#B8860B" stroke-width=".6"/>`,
+  mechanic: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E8792B" stroke="#A24E12" stroke-width="1.4"/><rect x="14" y="59" width="9" height="4.5" rx="1" fill="#fff"/><path d="M15.5 61.3h6" stroke="#A24E12" stroke-width=".8"/><rect x="57" y="64" width="7" height="6" rx="1" fill="none" stroke="#A24E12" stroke-width="1.1"/>`,
+  pumpkin: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F08A24" stroke="#A85A0E" stroke-width="1.4"/><path d="M20 56q-3 13 0 26M60 56q3 13 0 26" stroke="#A85A0E" stroke-width="1.2" fill="none"/><path d="M33 55.5q7 3 14 0" stroke="#4E8A3A" stroke-width="2.2" fill="none"/>`,
+  bee: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F6C343" stroke="#B8962A" stroke-width="1.4"/><path d="M0 62h80M0 69h80" stroke="#1E2129" stroke-width="3"/>`,
+  frog: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5DB44A" stroke="#3A7F2C" stroke-width="1.4"/><circle cx="15" cy="61" r="1.8" fill="#8ED27A"/><circle cx="21" cy="69" r="1.8" fill="#8ED27A"/><circle cx="63" cy="60" r="1.8" fill="#8ED27A"/><circle cx="58" cy="70" r="1.8" fill="#8ED27A"/><circle cx="66" cy="67" r="1.8" fill="#8ED27A"/>`,
+  tiger: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F08A24" stroke="#A85A0E" stroke-width="1.4"/><path d="M12 60l6 2-6 2M12 67l6 2-6 2M68 60l-6 2 6 2M68 67l-6 2 6 2" stroke="#2B2F3A" stroke-width="1.6" fill="none"/>`,
+  rainbow: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E0445A" stroke="#A82A3D" stroke-width="1.4"/><path d="M0 60h80" stroke="#F08A24" stroke-width="2.6"/><path d="M0 63.5h80" stroke="#F6C343" stroke-width="2.6"/><path d="M0 67h80" stroke="#5DB44A" stroke-width="2.6"/><path d="M0 70.5h80" stroke="#2F7DD1" stroke-width="2.6"/><path d="M0 74h80" stroke="#7C5CC4" stroke-width="2.6"/>`,
+  robe: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5B3FA0" stroke="#3A2670" stroke-width="1.4"/><path d="M16 61l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM62 67l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#FFE27A"/><path d="M60 59a3 3 0 1 0 3 4 2.3 2.3 0 1 1-3-4z" fill="#FFE27A"/>`,
+  robot: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#AEB8C4" stroke="#6B7684" stroke-width="1.4"/><rect x="13" y="59" width="9" height="6" rx="1" fill="#3A3F4B"/><circle cx="15.5" cy="62" r="1" fill="#7FE0B8"/><circle cx="19.5" cy="62" r="1" fill="#7FE0B8"/><circle cx="60" cy="60" r="0.9" fill="#6B7684"/><circle cx="64" cy="60" r="0.9" fill="#6B7684"/><circle cx="60" cy="70" r="0.9" fill="#6B7684"/><circle cx="64" cy="70" r="0.9" fill="#6B7684"/>`,
+  knight: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#C9D1DA" stroke="#7A8694" stroke-width="1.4"/><path d="M0 63h80M0 70h80" stroke="#7A8694" stroke-width="1.1"/><circle cx="15" cy="60" r="0.9" fill="#7A8694"/><circle cx="65" cy="60" r="0.9" fill="#7A8694"/><circle cx="15" cy="67" r="0.9" fill="#7A8694"/><circle cx="65" cy="67" r="0.9" fill="#7A8694"/>`,
   tshirt: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4"/><path d="M14 66h6M60 66h6" stroke="#1F5A99" stroke-width="1.2" stroke-linecap="round"/>`,
   sailor: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#fff" stroke="#1F3A6B" stroke-width="1.4"/><path d="M0 61.5h80M0 66.5h80M0 71.5h80" stroke="#1F3A6B" stroke-width="2.2"/>`,
   hoodie: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#7C5CC4" stroke="#4B3590" stroke-width="1.4"/><path d="M34 57v6M46 57v6" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M14 71.5h52" stroke="#4B3590" stroke-width="1.3"/>`,
@@ -1373,7 +1399,7 @@ function typedForm(ex) {
   return null;
 }
 // La versión escrita conserva de dónde viene el ejercicio (ref) y su familia (fam).
-const asTyped = ex => { const r = typedForm(ex); return r && r !== ex ? Object.assign(r, { ref: ex.ref, fam: ex.fam }) : r; };
+const asTyped = ex => { const r = typedForm(ex); return r && r !== ex ? Object.assign(r, { ref: ex.ref, fam: ex.fam, norun: ex.norun }) : r; };
 /* Elige n secciones de `list` (en orden de preferencia) y usa cada ejercicio UNA sola vez,
    alternando elegir y escribir. Solo si no hay bastantes ejercicios distintos (el día 1 no tiene repaso)
    repite alguno, al final y en la otra forma. */
@@ -1431,7 +1457,7 @@ function buildLevel(d, k, replay) {
   const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}:${(Store.user && Store.user.id) || Store.dev}`));  // texto plano: semilla, no HTML
   // Orden al azar en cada partida: dos personas (o la misma al repetir) no ven las secciones en el mismo orden.
   // Reto: un ejercicio del día escrito a mano, el resto generado, y el reto final del día al acabar.
-  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, window.NibblePractice ? 1 : 3), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(days[d].x[RETO]);
+  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...(topicEx(d) ? [topicEx(d), topicEx(d)] : shuffle(own.slice(), rnd).slice(0, 3)), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(topicEx(d) || days[d].x[RETO]);
   /* Cada nivel: su práctica del día (x[k], que solo sale en este nivel), 1 o 2 de repaso de días
      anteriores (un trozo distinto para cada nivel) y el resto, ejercicios nuevos generados al azar
      sobre los temas ya vistos (practice.js): no se repiten entre niveles ni al volver a jugar. */
@@ -1446,19 +1472,27 @@ function buildLevel(d, k, replay) {
     const start = replay ? Math.floor(Math.random() * Math.max(1, prev.length)) : k * 2;
     rev = [...due, ...Array.from({ length: Math.min(want, prev.length) }, (_, i) => prev[(start + i) % prev.length]).filter(x => !due.includes(x))].slice(0, want);
   }
-  const list = [own[k], ...fresh(d, n + 6)];
+  // El ejercicio del tema del nivel: generado (distinto para cada persona); el del temario solo si ese día no tiene generador.
+  const list = [topicEx(d) || own[k], ...fresh(d, n + 6)];
   rev.forEach((ex, i) => list.splice(2 + i * 3, 0, ex));
   // Si el generador no está disponible, completa con las demás prácticas del día.
   if (list.length < n) list.push(...[0, 2, 4, 6, 1, 3, 5].map(j => own[(k + j) % RETO]));
   return shuffle(addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2));
 }
+// Un ejercicio generado del tema que se enseña ese día (null si el día no tiene generador).
+const topicEx = d => (window.NibblePractice && NibblePractice.topic ? NibblePractice.topic(CUR.course, d + 1, Math.random, t) : null);
 // Ejercicios nuevos del generador; los temas con menos aciertos salen más a menudo.
 const fresh = (d, count) => (window.NibblePractice ? window.NibblePractice.generate(CUR.course, d + 1, count, Math.random, t, P.weak(S, CUR.course).map(w => w.day)) : []);
 // Fallos pendientes de repaso (del temario) de los días ya vistos, sin el ejercicio propio del nivel.
 function dueExercises(d, skip) {
-  return P.pending(S, CUR.course).map(ref => { const [c, id, i] = ref.split(':'), dd = dayPos(c, id); return dd >= 0 && dd <= d && CUR.data.days[dd] ? CUR.data.days[dd].x[+i] : null; })
+  // 'curso:día:índice' es un ejercicio del temario; 'curso:día:g:familia', uno generado: vuelve uno nuevo de esa familia.
+  return P.pending(S, CUR.course).map(ref => { const [c, id, i, fam] = ref.split(':'), dd = dayPos(c, id); if (dd < 0 || dd > d) return null;
+    if (i === 'g') return window.NibblePractice && NibblePractice.family ? NibblePractice.family(c, fam, Math.random, t) : null;
+    return CUR.data.days[dd] ? CUR.data.days[dd].x[+i] : null; })
     .filter(x => x && x !== skip);
 }
+// Referencia de repaso: la del temario o, en uno generado, 'curso:día:g:familia' (el repaso trae otro de esa familia).
+const reviewRef = ex => ex.ref || (ex.fam && window.NibblePractice && NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${NibblePractice.UNLOCK_ID[L.course][ex.fam]}:g:${ex.fam}` : null);
 // Tema de un ejercicio: el día del temario en que se enseña ('curso:día', día de 1 a 30).
 const conceptOf = ex => ex.ref ? `${L.course}:${ex.ref.split(':')[1]}`
   : ex.fam && window.NibblePractice && NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${NibblePractice.UNLOCK_ID[L.course][ex.fam]}` : null;
@@ -1558,7 +1592,7 @@ function exHTML(ex) {
   const isRetoQ = L.mode === 'reto' && ex.src === dayData(L.d).x[RETO];
   const write = ex.t === 'type', inp = cls => `<input class="${cls}" id="typeIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${t('ex.answer')}">`;
   let h = `<div class="ex-tags"><span class="ex-sec">${t('ex.section', { n: ex.pos + 1, m: L.total })}</span>${ex.retry ? `<span class="ex-kind">${t('ex.retryTag')}</span>` : ''}`;
-  const predict = write && ex.line === 'out' && !!ex.c && canPredict();
+  const predict = write && ex.line === 'out' && !!ex.c && canPredict() && !ex.norun;
   const kind = ex.t === 'bug' ? ['bug', I.search, 'ex.kind.bug'] : ex.t === 'review' ? ['review', I.check, 'ex.kind.review'] : predict ? ['write', I.play, 'ex.kind.predict'] : write ? ['write', I.code, 'ex.kind.write'] : ['pick', I.target, 'ex.kind.pick'];
   h += isRetoQ ? `<span class="ex-kind">${I.crown}${t('node.reto')}</span>` : `<span class="ex-kind ${kind[0]}">${kind[1]}${t(kind[2])}</span>`;
   h += `</div><div class="ex-head">${kibi('idle', 56)}<h2 class="ex-q">${rich(ex.q || t('ex.q.' + ex.t))}</h2></div>`;
@@ -1601,7 +1635,7 @@ function renderEx() {
     ta.addEventListener('focus', () => setTimeout(() => { fitLesson(); ta.scrollIntoView({ block: 'center' }); }, 320));
     setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
   }
-  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict()) (S.course === 'python' ? pyWorker() : jsFrame()).catch(() => {});
+  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict() && !ex.norun) (S.course === 'python' ? pyWorker() : jsFrame()).catch(() => {});
   if (ex.t === 'type') { const inp = $('#typeIn'); inp.addEventListener('input', () => { if (!ex.line) inp.style.width = Math.max(6, inp.value.length + 2) + 'ch'; $('#checkBtn').disabled = !inp.value.trim(); });
     // Con el teclado ya abierto, deja el campo a la vista dentro de la lección.
     inp.addEventListener('focus', () => setTimeout(() => { fitLesson(); inp.scrollIntoView({ block: 'center' }); }, 320));
@@ -1630,7 +1664,7 @@ async function check(skipped) {
     L.phase = 'answer';
   }
   // Predice: se ejecuta el código para enseñar lo que sale de verdad (si falla el entorno, se corrige como siempre).
-  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict() && !skipped) {
+  if (ex.t === 'type' && ex.line === 'out' && ex.c && canPredict() && !ex.norun && !skipped) {
     const cur = L, btn = $('#checkBtn');
     L.phase = 'running'; btn.disabled = true; btn.textContent = t('run.running');
     try { ran = await (S.course === 'python' ? pyRun : jsRun)(ex.c, ''); } catch (e) { ran = null; }
@@ -1644,7 +1678,8 @@ async function check(skipped) {
   L.phase = 'feedback'; L.answered++;
   P.add(S, Store.dev, { answered: 1, correct: ok ? 1 : 0, concept: conceptOf(ex) }, today());
   // Un fallo de un ejercicio del temario vuelve en niveles posteriores hasta que se acierta.
-  if (ex.ref && L.mode !== 'test') { if (ok) P.fix(S, ex.ref); else P.miss(S, ex.ref); }
+  const rref = reviewRef(ex);
+  if (rref && L.mode !== 'test') { if (ok) P.fix(S, rref); else P.miss(S, rref); }
   // Racha de secciones: solo en los niveles del camino (no en el nivel extra ni en la prueba de salto).
   const runBefore = S.run.cur, run = (L.mode === 'practice' || L.mode === 'reto') ? P.section(S, L.key, ex.pos, ok) : null;
   let lost = false;

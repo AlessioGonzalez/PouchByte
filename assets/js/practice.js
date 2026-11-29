@@ -71,6 +71,328 @@
       ptr: 'cpp-pointers', cls: 'cpp-classes', inh: 'cpp-polymorphism', exc: 'cpp-exceptions', hof: 'cpp-iterators',
     },
   };
+  /* ---------- familias de los temas que no tenían generador ----------
+     Una por día, solo en su curso. Cada una calcula su respuesta; check-practice ejecuta las de Python y JavaScript
+     y check-compiled compila y ejecuta las de Java y C++. norun: el navegador no puede ejecutarla (sqlite3 en Pyodide). */
+  const TOPIC_ID = {
+    python: { pyReg: 'py-workshop-register', pyMod: 'py-modules', pyCon: 'py-workshop-contacts', pyFile: 'py-files', pyDate: 'py-datetime', pyRe: 'py-regex',
+      pyHof2: 'py-higher-order', pyReq: 'py-venv', pySales: 'py-workshop-sales', pyRows: 'py-pandas', pyJson: 'py-apis', pyHtml: 'py-scraping',
+      pyRoute: 'py-build-api', pySql: 'py-sqlite', pyAssert: 'py-pytest', pyShop: 'py-workshop-shop' },
+    javascript: { jsReg: 'js-workshop-register', jsDes: 'js-destructuring', jsRe: 'js-regex', jsCon: 'js-workshop-contacts', jsDom: 'js-dom', jsDomEdit: 'js-dom-edit',
+      jsEvt: 'js-events', jsJson: 'js-json', jsClo: 'js-closures', jsSales: 'js-workshop-sales', jsProm: 'js-promises', jsAsync: 'js-async', jsMod: 'js-modules',
+      jsIter: 'js-iterators', jsNode: 'js-node', jsTest: 'js-testing', jsClean: 'js-clean-code', jsShop: 'js-workshop-shop' },
+    java: { jvPkg: 'java-packages', jvEnc: 'java-encapsulation', jvInh: 'java-inheritance', jvGen: 'java-generics', jvDate: 'java-datetime', jvRe: 'java-regex',
+      jvFile: 'java-files', jvLam: 'java-lambdas', jvOpt: 'java-optional', jvEnum: 'java-enums', jvThr: 'java-concurrency', jvVer: 'java-build', jvRows: 'java-jdbc',
+      jvRoute: 'java-spring', jvShop: 'java-wrapup' },
+    cpp: { cpDecl: 'cpp-headers', cpNew: 'cpp-memory', cpStruct: 'cpp-structs', cpCtor: 'cpp-constructors', cpInh: 'cpp-inheritance', cpOver: 'cpp-overloading',
+      cpTpl: 'cpp-templates', cpStl: 'cpp-stl', cpSmart: 'cpp-smart-pointers', cpMove: 'cpp-move', cpStream: 'cpp-files', cpThr: 'cpp-concurrency', cpShop: 'cpp-wrapup' },
+  };
+  for (const c in TOPIC_ID) Object.assign(UNLOCK_ID[c], TOPIC_ID[c]);
+  const PEOPLE = ['ana', 'leo', 'kibi', 'mia', 'sam', 'eva', 'max', 'lia', 'noa', 'teo', 'ivy', 'zoe', 'gus', 'ada', 'bo'];
+  const PKGS = ['requests', 'flask', 'numpy', 'pandas', 'pytest', 'rich', 'httpx', 'django', 'pillow', 'click'];
+  const ROUTES = ['/hello', '/stats', '/users', '/shop', '/seeds', '/about', '/ping', '/score'];
+  const WORDS_MOVE = ['kibi', 'pixel', 'seeds', 'radio', 'cloud', 'mango', 'nibble', 'robot', 'byte'];
+  // Texto con letras, números y guiones para las expresiones regulares.
+  function mixed(ri, pick) {
+    const parts = [];
+    for (let i = 0, n = ri(2, 4); i < n; i++) parts.push(pick(['ab', 'kibi', 'x', 'id', 'lv', 'zz', 'go']) + (ri(0, 3) ? ri(1, 999) : ''));
+    return parts.join('-');
+  }
+  function topics(course, H) {
+    const { ri, pick, out, trace, numOpts, uniq } = H;
+    const sample = (a, n) => { const c = a.slice(), r = []; while (r.length < n && c.length) r.push(c.splice(ri(0, c.length - 1), 1)[0]); return r; };
+    const numOut = (code, r, near) => out(code, numOpts(r, near), trace(r));
+    const strOut = (code, r, others) => out(code, uniq([r, ...others]), trace(r));
+    const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+    const T = {
+      python: {
+        pyReg() {
+          const ps = [ri(2, 15), ri(2, 15), ri(2, 15)], lim = ri(15, 35), off = ri(1, 6), sum = ps[0] + ps[1] + ps[2], r = sum > lim ? sum - off : sum;
+          return numOut(`prices = [${ps.join(', ')}]\ntotal = 0\nfor p in prices:\n    total += p\nif total > ${lim}:\n    total -= ${off}\nprint(total)`, r, [sum, sum - off, sum + off]);
+        },
+        pyMod() {
+          const k = pick(['floor', 'ceil', 'gcd', 'sqrt']), a = ri(10, 99), b = ri(2, 9);
+          if (k === 'sqrt') { const n = ri(2, 15); return strOut(`import math\nprint(math.sqrt(${n * n}))`, `${n}.0`, [String(n), String(n * n), `${n}.5`]); }
+          if (k === 'gcd') { const b2 = ri(2, 9) * ri(2, 9); return numOut(`import math\nprint(math.gcd(${a}, ${b2}))`, gcd(a, b2), [a, b2, 1]); }
+          const r = k === 'floor' ? Math.floor(a / b) : Math.ceil(a / b);
+          return numOut(`from math import ${k}\nprint(${k}(${a} / ${b}))`, r, [k === 'floor' ? Math.ceil(a / b) : Math.floor(a / b), a % b, b]);
+        },
+        pyCon() {
+          const names = sample(PEOPLE, 3), vals = names.map(() => ri(10, 99)), has = ri(0, 2) > 0, who = has ? pick(names) : pick(PEOPLE.filter(n => !names.includes(n)));
+          const r = has ? vals[names.indexOf(who)] : 0;
+          return numOut(`contacts = {${names.map((n, i) => `"${n}": ${vals[i]}`).join(', ')}}\nprint(contacts.get("${who}", 0))`, r, vals.filter(v => v !== r).concat([0]));
+        },
+        pyFile() {
+          const ns = Array.from({ length: ri(2, 5) }, () => ri(1, 30)), sum = ns.reduce((a, b) => a + b, 0);
+          if (ri(0, 1)) return numOut(`import io\nf = io.StringIO("${ns.join('\\n')}")\nprint(len(f.readlines()))`, ns.length, [ns.length + 1, ns.length - 1, sum]);
+          return numOut(`import io\nf = io.StringIO("${ns.join('\\n')}")\ntotal = 0\nfor line in f:\n    total += int(line)\nprint(total)`, sum, [ns.length, sum + ns[0], Number(ns.join(''))]);
+        },
+        pyDate() {
+          const m = ri(1, 12), d = ri(1, 28), k = ri(1, 40), x = new Date(Date.UTC(2026, m - 1, d + k)), month = ri(0, 1);
+          const r = month ? x.getUTCMonth() + 1 : x.getUTCDate();
+          return numOut(`from datetime import date, timedelta\nd = date(2026, ${m}, ${d}) + timedelta(days=${k})\nprint(d.${month ? 'month' : 'day'})`, r, month ? [m, m + 1] : [d + k, d]);
+        },
+        pyRe() {
+          const s = mixed(ri, pick), nums = s.match(/\d+/g) || [];
+          if (ri(0, 1)) return numOut(`import re\nprint(len(re.findall(r"\\d+", "${s}")))`, nums.length, [nums.join('').length, s.split('-').length]);
+          return strOut(`import re\nprint(re.sub(r"\\d", "#", "${s}"))`, s.replace(/\d/g, '#'), [s.replace(/\d+/g, '#'), s.replace(/[a-z]/g, '#'), s]);
+        },
+        pyHof2() {
+          const xs = Array.from({ length: ri(4, 6) }, () => ri(1, 20)), k = ri(2, 5), m = ri(5, 12), ys = xs.filter(x => x > m).map(x => x * k);
+          const L = a => `[${a.join(', ')}]`;
+          return strOut(`nums = ${L(xs)}\nprint(list(map(lambda x: x * ${k}, filter(lambda x: x > ${m}, nums))))`, L(ys), [L(xs.filter(x => x > m)), L(xs.filter(x => x <= m).map(x => x * k)), L(xs.map(x => x * k))]);
+        },
+        pyReq() {
+          const ps = sample(PKGS, ri(2, 4)), vs = ps.map(() => `${ri(1, 9)}.${ri(0, 30)}`), i = ri(0, ps.length - 1);
+          return strOut(`reqs = "${ps.map((p, j) => `${p}==${vs[j]}`).join('\\n')}"\nfor line in reqs.splitlines():\n    name, version = line.split("==")\n    if name == "${ps[i]}":\n        print(version)`, vs[i], vs.filter(v => v !== vs[i]).concat([ps[i], `${ps[i]}==${vs[i]}`]));
+        },
+        pySales() {
+          const q = ri(2, 12), p = ri(2, 25), w = pick(PEOPLE);
+          return numOut(`line = "${w},${q},${p}"\nname, qty, price = line.split(",")\nprint(int(qty) * int(price))`, q * p, [q + p, Number(`${q}${p}`)]);
+        },
+        pyRows() {
+          const ns = sample(PEOPLE, 4), ss = ns.map(() => ri(1, 20)), m = ri(4, 12), r = ss.filter(s => s > m).reduce((a, b) => a + b, 0);
+          return numOut(`rows = [${ns.map((n, i) => `{"name": "${n}", "sales": ${ss[i]}}`).join(', ')}]\ntotal = sum(r["sales"] for r in rows if r["sales"] > ${m})\nprint(total)`, r, [ss.reduce((a, b) => a + b, 0), ss.filter(s => s > m).length]);
+        },
+        pyJson() {
+          const c = pick(['Lima', 'Madrid', 'Roma', 'Paris', 'Oslo', 'Quito']), tmp = ri(-5, 35), k = ri(1, 9);
+          return numOut(`import json\ndata = json.loads('{"city": "${c}", "temp": ${tmp}}')\nprint(data["temp"] + ${k})`, tmp + k, [tmp, tmp - k, Number(`${tmp}${k}`)].filter(n => Number.isInteger(n)));
+        },
+        pyHtml() {
+          const ws = sample(['kibi', 'pixel', 'seeds', 'radio', 'piano', 'cloud', 'mango', 'comet'], ri(2, 5));
+          const html = `<ul>${ws.map(w => `<li>${w}</li>`).join('')}</ul>`;
+          if (ri(0, 1)) return numOut(`html = "${html}"\nprint(html.count("<li>"))`, ws.length, [ws.length * 2, ws.length + 1]);
+          return strOut(`html = "${html}"\nprint(html.split("<li>")[2].split("</li>")[0])`, ws[1], [ws[0], ws[ws.length - 1], '<li>', 'li']);
+        },
+        pyRoute() {
+          const [a, b] = sample(ROUTES, 2), va = pick(['hi', 'ok', 'pong', 'welcome']), vb = ri(100, 999), hit = ri(0, 2);
+          const p = hit === 0 ? a : hit === 1 ? b : pick(ROUTES.filter(x => x !== a && x !== b)), r = p === a ? va : p === b ? String(vb) : '404';
+          return strOut(`def first():\n    return "${va}"\n\ndef second():\n    return ${vb}\n\nroutes = {"${a}": first, "${b}": second}\npath = "${p}"\nif path in routes:\n    print(routes[path]())\nelse:\n    print(404)`, r, [va, String(vb), '404', p]);
+        },
+        pySql() {
+          const ns = Array.from({ length: ri(3, 6) }, () => ri(1, 30)), m = ri(5, 20), r = ns.filter(n => n > m).length;
+          return Object.assign(numOut(`import sqlite3\ncon = sqlite3.connect(":memory:")\ncon.execute("CREATE TABLE t (n INTEGER)")\ncon.executemany("INSERT INTO t VALUES (?)", [${ns.map(n => `(${n},)`).join(', ')}])\nprint(con.execute("SELECT COUNT(*) FROM t WHERE n > ${m}").fetchone()[0])`, r, [ns.length, ns.length - r]), { norun: 1 });
+        },
+        pyAssert() {
+          const a = ri(2, 90), ok = ri(0, 1), e = ok ? a * 2 : a * 2 + pick([-1, 1, 2]);
+          return strOut(`def double(x):\n    return x * 2\n\ntry:\n    assert double(${a}) == ${e}\n    print("pass")\nexcept AssertionError:\n    print("fail")`, ok ? 'pass' : 'fail', [ok ? 'fail' : 'pass', 'AssertionError', String(a * 2)]);
+        },
+        pyShop() {
+          const s = ri(3, 20), n = ri(1, 25), r = n > s ? 'no' : String(s - n);
+          return strOut(`class Shop:\n    def __init__(self):\n        self.stock = ${s}\n\n    def sell(self, n):\n        if n > self.stock:\n            return "no"\n        self.stock -= n\n        return self.stock\n\nshop = Shop()\nprint(shop.sell(${n}))`, r, [String(s), String(s + n), n > s ? String(s - n) : 'no']);
+        },
+      },
+      javascript: {
+        jsReg() {
+          const ps = [ri(2, 15), ri(2, 15), ri(2, 15)], lim = ri(15, 35), off = ri(1, 6), sum = ps[0] + ps[1] + ps[2], r = sum > lim ? sum - off : sum;
+          return numOut(`const prices = [${ps.join(', ')}];\nlet total = 0;\nfor (const p of prices) total += p;\nif (total > ${lim}) total -= ${off};\nconsole.log(total);`, r, [sum, sum - off, sum + off]);
+        },
+        jsDes() {
+          const [x, y, z] = [ri(1, 20), ri(1, 20), ri(1, 20)];
+          if (ri(0, 1)) return numOut(`const [a, , c] = [${x}, ${y}, ${z}];\nconsole.log(a + c);`, x + z, [x + y, x + y + z, y + z]);
+          const w = ri(2, 9), d = ri(2, 9), has = ri(0, 1), h = has ? ri(2, 9) : d;
+          return numOut(`const { w, h = ${d} } = { w: ${w}${has ? `, h: ${h}` : ''} };\nconsole.log(w * h);`, w * h, [w * (has ? d : h + 1), w + h, w]);
+        },
+        jsRe() {
+          const s = mixed(ri, pick), nums = s.match(/\d+/g) || [];
+          if (ri(0, 1)) return numOut(`const s = "${s}";\nconsole.log((s.match(/\\d+/g) || []).length);`, nums.length, [nums.join('').length, s.split('-').length]);
+          return strOut(`const s = "${s}";\nconsole.log(s.replace(/\\d/g, "#"));`, s.replace(/\d/g, '#'), [s.replace(/\d/, '#'), s.replace(/\d+/g, '#'), s]);
+        },
+        jsCon() {
+          const names = sample(PEOPLE, 3), vals = names.map(() => ri(10, 99)), has = ri(0, 2) > 0, who = has ? pick(names) : pick(PEOPLE.filter(n => !names.includes(n)));
+          const r = has ? vals[names.indexOf(who)] : 0;
+          return numOut(`const contacts = { ${names.map((n, i) => `${n}: ${vals[i]}`).join(', ')} };\nconsole.log(contacts["${who}"] ?? 0);`, r, vals.filter(v => v !== r).concat([0]));
+        },
+        jsDom() {
+          const ids = sample(['title', 'menu', 'score', 'seeds', 'kibi', 'footer'], 3), txt = ids.map(() => pick(['Hi', 'Play', 'Go', 'Save', 'Next', 'Shop', 'Help'])), i = ri(0, 2);
+          return strOut(`const page = [${ids.map((id, j) => `{ id: "${id}", textContent: "${txt[j]}" }`).join(', ')}];\nconst el = page.find(e => e.id === "${ids[i]}");\nel.textContent += "!";\nconsole.log(el.textContent);`, `${txt[i]}!`, [txt[i], `${ids[i]}!`, ...txt.filter(x => x !== txt[i]).map(x => x + '!')]);
+        },
+        jsDomEdit() {
+          const ws = sample(WORDS, 2), tag = pick(['li', 'p', 'b', 'i', 'h2', 'span']);
+          const r = ws.map(w => `<${tag}>${w}</${tag}>`).join('');
+          return strOut(`const items = ["${ws[0]}", "${ws[1]}"];\nconst html = items.map(t => "<${tag}>" + t + "</${tag}>").join("");\nconsole.log(html);`, r, [ws.join(''), ws.map(w => `<${tag}>${w}`).join(''), ws.map(w => `<${tag}>${w}</${tag}>`).join(',')]);
+        },
+        jsEvt() {
+          const a = ri(2, 20), b = ri(2, 9), first = ri(0, 1), r = first ? a * b : a;
+          return numOut(`const handlers = [];\nfunction on(fn) {\n  handlers.push(fn);\n}\nlet clicks = 0;\n${first ? `on(() => { clicks += ${a}; });\non(() => { clicks *= ${b}; });` : `on(() => { clicks *= ${b}; });\non(() => { clicks += ${a}; });`}\nhandlers.forEach(h => h());\nconsole.log(clicks);`, r, first ? [a, a + b] : [a * b, b]);
+        },
+        jsJson() {
+          const n = ri(1, 50), k = ri(1, 9), w = pick(PEOPLE);
+          if (ri(0, 1)) return numOut(`const data = JSON.parse('{"name":"${w}","seeds":${n}}');\ndata.seeds += ${k};\nconsole.log(data.seeds);`, n + k, [n, Number(`${n}${k}`)]);
+          return strOut(`const data = { name: "${w}", seeds: ${n} };\nconsole.log(JSON.stringify(data));`, `{"name":"${w}","seeds":${n}}`, [`{name:"${w}",seeds:${n}}`, `{"name":"${w}","seeds":"${n}"}`, '[object Object]']);
+        },
+        jsClo() {
+          const a = ri(0, 20), s = ri(1, 9), calls = ri(1, 3), r = a + s * (calls + 1);
+          return numOut(`function makeCounter(start) {\n  let n = start;\n  return () => (n += ${s});\n}\nconst next = makeCounter(${a});\n${'next();\n'.repeat(calls)}console.log(next());`, r, [a + s, a + s * calls, a]);
+        },
+        jsSales() {
+          const q = ri(2, 12), p = ri(2, 25), w = pick(PEOPLE);
+          return numOut(`const line = "${w},${q},${p}";\nconst [name, qty, price] = line.split(",");\nconsole.log(Number(qty) * Number(price));`, q * p, [q + p, Number(`${q}${p}`)]);
+        },
+        jsProm() {
+          if (ri(0, 1)) { const a = ri(1, 30), k = ri(2, 9); return numOut(`Promise.resolve(${a})\n  .then(x => x * ${k})\n  .then(x => console.log(x + 1));`, a * k + 1, [a * k, a + k + 1]); }
+          const [x, y, z] = sample(['A', 'B', 'C', 'D', 'E'], 3);
+          return strOut(`console.log("${x}");\nPromise.resolve().then(() => console.log("${y}"));\nconsole.log("${z}");`, `${x}\n${z}\n${y}`, [`${x}\n${y}\n${z}`, `${y}\n${x}\n${z}`, `${x}\n${z}`]);
+        },
+        jsAsync() {
+          const a = ri(2, 50), k = ri(2, 9);
+          return numOut(`async function getSeeds() {\n  return ${a};\n}\nasync function main() {\n  const n = await getSeeds();\n  console.log(n * ${k});\n}\nmain();`, a * k, [a, a + k]);
+        },
+        jsMod() {
+          const a = ri(2, 20), b = ri(2, 20), f = pick(['add', 'mul']);
+          return numOut(`const math = { add: (x, y) => x + y, mul: (x, y) => x * y };\nconst { ${f} } = math;\nconsole.log(${f}(${a}, ${b}));`, f === 'add' ? a + b : a * b, [f === 'add' ? a * b : a + b, a]);
+        },
+        jsIter() {
+          const n = ri(3, 8), k = ri(2, 9), off = ri(0, 9), ys = Array.from({ length: n }, (_, i) => (i + 1) * k + off);
+          return strOut(`function* steps(n) {\n  for (let i = 1; i <= n; i++) yield i * ${k}${off ? ` + ${off}` : ''};\n}\nconsole.log([...steps(${n})].join(","));`, ys.join(','), [ys.slice(1).join(','), Array.from({ length: n }, (_, i) => i * k + off).join(','), String(n * k + off)]);
+        },
+        jsNode() {
+          const a = ri(1, 50), b = ri(1, 50);
+          return numOut(`const argv = ["node", "app.js", "${a}", "${b}"];\nconst [, , x, y] = argv;\nconsole.log(Number(x) + Number(y));`, a + b, [Number(`${a}${b}`), a, b]);
+        },
+        jsTest() {
+          const a = ri(1, 30), b = ri(1, 30), ok = ri(0, 1), e = ok ? a + b : a + b + pick([-1, 1, 10]);
+          return strOut(`function sum(a, b) {\n  return a + b;\n}\nconst ok = sum(${a}, ${b}) === ${e};\nconsole.log(ok ? "pass" : "fail");`, ok ? 'pass' : 'fail', [ok ? 'fail' : 'pass', 'true', String(a + b)]);
+        },
+        jsClean() {
+          const hi = ri(80, 95), mid = ri(50, 75), s = ri(30, 100), r = s >= hi ? 'A' : s >= mid ? 'B' : 'C';
+          return strOut(`function grade(score) {\n  if (score >= ${hi}) return "A";\n  if (score >= ${mid}) return "B";\n  return "C";\n}\nconsole.log(grade(${s}));`, r, ['A', 'B', 'C', 'AB'].filter(x => x !== r));
+        },
+        jsShop() {
+          const s = ri(3, 20), n = ri(1, 25), r = n > s ? 'no' : String(s - n);
+          return strOut(`class Shop {\n  constructor() {\n    this.stock = ${s};\n  }\n  sell(n) {\n    if (n > this.stock) return "no";\n    this.stock -= n;\n    return this.stock;\n  }\n}\nconsole.log(new Shop().sell(${n}));`, r, [String(s), String(s + n), n > s ? String(s - n) : 'no']);
+        },
+      },
+      java: {
+        jvPkg() {
+          const xs = Array.from({ length: ri(3, 5) }, () => ri(1, 50)), s = xs.slice().sort((a, b) => a - b), i = ri(0, xs.length - 1);
+          if (ri(0, 1)) return numOut(`int[] a = {${xs.join(', ')}};\njava.util.Arrays.sort(a);\nSystem.out.println(a[${i}]);`, s[i], [xs[i], s[s.length - 1 - i]]);
+          const n = -ri(1, 30), a = ri(1, 30), b = ri(1, 30);
+          return numOut(`System.out.println(Math.abs(${n}) + Math.max(${a}, ${b}));`, -n + Math.max(a, b), [n + Math.max(a, b), -n + Math.min(a, b)].filter(x => x >= 0));
+        },
+        jvEnc() {
+          const a = ri(1, 50), b = ri(0, 1) ? ri(1, 50) : -ri(1, 20), r = a + (b > 0 ? b : 0);
+          return numOut(`static class Account {\n    private int balance;\n    void deposit(int x) {\n        if (x > 0) balance += x;\n    }\n    int getBalance() {\n        return balance;\n    }\n}\n\nAccount acc = new Account();\nacc.deposit(${a});\nacc.deposit(${b});\nSystem.out.println(acc.getBalance());`, r, [a + b, a].filter(x => x >= 0 && x !== r));
+        },
+        jvInh() {
+          const [p, c] = pick([['animal', 'dog'], ['vehicle', 'car'], ['shape', 'circle'], ['pet', 'hamster'], ['device', 'phone'], ['bird', 'duck']]);
+          const C = c[0].toUpperCase() + c.slice(1), P = p[0].toUpperCase() + p.slice(1), sep = pick(['-', '+', ':', '/']), n = ri(1, 99);
+          return strOut(`static class ${P} {\n    String name() {\n        return "${p}";\n    }\n}\n\nstatic class ${C} extends ${P} {\n    String name() {\n        return "${c}${n}${sep}" + super.name();\n    }\n}\n\nSystem.out.println(new ${C}().name());`, `${c}${n}${sep}${p}`, [`${c}${n}${sep}${c}`, p, `${p}${sep}${c}${n}`]);
+        },
+        jvGen() {
+          const xs = Array.from({ length: ri(2, 5) }, () => ri(1, 99)), first = ri(0, 1), f = first ? 'first' : 'last';
+          return numOut(`static <T> T ${f}(List<T> xs) {\n    return xs.get(${first ? '0' : 'xs.size() - 1'});\n}\n\nList<Integer> nums = List.of(${xs.join(', ')});\nSystem.out.println(${f}(nums));`, first ? xs[0] : xs[xs.length - 1], [first ? xs[xs.length - 1] : xs[0], xs.length]);
+        },
+        jvDate() {
+          const m = ri(1, 12), d = ri(1, 28), k = ri(1, 40), x = new Date(Date.UTC(2026, m - 1, d + k)), month = ri(0, 1);
+          return numOut(`LocalDate d = LocalDate.of(2026, ${m}, ${d}).plusDays(${k});\nSystem.out.println(d.${month ? 'getMonthValue' : 'getDayOfMonth'}());`, month ? x.getUTCMonth() + 1 : x.getUTCDate(), month ? [m, m + 1] : [d + k, d]);
+        },
+        jvRe() {
+          const s = mixed(ri, pick), n = (s.match(/\d+/g) || []).length;
+          return numOut(`Matcher m = Pattern.compile("\\\\d+").matcher("${s}");\nint n = 0;\nwhile (m.find()) n++;\nSystem.out.println(n);`, n, [(s.match(/\d/g) || []).length, s.split('-').length]);
+        },
+        jvFile() {
+          const ns = Array.from({ length: ri(2, 5) }, () => ri(1, 30)), sum = ns.reduce((a, b) => a + b, 0);
+          return numOut(`BufferedReader in = new BufferedReader(new StringReader("${ns.join('\\n')}"));\nint total = 0;\nString line;\nwhile ((line = in.readLine()) != null) total += Integer.parseInt(line);\nSystem.out.println(total);`, sum, [ns.length, Number(ns.join(''))]);
+        },
+        jvLam() {
+          const k = ri(2, 6), a = ri(1, 20), b = ri(1, 20);
+          return numOut(`Function<Integer, Integer> f = x -> x * ${k};\nBiFunction<Integer, Integer, Integer> g = (x, y) -> x + y;\nSystem.out.println(g.apply(f.apply(${a}), ${b}));`, a * k + b, [(a + b) * k, a + b]);
+        },
+        jvOpt() {
+          const w = ri(0, 3) ? `"${pick(PEOPLE)}${pick(['', 'bit', 'o', 'ito', 'xx', '99', 'kibi'])}"` : 'null', d = ri(0, 9), m = ri(1, 6), len = w === 'null' ? -1 : w.length - 2, r = len > m ? len : d;
+          return numOut(`Optional<String> name = Optional.ofNullable(${w});\nSystem.out.println(name.filter(s -> s.length() > ${m}).map(String::length).orElse(${d}));`, r, [len > m ? d : Math.max(len, 0), m, d + 1].filter(x => x !== r));
+        },
+        jvEnum() {
+          const [E, set] = pick([['Size', ['S', 'M', 'L', 'XL', 'XXL']], ['Level', ['EASY', 'MEDIUM', 'HARD', 'EXPERT']], ['Color', ['RED', 'GREEN', 'BLUE', 'GOLD', 'PINK']], ['Day', ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']]]);
+          const all = set.slice(0, ri(3, set.length)), i = ri(0, all.length - 1), k = ri(1, 9), r = i * k + all.length;
+          return numOut(`enum ${E} {\n    ${all.join(', ')}\n}\n\nSystem.out.println(${E}.${all[i]}.ordinal() * ${k} + ${E}.values().length);`, r, [(i + 1) * k + all.length, i * k, all.length]);
+        },
+        jvThr() {
+          const a = ri(2, 20), b = ri(2, 9);
+          return numOut(`int[] box = new int[1];\nThread t = new Thread(() -> box[0] = ${a} * ${b});\nt.start();\nt.join();\nSystem.out.println(box[0]);`, a * b, [0, a + b]);
+        },
+        jvVer() {
+          const v = [ri(1, 9), ri(0, 20), ri(0, 20)], part = ri(0, 2);
+          return numOut(`String v = "${v.join('.')}";\nString[] parts = v.split("\\\\.");\nSystem.out.println(Integer.parseInt(parts[${part}]) + 1);`, v[part] + 1, [v[part], v[(part + 1) % 3] + 1]);
+        },
+        jvRows() {
+          const vs = Array.from({ length: 3 }, () => ri(1, 40)), m = ri(5, 30), r = vs.filter(v => v > m).reduce((a, b) => a + b, 0);
+          return numOut(`List<int[]> rows = List.of(new int[]{1, ${vs[0]}}, new int[]{2, ${vs[1]}}, new int[]{3, ${vs[2]}});\nint sum = 0;\nfor (int[] r : rows) if (r[1] > ${m}) sum += r[1];\nSystem.out.println(sum);`, r, [vs[0] + vs[1] + vs[2], vs.filter(v => v > m).length]);
+        },
+        jvRoute() {
+          const [a, b] = sample(ROUTES, 2), va = pick(['hi', 'ok', 'pong', 'welcome']), vb = pick(['bye', 'stats', 'list', 'shop']), hit = ri(0, 2);
+          const p = hit === 0 ? a : hit === 1 ? b : pick(ROUTES.filter(x => x !== a && x !== b)), r = p === a ? va : p === b ? vb : '404';
+          return strOut(`Map<String, String> routes = Map.of("${a}", "${va}", "${b}", "${vb}");\nString path = "${p}";\nSystem.out.println(routes.getOrDefault(path, "404"));`, r, [va, vb, '404', p, 'null']);
+        },
+        jvShop() {
+          const a = ri(1, 40), b = ri(1, 40), c = ri(1, 40), three = ri(0, 1), r = a + b + (three ? c : 0);
+          return numOut(`static class Cart {\n    List<Integer> items = new ArrayList<>();\n    void add(int p) {\n        items.add(p);\n    }\n    int total() {\n        int t = 0;\n        for (int p : items) t += p;\n        return t;\n    }\n}\n\nCart cart = new Cart();\ncart.add(${a});\ncart.add(${b});\n${three ? `cart.add(${c});\n` : ''}System.out.println(cart.total());`, r, [three ? a + b : a + b + c, a]);
+        },
+      },
+      cpp: {
+        cpDecl() {
+          const k = ri(2, 9), a = ri(1, 30);
+          return numOut(`int scale(int x);\n\nint scale(int x) {\n    return x * ${k};\n}\n\nstd::cout << scale(${a}) << "\\n";`, a * k, [a + k, a]);
+        },
+        cpNew() {
+          if (ri(0, 1)) { const a = ri(1, 50), b = ri(1, 50); return numOut(`int* p = new int(${a});\n*p += ${b};\nstd::cout << *p << "\\n";\ndelete p;`, a + b, [a, b]); }
+          const n = ri(3, 8), k = ri(2, 9);
+          return numOut(`int* arr = new int[${n}];\nfor (int i = 0; i < ${n}; i++) arr[i] = i * ${k};\nstd::cout << arr[${n} - 1] << "\\n";\ndelete[] arr;`, (n - 1) * k, [n * k, n - 1]);
+        },
+        cpStruct() {
+          const a = ri(1, 30), b = ri(1, 30), k = ri(1, 9);
+          return numOut(`struct Point {\n    int x;\n    int y;\n};\n\nPoint p{${a}, ${b}};\np.x += ${k};\nstd::cout << p.x + p.y << "\\n";`, a + b + k, [a + b, a + k]);
+        },
+        cpCtor() {
+          const a = ri(2, 20), b = ri(2, 20);
+          return numOut(`class Box {\npublic:\n    int w, h;\n    Box(int a, int b) : w(a), h(b) {}\n    int area() const {\n        return w * h;\n    }\n};\n\nBox box(${a}, ${b});\nstd::cout << box.area() << "\\n";`, a * b, [a + b, 2 * (a + b)]);
+        },
+        cpInh() {
+          const l = ri(2, 12), w = ri(0, 6), [B, D, fb, fd] = pick([['Animal', 'Bug', 'legs', 'wings'], ['Vehicle', 'Plane', 'wheels', 'engines'], ['Shape', 'Cube', 'sides', 'faces'], ['Robot', 'Drone', 'arms', 'rotors']]);
+          return numOut(`class ${B} {\npublic:\n    int ${fb}() {\n        return ${l};\n    }\n};\n\nclass ${D} : public ${B} {\npublic:\n    int ${fd}() {\n        return ${w};\n    }\n};\n\n${D} b;\nstd::cout << b.${fb}() + b.${fd}() << "\\n";`, l + w, [l, w, l * w].filter(x => x !== l + w));
+        },
+        cpOver() {
+          const a = ri(2, 40), w = pick(['ab', 'go', 'hi', 'ok', 'kibi', 'yo']);
+          return strOut(`int twice(int x) {\n    return x * 2;\n}\n\nstd::string twice(std::string s) {\n    return s + s;\n}\n\nstd::cout << twice(${a}) << " " << twice("${w}") << "\\n";`, `${a * 2} ${w}${w}`, [`${a}${a} ${w}${w}`, `${a * 2} ${w}`, `${a * 2} ${w}${w}${w}`]);
+        },
+        cpTpl() {
+          if (ri(0, 1)) { const a = ri(1, 99), b = ri(1, 99); return numOut(`template <typename T>\nT bigger(T a, T b) {\n    return a > b ? a : b;\n}\n\nstd::cout << bigger(${a}, ${b}) << "\\n";`, Math.max(a, b), [Math.min(a, b), a + b]); }
+          const [x, y] = sample(['kibi', 'pixel', 'apple', 'zebra', 'mango', 'comet'], 2), r = x > y ? x : y;
+          return strOut(`template <typename T>\nT bigger(T a, T b) {\n    return a > b ? a : b;\n}\n\nstd::cout << bigger(std::string("${x}"), std::string("${y}")) << "\\n";`, r, [r === x ? y : x, `${x}${y}`, '1']);
+        },
+        cpStl() {
+          const xs = Array.from({ length: ri(4, 6) }, () => ri(1, 30)), kind = ri(0, 2), v = `std::vector<int> v = {${xs.join(', ')}};\n`;
+          if (kind === 0) { const s = xs.slice().sort((a, b) => a - b), i = ri(0, xs.length - 1); return numOut(`${v}std::sort(v.begin(), v.end());\nstd::cout << v[${i}] << "\\n";`, s[i], [xs[i], s[s.length - 1 - i]]); }
+          if (kind === 1) { const x = pick(xs); return numOut(`${v}std::cout << std::count(v.begin(), v.end(), ${x}) << "\\n";`, xs.filter(y => y === x).length, [xs.length, x]); }
+          return numOut(`${v}std::cout << std::accumulate(v.begin(), v.end(), 0) << "\\n";`, xs.reduce((a, b) => a + b, 0), [xs.length, Math.max(...xs)]);
+        },
+        cpSmart() {
+          if (ri(0, 1)) { const a = ri(1, 30), k = ri(2, 6); return numOut(`auto p = std::make_unique<int>(${a});\n*p *= ${k};\nstd::cout << *p << "\\n";`, a * k, [a, a + k]); }
+          const n = ri(1, 4), v = ri(1, 50);
+          return numOut(`auto a = std::make_shared<int>(${v});\n${Array.from({ length: n }, (_, i) => `auto c${i} = a;\n`).join('')}std::cout << *a + a.use_count() << "\\n";`, v + n + 1, [v + n, v + 1, v]);
+        },
+        cpMove() {
+          const w = pick(WORDS), n = ri(0, 9);
+          return numOut(`std::vector<std::string> v(${n});\nstd::string s = "${w}";\nv.push_back(std::move(s));\nstd::cout << v.back().size() + v.size() << "\\n";`, w.length + n + 1, [w.length, n + 1, w.length + n]);
+        },
+        cpStream() {
+          const ns = Array.from({ length: ri(2, 5) }, () => ri(1, 30)), sum = ns.reduce((a, b) => a + b, 0);
+          return numOut(`std::istringstream in("${ns.join(' ')}");\nint x, sum = 0;\nwhile (in >> x) sum += x;\nstd::cout << sum << "\\n";`, sum, [ns.length, Number(ns.join(''))]);
+        },
+        cpThr() {
+          const a = ri(2, 20), b = ri(2, 9);
+          return numOut(`int result = 0;\nstd::thread t([&result] { result = ${a} * ${b}; });\nt.join();\nstd::cout << result << "\\n";`, a * b, [0, a + b]);
+        },
+        cpShop() {
+          const xs = Array.from({ length: ri(2, 4) }, () => ri(1, 40)), sum = xs.reduce((a, b) => a + b, 0);
+          return numOut(`class Cart {\npublic:\n    std::vector<int> items;\n    void add(int p) {\n        items.push_back(p);\n    }\n    int total() const {\n        int t = 0;\n        for (int p : items) t += p;\n        return t;\n    }\n};\n\nCart cart;\n${xs.map(x => `cart.add(${x});\n`).join('')}std::cout << cart.total() << "\\n";`, sum, [sum - xs[0], xs.length]);
+        },
+      },
+    };
+    return T[course] || {};
+  }
+
   // Número actual (1-30) del día de cada familia, según order.js.
   const ORDER = g.NibbleOrder || {};
   const UNLOCK = {};
@@ -276,14 +598,15 @@
       // Bucles: sumas, cuentas y saltos de 2.
       loop() {
         const n = ri(3, [12, 16, 20][tier]), step = pick(tier ? [1, 2, 3] : [1, 2]);
-        let r = 0; for (let i = 1; i <= n; i += step) r += i;
+        const st = ri(1, 3);
+        let r = 0; for (let i = st; i <= n; i += step) r += i;
         const body = {
-          python: step === 1 ? `total = 0\nfor i in range(1, ${n + 1}):\n    total += i\nprint(total)` : `total = 0\nfor i in range(1, ${n + 1}, ${step}):\n    total += i\nprint(total)`,
-          javascript: `let total = 0;\nfor (let i = 1; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n  total += i;\n}\nconsole.log(total);`,
-          java: `int total = 0;\nfor (int i = 1; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n    total += i;\n}\nSystem.out.println(total);`,
-          cpp: `int total = 0;\nfor (int i = 1; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n    total += i;\n}\nstd::cout << total << "\\n";`,
+          python: step === 1 ? `total = 0\nfor i in range(${st}, ${n + 1}):\n    total += i\nprint(total)` : `total = 0\nfor i in range(${st}, ${n + 1}, ${step}):\n    total += i\nprint(total)`,
+          javascript: `let total = 0;\nfor (let i = ${st}; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n  total += i;\n}\nconsole.log(total);`,
+          java: `int total = 0;\nfor (int i = ${st}; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n    total += i;\n}\nSystem.out.println(total);`,
+          cpp: `int total = 0;\nfor (int i = ${st}; i <= ${n}; i${step === 1 ? '++' : ' += ' + step}) {\n    total += i;\n}\nstd::cout << total << "\\n";`,
         }[course];
-        let r2 = 0; for (let i = 1; i < n; i += step) r2 += i;
+        let r2 = 0; for (let i = st; i < n; i += step) r2 += i;
         return out(body, numOpts(r, [r2, r + n + 1]), t('gen.e.loop', { r }));
       },
       // Escribir la cabecera de un bucle que se repite n veces.
@@ -432,14 +755,14 @@
       },
       // Excepciones: qué se muestra cuando la función lanza un error y cuando no.
       exc() {
-        const x = rnd() < 0.5 ? -ri(1, 30) : ri(1, 30), bad = x < 0, r = bad ? 'error' : String(x * 2);
+        const x = rnd() < 0.5 ? -ri(1, 30) : ri(1, 30), m2 = ri(2, 5), bad = x < 0, r = bad ? 'error' : String(x * m2);
         const code = {
-          python: `def check(x):\n    if x < 0:\n        raise ValueError("neg")\n    return x * 2\n\ntry:\n    print(check(${x}))\nexcept ValueError:\n    print("error")`,
-          javascript: `function check(x) {\n  if (x < 0) throw new Error("neg");\n  return x * 2;\n}\ntry {\n  console.log(check(${x}));\n} catch (e) {\n  console.log("error");\n}`,
-          java: `static int check(int x) {\n    if (x < 0) throw new IllegalArgumentException("neg");\n    return x * 2;\n}\n\ntry {\n    System.out.println(check(${x}));\n} catch (IllegalArgumentException e) {\n    System.out.println("error");\n}`,
-          cpp: `int check(int x) {\n    if (x < 0) throw std::invalid_argument("neg");\n    return x * 2;\n}\n\ntry {\n    std::cout << check(${x}) << "\\n";\n} catch (const std::invalid_argument& e) {\n    std::cout << "error" << "\\n";\n}`,
+          python: `def check(x):\n    if x < 0:\n        raise ValueError("neg")\n    return x * ${m2}\n\ntry:\n    print(check(${x}))\nexcept ValueError:\n    print("error")`,
+          javascript: `function check(x) {\n  if (x < 0) throw new Error("neg");\n  return x * ${m2};\n}\ntry {\n  console.log(check(${x}));\n} catch (e) {\n  console.log("error");\n}`,
+          java: `static int check(int x) {\n    if (x < 0) throw new IllegalArgumentException("neg");\n    return x * ${m2};\n}\n\ntry {\n    System.out.println(check(${x}));\n} catch (IllegalArgumentException e) {\n    System.out.println("error");\n}`,
+          cpp: `int check(int x) {\n    if (x < 0) throw std::invalid_argument("neg");\n    return x * ${m2};\n}\n\ntry {\n    std::cout << check(${x}) << "\\n";\n} catch (const std::invalid_argument& e) {\n    std::cout << "error" << "\\n";\n}`,
         }[course];
-        return out(code, uniq([r, bad ? String(x * 2) : 'error', 'neg', `${x * 2}\nerror`]), t(bad ? 'gen.e.excThrow' : 'gen.e.excOk', { r }));
+        return out(code, uniq([r, bad ? String(x * m2) : 'error', 'neg', `${x * m2}\nerror`]), t(bad ? 'gen.e.excThrow' : 'gen.e.excOk', { r }));
       },
       // Clases: un objeto guarda su estado entre llamadas a sus métodos.
       cls() {
@@ -454,9 +777,10 @@
       },
       // Herencia: la clase hija sustituye un método y hereda el otro.
       inh() {
-        const [P, C, s1, s2] = pick([['Animal', 'Dog', 'hmm', 'woof'], ['Robot', 'Kibi', 'beep', 'nibble'], ['Shape', 'Square', 'shape', 'square'], ['Animal', 'Cat', 'hmm', 'meow'],
+        const [P, C, s1, s2a] = pick([['Animal', 'Dog', 'hmm', 'woof'], ['Robot', 'Kibi', 'beep', 'nibble'], ['Shape', 'Square', 'shape', 'square'], ['Animal', 'Cat', 'hmm', 'meow'],
           ['Animal', 'Cow', 'hmm', 'moo'], ['Vehicle', 'Car', 'go', 'vroom'], ['Vehicle', 'Bike', 'go', 'ring'], ['Bird', 'Duck', 'tweet', 'quack'], ['Pet', 'Hamster', 'hi', 'squeak'],
           ['Device', 'Phone', 'on', 'ring'], ['Toy', 'Drum', 'tap', 'boom'], ['Clock', 'Alarm', 'tick', 'beep'], ['Instrument', 'Guitar', 'sound', 'strum']]);
+        const s2 = s2a + pick(['', '!', '!!', '?', '...', '2', '3']);
         const own = rnd() < 0.6, m = own ? 'sound' : 'kind', r = own ? s2 : 'base';
         const code = {
           python: `class ${P}:\n    def sound(self):\n        return "${s1}"\n\n    def kind(self):\n        return "base"\n\nclass ${C}(${P}):\n    def sound(self):\n        return "${s2}"\n\nx = ${C}()\nprint(x.${m}())`,
@@ -479,7 +803,7 @@
         return out(code, numOpts(r, [a, m]), t('gen.e.ptr', { r }));
       },
     };
-    return F;
+    return Object.assign(F, topics(course, { ri, pick, out, trace, numOpts, uniq }));
   }
 
   // boost: días (1-30) de los temas que el alumno falla más; sus familias salen el doble.
@@ -724,5 +1048,23 @@
     return ex ? Object.assign(ex, { week: w }) : null;
   }
 
-  g.NibblePractice = { generate, programs, special, daily, weekOf, seeded, SPECIAL_BASE, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
+  // Un ejercicio de los temas que se enseñan justo ese día (null si ese día no tiene familias).
+  function topic(course, day, rnd = Math.random, t = k => k) {
+    const F = make(course, day, rnd, t), un = UNLOCK[course] || {}, fams = Object.keys(un).filter(f => un[f] === day && F[f]);
+    for (let tries = 0; fams.length && tries < 10; tries++) {
+      const f = fams[Math.floor(rnd() * fams.length)], ex = F[f]();
+      if ((ex.t === 'out' || ex.t === 'fill') && ex.o.length < 3) continue;
+      return Object.assign(ex, { fam: f });
+    }
+    return null;
+  }
+  // Un ejercicio nuevo de una familia concreta (repaso de un fallo en un ejercicio generado).
+  function family(course, fam, rnd = Math.random, t = k => k) {
+    const day = (UNLOCK[course] || {})[fam]; if (!day) return null;
+    const F = make(course, day, rnd, t);
+    for (let tries = 0; F[fam] && tries < 10; tries++) { const ex = F[fam](); if (!((ex.t === 'out' || ex.t === 'fill') && ex.o.length < 3)) return Object.assign(ex, { fam }); }
+    return null;
+  }
+
+  g.NibblePractice = { generate, topic, family, programs, special, daily, weekOf, seeded, SPECIAL_BASE, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
 })(typeof window !== 'undefined' ? window : globalThis);
