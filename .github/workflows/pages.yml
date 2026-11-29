@@ -89,7 +89,7 @@ jobs:
         run: |
           mkdir -p _site
           # sandbox.html: el entorno aislado del JavaScript del alumno (y el service worker lo precarga: sin él no se instala).
-          cp -r index.html privacidad.html terminos.html aviso-legal.html condiciones-centros.html sandbox.html manifest.webmanifest sw.js assets content .well-known _site/
+          cp -r index.html privacidad.html terminos.html aviso-legal.html condiciones-centros.html sandbox.html manifest.webmanifest sw.js _headers assets content .well-known _site/
           # Los logos de marca (assets/brand) no los usa ninguna página publicada.
           rm -rf _site/assets/brand
           touch _site/.nojekyll
