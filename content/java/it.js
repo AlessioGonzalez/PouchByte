@@ -1,4 +1,5 @@
 /* Java · Italiano */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('java', 'it', {
   tag: 'Orientato agli oggetti e fortemente tipizzato, da Android ai server.',
   days: [

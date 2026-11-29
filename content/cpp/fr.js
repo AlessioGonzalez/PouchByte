@@ -1,4 +1,5 @@
 /* C++ · Français */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('cpp', 'fr', {
   tag: 'Performance et contrôle direct de la mémoire.',
   days: [

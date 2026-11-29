@@ -39,6 +39,7 @@ Si falta la traducción de un curso, la app muestra la versión en español.
 npm test                          # progreso, textos, generador, seguridad y la función run-code
 npm install && npx playwright install chromium firefox webkit
 node scripts/check-code.mjs       # soluciones del Taller y del editor contra sus pruebas (Java y C++ si hay javac y g++)
+npm run lint                      # ESLint: errores comunes y nombres sin definir entre módulos
 npm run e2e                       # 24 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
 node scripts/validate.mjs         # contenido de los 4 cursos (y ejecuta las soluciones de los programas de Python y JavaScript)
 node scripts/build-vendor.mjs     # regenera CodeMirror y copia Pyodide a assets/vendor/

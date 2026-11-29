@@ -38,4 +38,4 @@ Web estática (sin compilar) que funciona sin conexión gracias al service worke
 
 ## Pruebas
 
-`npm test` (lógica, Kibi, seguridad, funciones del servidor), `npm run test:db` (base de datos en PGlite), `node scripts/validate.mjs` (temario) y `npm run e2e` (Playwright con las cabeceras de `_headers`).
+`npm run lint` (ESLint: a cada módulo de la interfaz se le pasan los nombres que declaran los demás, así encuentra cualquier nombre sin definir), `npm test` (lógica, Kibi, seguridad, funciones del servidor), `npm run test:db` (base de datos en PGlite), `node scripts/validate.mjs` (temario) y `npm run e2e` (Playwright con las cabeceras de `_headers`).

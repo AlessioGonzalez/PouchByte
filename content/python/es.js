@@ -1,4 +1,5 @@
 /* Python · Español */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('python', 'es', {
   tag: 'De tu primer print() a una tienda con base de datos, API y pruebas: cuatro semanas con un proyecto al final de cada una.',
   days: [
