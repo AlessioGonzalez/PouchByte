@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.25.0';
+const VERSION = '4.26.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -1356,6 +1356,8 @@ function render(swap) {
 }
 async function onRoute() {
   route = parseHash(); openPop = null; menuOpen = false; statOpen = null;
+  // Un diálogo abierto (sin energía, comprar...) no se queda encima de la pantalla nueva al ir atrás.
+  if (!$('#modal').hidden) closeModal();
   render(true);
   window.scrollTo(0, 0);
 }
@@ -1563,13 +1565,17 @@ function addSpecial(list, d, both) {
   if (both) put(NibblePractice.special(CUR.course, d + 1, 'review', Math.random, t), 4);
   return out;
 }
+// Cada nivel va de lo más fácil a lo más difícil: elegir, luego ordenar y escribir, luego depurar y revisar, y al final
+// los programas. Dentro de cada grupo se mantiene el orden al azar (distinto para cada persona).
+const TIER = { mc: 0, out: 0, fill: 0, order: 1, type: 1, bug: 2, review: 2, run: 3, code: 3 };
+const easyFirst = list => list.map((x, i) => [x, i]).sort((a, b) => (TIER[a[0].t] ?? 1) - (TIER[b[0].t] ?? 1) || a[1] - b[1]).map(p => p[0]);
 function buildLevel(d, k, replay) {
   const days = CUR.data.days, own = days[d].x.slice(0, RETO), n = sectionsOf(k);
   // Semilla propia de cada persona (su cuenta o este navegador): el repaso se baraja distinto para cada una.
   const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}:${(Store.user && Store.user.id) || Store.dev}`));  // texto plano: semilla, no HTML
   // Orden al azar en cada partida: dos personas (o la misma al repetir) no ven las secciones en el mismo orden.
   // Reto: un ejercicio del día escrito a mano, el resto generado, y el reto final del día al acabar.
-  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...(topicEx(d) ? [topicEx(d), topicEx(d)] : shuffle(own.slice(), rnd).slice(0, 3)), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(topicEx(d) || days[d].x[RETO]);
+  if (k === RETO) return easyFirst(shuffle(addPrograms(addSpecial(mixSections([...(topicEx(d) ? [topicEx(d), topicEx(d)] : shuffle(own.slice(), rnd).slice(0, 3)), ...fresh(d, 8)], n - 1), d, false), d, 1))).concat(topicEx(d) || days[d].x[RETO]);
   /* Cada nivel: su práctica del día (x[k], que solo sale en este nivel), 1 o 2 de repaso de días
      anteriores (un trozo distinto para cada nivel) y el resto, ejercicios nuevos generados al azar
      sobre los temas ya vistos (practice.js): no se repiten entre niveles ni al volver a jugar. */
@@ -1589,7 +1595,7 @@ function buildLevel(d, k, replay) {
   rev.forEach((ex, i) => list.splice(2 + i * 3, 0, ex));
   // Si el generador no está disponible, completa con las demás prácticas del día.
   if (list.length < n) list.push(...[0, 2, 4, 6, 1, 3, 5].map(j => own[(k + j) % RETO]));
-  return shuffle(addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2));
+  return easyFirst(shuffle(addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2)));
 }
 // Un ejercicio generado del tema que se enseña ese día (null si el día no tiene generador).
 const topicEx = d => (window.NibblePractice && NibblePractice.topic ? NibblePractice.topic(CUR.course, d + 1, Math.random, t) : null);

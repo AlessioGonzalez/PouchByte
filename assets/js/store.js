@@ -163,6 +163,15 @@
         // Base de datos sin la columna client_id (schema.sql antiguo): envío normal.
         ({ error } = await this.client.from('level_results').insert(rows.map(({ client_id, day_id, ...r }) => r)));
       }
+      // Un modo que la base de datos aún no conoce (schema.sql sin actualizar) rechaza el lote entero: se envían de una
+      // en una y solo se descartan las que rechaza, para que la cola no se quede atascada para siempre.
+      if (error && error.code === '23514') {
+        error = null;
+        for (const r of rows) {
+          const res = await this.client.from('level_results').upsert([r], { onConflict: 'client_id', ignoreDuplicates: true });
+          if (res.error && res.error.code !== '23514') { error = res.error; break; }
+        }
+      }
       this._flushing = false;
       if (error) return;
       try { localStorage.setItem(key, JSON.stringify(JSON.parse(localStorage.getItem(key) || '[]').slice(q.length))); } catch (e) { /* */ }
