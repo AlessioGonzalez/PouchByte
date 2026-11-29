@@ -5,6 +5,7 @@
 //   JUDGE0_URL        p. ej. https://judge0-ce.p.rapidapi.com o la dirección de un Judge0 propio
 //   JUDGE0_KEY        clave de RapidAPI (vacía si el Judge0 es propio y no la pide)
 //   JUDGE0_HOST       cabecera X-RapidAPI-Host (solo con RapidAPI), p. ej. judge0-ce.p.rapidapi.com
+//   JUDGE0_TOKEN      Judge0 propio: el mismo valor que AUTHN_TOKEN en su judge0.conf (va en la cabecera X-Auth-Token)
 //   ALLOWED_ORIGINS   orígenes de la web separados por comas, p. ej. https://pouchbyte.com
 //   RUN_DAILY_LIMIT   ejecuciones por usuario y día (50 si no se pone)
 //   JUDGE0_JAVA_ID / JUDGE0_CPP_ID   ids de lenguaje si tu Judge0 no usa los de Judge0 CE (62 y 54)
@@ -32,6 +33,7 @@ Deno.serve(req => handle(req, {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (env.JUDGE0_KEY) headers['X-RapidAPI-Key'] = env.JUDGE0_KEY;
     if (env.JUDGE0_HOST) headers['X-RapidAPI-Host'] = env.JUDGE0_HOST;
+    if (env.JUDGE0_TOKEN) headers['X-Auth-Token'] = env.JUDGE0_TOKEN;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), (WALL_S + 8) * 1000);
     try {
       const res = await fetch(`${env.JUDGE0_URL.replace(/\/$/, '')}/submissions?base64_encoded=true&wait=true`, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });

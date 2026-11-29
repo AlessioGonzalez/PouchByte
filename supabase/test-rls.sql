@@ -376,6 +376,76 @@ begin
   assert (select count(*) from public.reports where kind = 'name') = 1, 'league_report: no se ha guardado el reporte';
 end $$;
 
+-- 7b. @usuario y solicitudes de amistad: único, con filtro, y nadie es amigo de nadie sin aceptar.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+do $$ begin
+  assert (select username from public.league_me()) is null, 'usuario: un perfil nuevo ya tiene @usuario';
+  begin
+    perform public.friend_request('dani_d');
+    raise exception 'usuario: se pide amistad sin tener @usuario';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.user_set('A');
+    raise exception 'usuario: se acepta un @usuario de 1 letra';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.user_set('fuck.you');
+    raise exception 'usuario: se acepta una palabra ofensiva';
+  exception when invalid_parameter_value then null;
+  end;
+  assert public.user_set(' @Carla.Dev ') = 'carla.dev', 'usuario: no se guarda en minúsculas y sin @';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated"}', true);
+do $$ begin
+  begin
+    perform public.user_set('CARLA.dev');
+    raise exception 'usuario: dos personas con el mismo @usuario';
+  exception when unique_violation then null;
+  end;
+  perform public.user_set('dani_d');
+  assert public.friend_request('@carla.dev') = 'sent', 'solicitud: no se envía';
+  assert not exists (select 1 from public.friend_list() where username = 'carla.dev'), 'solicitud: amigos sin aceptar';
+  begin
+    perform public.friend_request('nadie_xyz');
+    raise exception 'solicitud: se acepta un @usuario que no existe';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.friend_request('dani_d');
+    raise exception 'solicitud: se puede pedir amistad a uno mismo';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform count(*) from public.friend_requests;
+    raise exception 'RLS: se puede leer la tabla friend_requests';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- A también pide amistad a C (queda pendiente: sirve para la sección 8).
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$ begin perform public.user_set('ana_a'); assert public.friend_request('carla.dev') = 'sent', 'solicitud: A no puede pedir'; end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+do $$ begin
+  assert (select count(*) from public.friend_requests()) = 2, 'solicitud: C no ve las 2 solicitudes';
+  perform public.friend_answer('dani_d', true);
+  assert exists (select 1 from public.friend_list() where username = 'dani_d'), 'solicitud: aceptar no hace amigos';
+  assert (select count(*) from public.friend_requests()) = 1, 'solicitud: sigue pendiente tras aceptarla';
+  begin
+    perform public.friend_answer('dani_d', true);
+    raise exception 'solicitud: se acepta dos veces';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated"}', true);
+do $$ begin
+  assert exists (select 1 from public.friend_list() where username = 'carla.dev'), 'solicitud: la amistad no es en los dos sentidos';
+  assert (select username from public.league_standings() where me) = 'dani_d', 'league_standings: no devuelve el @usuario';
+end $$;
+reset role;
+
 -- 8. Eliminar la cuenta (bloque 22): al borrar el usuario no queda ninguna fila suya en ninguna tabla.
 reset role;
 delete from auth.users where id = '00000000-0000-4000-8000-00000000000a';
@@ -390,6 +460,7 @@ begin
   assert (select count(*) from public.league_members where user_id = a) = 0, 'eliminar cuenta: queda en un grupo de liga';
   assert (select count(*) from public.friends where user_id = a or friend_id = a) = 0, 'eliminar cuenta: quedan amistades';
   assert (select count(*) from public.reports where reporter = a or target = a) = 0, 'eliminar cuenta: quedan reportes';
+  assert (select count(*) from public.friend_requests where from_id = a or to_id = a) = 0, 'eliminar cuenta: quedan solicitudes de amistad';
 end $$;
 
 do $$ begin raise notice 'Nibble: todas las pruebas de la base de datos han pasado'; end $$;

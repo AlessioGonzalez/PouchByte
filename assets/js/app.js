@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.28.0';
+const VERSION = '4.30.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -147,6 +147,7 @@ const KB_BODY = 'M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z';
 let kibiSeq = 0;
 function kibi(mood = 'idle', size = 64, extra = '', fit) {
   const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '', cid = 'kbc' + (++kibiSeq);
+  const hood = on('body') && HOODS[o.body], hc = hood && clothColors(on('body'));
   let face;
   if (mood === 'happy') face = `<path d="M26 41q4-6 8 0M46 41q4-6 8 0" stroke="${KB.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
     <path d="M34 50q6 9 12 0z" fill="${KB.nose}"/><path d="M37.5 53.5q2.5 2.5 5 0" stroke="${KB.pink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
@@ -158,17 +159,50 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <path d="M36.5 50.5q3.5 3 3.5 0q0 3 3.5 0" stroke="${KB.nose}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="38.4" y="51.6" width="3.2" height="3.2" rx=".8" fill="#fff"/>`;
   return `<svg class="kibi ${mood} ${extra}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
     <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".12"/>${BACK.has(o.neck) ? KIT[o.neck] : ''}
-    <g class="ears"><circle cx="21" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="21" cy="21" r="4.8" fill="${KB.pink}"/>
-    <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/></g>
+    <g class="ears">${hood ? hood.ears(hc[0], hc[1]) : `<circle cx="21" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="21" cy="21" r="4.8" fill="${KB.pink}"/>
+    <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/>`}</g>
     <g class="body"><ellipse cx="28" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="52" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>
     <path d="M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/>
-    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">${on('body')}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
-    <path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">
+    <path d="M0 53.5Q22 49 31 53.5Q40 59 49 53.5Q58 49 80 53.5" stroke="#000" stroke-opacity=".14" stroke-width="2.2" fill="none"/>${on('body')}${CLOTH(cid, on('body'))}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
+    ${hood ? HOOD(cid, on('body'), hood) : `<path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`}
     <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
-    <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}
+    <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}${on('body') ? SLEEVES(on('body')) : ''}
     <g class="card">${on('sign') || `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
     <path d="M36 62l-3 2.5 3 2.5M44 62l3 2.5-3 2.5M41.5 61l-3 7" stroke="var(--lang-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>
     <ellipse cx="29" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="51" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>${on('face')}${on('head')}</g></svg>`;
+}
+
+// Ropa con volumen: cuello, sombra en los bordes y un brillo (recortados a Kibi), y mangas finas del color de la prenda.
+// Colores de una prenda: el primer relleno y el primer trazo de su dibujo.
+const clothCache = new Map();
+function clothColors(svg) {
+  if (!clothCache.has(svg)) clothCache.set(svg, [(svg.match(/fill="(#[0-9A-Fa-f]{3,8})"/) || [])[1], (svg.match(/stroke="(#[0-9A-Fa-f]{3,8})"/) || [])[1] || KB.line]);
+  return clothCache.get(svg);
+}
+const CLOTH = (id, svg) => `<path d="M31 55.5Q40 61 49 55.5" stroke="${clothColors(svg)[1]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <radialGradient id="${id}s" cx="40" cy="58" r="36" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+  <path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="url(#${id}s)"/><path d="M15 61q6-3.5 12-2.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+// Manga: un brazo corto que sale del costado; la pata (que se dibuja después) asoma por el puño.
+function SLEEVES(svg) {
+  const [f, s] = clothColors(svg); if (!f) return '';
+  const arm = (x, a, cuff) => `<g transform="rotate(${a} ${x + 4.6} 62.5)"><rect x="${x}" y="59.3" width="9.2" height="6.4" rx="3.2" fill="${f}" stroke="${s}" stroke-width="1.1"/><path d="M${cuff} 60.3v4.4" stroke="${s}" stroke-width=".9" opacity=".7"/></g>`;
+  return arm(18.6, -28, 25.8) + arm(52.2, 28, 54.2);
+}
+/* Disfraces de animal: capucha del color del traje (deja la cara al aire) y orejas o antenas a juego.
+   La capucha se recorta a la silueta de Kibi y sus orejas ocupan el mismo sitio que las de Kibi: su forma no cambia. */
+const EAR = (x, f, s, inner) => `<circle cx="${x}" cy="21" r="9" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="21" r="4.8" fill="${inner}"/>`;
+const HOODS = {
+  tiger: { ears: (f, s) => EAR(21, f, s, '#FCE8CC') + EAR(59, f, s, '#FCE8CC'), pat: '<path d="M33 17l2 6M40 15v7M47 17l-2 6M12 34l6 2M68 34l-6 2" stroke="#2B2F3A" stroke-width="2" stroke-linecap="round"/>' },
+  bee: { ears: (f, s) => EAR(21, f, s, '#1E2129') + EAR(59, f, s, '#1E2129'), pat: '<path d="M10 33Q40 21 70 33" stroke="#1E2129" stroke-width="3.2" fill="none"/>',
+    top: '<path d="M34 16Q31 6 26.5 3.5M46 16Q49 6 53.5 3.5" stroke="#1E2129" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="26.5" cy="3.5" r="2.6" fill="#1E2129"/><circle cx="53.5" cy="3.5" r="2.6" fill="#1E2129"/>' },
+  frog: { ears: (f, s) => [21, 59].map(x => `<circle cx="${x}" cy="19" r="8.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="18" r="4.6" fill="#fff" stroke="${s}" stroke-width=".8"/><circle cx="${x + .6}" cy="18.6" r="2.3" fill="#14161C"/>`).join('') },
+};
+function HOOD(cid, svg, h) {
+  const [f, s] = clothColors(svg), face = 'M19 45.5a21 15.5 0 1 0 42 0a21 15.5 0 1 0-42 0z';
+  return `<radialGradient id="${cid}h" cx="40" cy="42" r="34" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
+    <g clip-path="url(#${cid})"><path fill-rule="evenodd" fill="${f}" d="M0 0H80V57H0z${face}"/>${h.pat || ''}<path fill-rule="evenodd" fill="url(#${cid}h)" d="M0 0H80V57H0z${face}"/></g>
+    <path d="${face}" fill="none" stroke="${s}" stroke-width="1.4"/><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>${h.top || ''}`;
 }
 
 /* Disfraces de Kibi: piezas que se dibujan encima, sin cambiar su forma, su cara ni sus colores.
@@ -200,6 +234,14 @@ const OUTFITS = [
   ['pajamas', 'body', 'shop:85'], ['dress', 'body', 'shop:95'], ['tux', 'body', 'shop:230'], ['hero', 'body', 'shop:280'], ['spacesuit', 'body', 'shop:300'],
   ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
   ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
+  ['lollipop', 'sign', 'shop:55'], ['magnifier', 'sign', 'shop:90'], ['earmuffs', 'head', 'shop:95'], ['palette', 'sign', 'shop:110'], ['camera', 'sign', 'shop:140'],
+  ['detective', 'head', 'shop:170'], ['varsity', 'body', 'shop:175'], ['kimono', 'body', 'shop:190'],
+  // Racha: 'st:N' (mejor racha de N días).
+  ['flametee', 'body', 'st:5'], ['torch', 'sign', 'st:10'], ['firescarf', 'neck', 'st:20'], ['flamecrown', 'head', 'st:30'], ['blazeglasses', 'face', 'st:50'],
+  ['pharaoh', 'head', 'lv:260'], ['armor', 'body', 'lv:280'], ['galaxy', 'body', 'lv:300'], ['crystal', 'sign', 'lv:320'],
+  // Secretos ('egg_…'): no salen en la lista de logros; se descubren jugando (ver eggUnlock).
+  ['hivis', 'body', 'egg_wip'], ['cone', 'sign', 'egg_wip'], ['guardcap', 'head', 'egg_night'], ['guard', 'body', 'egg_night'], ['flashlight', 'sign', 'egg_night'],
+  ['clock6', 'sign', 'egg_six'], ['mic', 'sign', 'egg_honk'], ['cupcake', 'sign', 'egg_87'],
 ];
 const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack', 'balloon']);
 const isShop = r => !!r[2] && r[2].startsWith('shop:');
@@ -213,8 +255,10 @@ const msToMidnight = () => { const m = new Date(); m.setHours(24, 0, 0, 0); retu
 const fmtHM = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 // Requisito: un logro ('first', 'streak3'…) o 'lv:N' (N niveles completados).
 const lvOf = r => (r && r.startsWith('lv:') ? +r.slice(3) : 0);
-const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : !!S.ach[r]);
-const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : t('ach.' + r));
+const stOf = r => (r && r.startsWith('st:') ? +r.slice(3) : 0);
+const isEgg = r => !!r && r.startsWith('egg_');
+const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : stOf(r) ? (S.maxStreak || 0) >= stOf(r) : !!S.ach[r]);
+const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : stOf(r) ? t('kibi.lockSt', { n: stOf(r) }) : isEgg(r) ? t('kibi.secret') : t('ach.' + r));
 const SLOTS = ['head', 'face', 'neck', 'body', 'sign'];
 const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
@@ -335,6 +379,63 @@ const KIT = {
   wings: `<g fill="#fff" stroke="#CFC8BC" stroke-width="1.3" stroke-linejoin="round"><path d="M16 42C4 30-2 44 4 52c-4 4 0 10 8 8 4 4 10 0 10-4z"/><path transform="translate(80 0) scale(-1 1)" d="M16 42C4 30-2 44 4 52c-4 4 0 10 8 8 4 4 10 0 10-4z"/></g>`,
   jetpack: `<g fill="#A9B0BB" stroke="#6B7380" stroke-width="1.3"><rect x="5" y="32" width="9" height="27" rx="4.5"/><rect x="66" y="32" width="9" height="27" rx="4.5"/></g><path d="M7 59.5q2.5 9 2.5 11 0-2 2.5-11zM68 59.5q2.5 9 2.5 11 0-2 2.5-11z" fill="#FF8A3D"/>`,
 };
+const BODY = 'M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z';
+const flame = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-9c4 3 5 6 3.5 9 1.5-.6 2-2 2-2 1.5 3.5-.5 7-5.5 7S-6 1.5-4.5-2c0 1.5.8 2.5 1.8 2.5C-3.5-2.5-2.5-6 0-9z" fill="#FF7A1A" stroke="#C2410C" stroke-width=".8"/><path d="M0-2c1.8 1.4 2.3 3 1.5 4.5-.8 1-2.2 1-3 0-.6-1.5.2-3 1.5-4.5z" fill="#FFD34D"/></g>`;
+Object.assign(KIT, {
+  // Obras (Java y C++) y secreto egg_wip
+  hivis: `<path d="M0 82V55.5Q22 51 31 55.5L34.5 82z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.4"/><path d="M80 82V55.5Q58 51 49 55.5L45.5 82z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.4"/><path d="M0 64h32M0 71h33M48 64h32M47 71h33" stroke="#E8EDF2" stroke-width="2.4"/>`,
+  cone: `<path d="M36.5 57.5h7l4 12h-15z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.3" stroke-linejoin="round"/><path d="M35 62h10M33.8 66h12.4" stroke="#fff" stroke-width="2"/><rect x="29.5" y="69.2" width="21" height="3" rx="1" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.2"/>`,
+  // Racha
+  flametee: `<path d="${BODY}" fill="#2B2F3A" stroke="#14161C" stroke-width="1.4"/>${flame(9, 81, 1.3)}${flame(18, 82, 1)}${flame(62, 82, 1)}${flame(71, 81, 1.3)}`,
+  torch: `<path d="M47.5 72.5 54 58.5" stroke="#8B5A2B" stroke-width="3.2" stroke-linecap="round"/><path d="M52 57.5l5 2.3 1-2.2-5-2.3z" fill="#6B7380"/>${flame(56, 56, .85)}`,
+  firescarf: `<path d="M15.5 52.5Q40 64 64.5 52.5l1.5 6Q40 71 14 58.5z" fill="#F97316" stroke="#9A3412" stroke-width="1.4" stroke-linejoin="round"/><path d="M55 59.5l2 13h6.5L62 58z" fill="#FB923C" stroke="#9A3412" stroke-width="1.4" stroke-linejoin="round"/><path d="M57 72.5l1.2 3 1.4-2.2 1.3 2.6 1.1-3.4" fill="#FFD34D" stroke="#9A3412" stroke-width=".8" stroke-linejoin="round"/>`,
+  flamecrown: `${flame(31.5, 15, .8)}${flame(40, 13, 1.05)}${flame(48.5, 15, .8)}<rect x="26" y="15" width="28" height="4.6" rx="2" fill="#7C2D12" stroke="#431407" stroke-width="1"/><circle cx="40" cy="17.3" r="1.3" fill="#FFD34D"/>`,
+  blazeglasses: `<path d="M21 35h16v5h-2v2H24v-2h-3zM43 35h16v5h-3v2H45v-2h-2z" fill="#F97316" stroke="#7C2D12" stroke-width="1"/><path d="M37 35h6v2.4h-6zM16 35h5v2.4h-5zM59 35h5v2.4h-5z" fill="#7C2D12"/><path d="M24 37h4v1.6h-4zM46 37h4v1.6h-4z" fill="#FFE08A"/>`,
+  // Tienda
+  lollipop: `<path d="M40 72.5V64" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="61" r="5" fill="#F06EAA" stroke="#B8417A" stroke-width="1.2"/><path d="M40 61m-3 0a3 3 0 1 1 3 3 1.7 1.7 0 1 1-1.7-1.7" stroke="#fff" stroke-width="1.1" fill="none"/>`,
+  magnifier: `<circle cx="38" cy="62" r="6" fill="rgba(180,220,255,.45)" stroke="#5A4632" stroke-width="2.2"/><path d="M42.5 66.5l6 6" stroke="#5A4632" stroke-width="3" stroke-linecap="round"/><path d="M35 59.5a3.5 3.5 0 0 1 3-1.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+  earmuffs: `<path d="M21 16Q22 2 40 2t19 14" stroke="#6B7380" stroke-width="2.4" fill="none"/><circle cx="21" cy="21" r="7.5" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.4"/><circle cx="59" cy="21" r="7.5" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.4"/><circle cx="19.5" cy="19" r="2" fill="#fff" opacity=".5"/><circle cx="57.5" cy="19" r="2" fill="#fff" opacity=".5"/>`,
+  palette: `<path d="M30 64c0-5 5-8 10-8s11 3 11 8-4 6-7 5-3 3-6 3-8-3-8-8z" fill="#F3D9A4" stroke="#A8844A" stroke-width="1.3"/><circle cx="35" cy="62" r="1.6" fill="#E0445A"/><circle cx="39.5" cy="59.5" r="1.6" fill="#3F8FE3"/><circle cx="45" cy="60" r="1.6" fill="#3DBE74"/><circle cx="47.5" cy="64" r="1.6" fill="#F2C230"/><ellipse cx="38" cy="67" rx="2.2" ry="1.6" fill="#fff" stroke="#A8844A" stroke-width=".8"/>`,
+  camera: `<rect x="34" y="56.5" width="7" height="3.5" rx="1" fill="#2B2F3A"/><rect x="30" y="59" width="20" height="12.5" rx="2.5" fill="#2B2F3A" stroke="#14161C" stroke-width="1.3"/><circle cx="40" cy="65.2" r="4.2" fill="#5B6472" stroke="#9AA1AE" stroke-width="1.3"/><circle cx="40" cy="65.2" r="1.8" fill="#9DD6FF"/><circle cx="46.5" cy="61.5" r="1" fill="#F2C230"/>`,
+  detective: `<path d="M24 19Q24 5 40 5t16 14z" fill="#A47A4A" stroke="#6E4E2B" stroke-width="1.4"/><path d="M24 19q-6 0-8 3 8 1 10-1zM56 19q6 0 8 3-8 1-10-1z" fill="#8C6239" stroke="#6E4E2B" stroke-width="1.1"/><path d="M29 9l22 8M29 16l22-8" stroke="#6E4E2B" stroke-width=".9" opacity=".6"/><circle cx="40" cy="4.6" r="1.8" fill="#6E4E2B"/>`,
+  varsity: `<path d="${BODY}" fill="#1E3A8A" stroke="#14275E" stroke-width="1.4"/><path d="M0 60q4-2 8 0v22H0zM80 60q-4-2-8 0v22h8z" fill="#F5F5F4"/><path d="M31 55.5Q40 61 49 55.5" stroke="#F5F5F4" stroke-width="2.4" fill="none"/><path d="M0 78h80" stroke="#F5F5F4" stroke-width="2"/><path d="M18 62l1.2 2.5 2.7.3-2 1.8.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#F2C230"/>`,
+  kimono: `<path d="${BODY}" fill="#D94A5A" stroke="#9E2B3A" stroke-width="1.4"/><path d="M31 55.5 44 72M49 55.5 38 68" stroke="#FBEFE2" stroke-width="2.4"/><path d="M0 73h80" stroke="#2B2F3A" stroke-width="4"/><g fill="#F7C8D0"><circle cx="12" cy="62" r="1.6"/><circle cx="20" cy="67" r="1.2"/><circle cx="64" cy="61" r="1.6"/><circle cx="70" cy="67" r="1.2"/></g>`,
+  // Niveles altos
+  pharaoh: `<path d="M25 19Q25 5 40 5t15 14z" fill="#2F5DA8" stroke="#1E3A6E" stroke-width="1.3"/><path d="M27 10h26M25.5 14h29" stroke="#F2C230" stroke-width="2.2"/><path d="M38 5.5l2-3.5 2 3.5z" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/><rect x="24" y="17" width="32" height="3" rx="1.2" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/>`,
+  armor: `<path d="${BODY}" fill="#A9B0BB" stroke="#6B7380" stroke-width="1.4"/><path d="M0 63h80M0 70h80M0 77h80" stroke="#6B7380" stroke-width="1"/><g fill="#6B7380"><circle cx="10" cy="59" r=".9"/><circle cx="70" cy="59" r=".9"/><circle cx="16" cy="66.5" r=".9"/><circle cx="64" cy="66.5" r=".9"/></g>`,
+  galaxy: `<path d="${BODY}" fill="#1E1B4B" stroke="#0F0D2E" stroke-width="1.4"/><ellipse cx="18" cy="68" rx="12" ry="5" fill="#6D28D9" opacity=".55" transform="rotate(-15 18 68)"/><ellipse cx="62" cy="70" rx="12" ry="5" fill="#DB2777" opacity=".4" transform="rotate(12 62 70)"/><g fill="#fff"><circle cx="9" cy="62" r=".8"/><circle cx="24" cy="74" r=".6"/><circle cx="58" cy="62" r=".8"/><circle cx="71" cy="76" r=".7"/><circle cx="66" cy="66" r=".5"/><circle cx="14" cy="78" r=".5"/></g>`,
+  crystal: `<path d="M40 55.5l7 6-7 11-7-11z" fill="#A5F3FC" stroke="#0E7490" stroke-width="1.3" stroke-linejoin="round"/><path d="M33 61.5h14M40 55.5l-2.5 6 2.5 11 2.5-11z" stroke="#0E7490" stroke-width=".8" fill="none"/><path d="M36.5 59l2-1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
+  // Secretos del turno de noche
+  guardcap: `<path d="M26.5 18.5Q27 6 40 6t13.5 12.5z" fill="#1F2A44" stroke="#0B1222" stroke-width="1.5" stroke-linejoin="round"/><path d="M25 18.5h30l-1.5 3.2h-27z" fill="#0B1222"/><path d="M40 9.5l3.5 1.2v2.8c0 2-1.6 3.2-3.5 3.8-1.9-.6-3.5-1.8-3.5-3.8v-2.8z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".8"/>`,
+  guard: `<path d="${BODY}" fill="#3B5B8C" stroke="#22385C" stroke-width="1.4"/><path d="M31 55.5l4 5 3-2.5M49 55.5l-4 5-3-2.5" fill="#2E4A75" stroke="#22385C" stroke-width="1"/><rect x="13" y="61" width="8" height="5" rx="1" fill="none" stroke="#22385C" stroke-width="1"/><path d="M60 60l3 1v2.5c0 1.6-1.3 2.6-3 3.1-1.7-.5-3-1.5-3-3.1V61z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".7"/><path d="M0 76h80" stroke="#1B2A44" stroke-width="2.6"/>`,
+  flashlight: `<path d="M50 60 72 47v26z" fill="#FFF4B0" opacity=".5"/><rect x="31" y="60.5" width="15" height="6.5" rx="2" fill="#2B2F3A" stroke="#14161C" stroke-width="1.2"/><path d="M46 59.5h3.5v8.5H46z" fill="#9AA1AE" stroke="#14161C" stroke-width="1.1"/><circle cx="35" cy="63.75" r="1" fill="#E0445A"/>`,
+  clock6: `<rect x="29" y="58" width="22" height="12.5" rx="2" fill="#14161C" stroke="#2B2F3A" stroke-width="1.3"/><text x="40" y="67" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" font-weight="700" fill="#7CF2B0">6 AM</text>`,
+  mic: `<path d="M40 72.5V65.5" stroke="#2B2F3A" stroke-width="2.2"/><path d="M35.5 61.5q0 5 4.5 5t4.5-5" stroke="#2B2F3A" stroke-width="1.2" fill="none"/><rect x="36.5" y="55.5" width="7" height="10" rx="3.5" fill="#9AA1AE" stroke="#4B5260" stroke-width="1.2"/><path d="M37 59.5h6M37 62h6" stroke="#4B5260" stroke-width=".7"/>`,
+  cupcake: `<path d="M33 63h14l-2 9H35z" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.2" stroke-linejoin="round"/><path d="M36.5 63l-.8 9M40 63v9M43.5 63l.8 9" stroke="#BE5A93" stroke-width=".7"/><path d="M32.5 63.5c-1-4 3-6.5 5-5.5 1-3 5-3 6 0 2.5-1 6 1.5 4 5.5z" fill="#FFF7ED" stroke="#C9A96B" stroke-width="1.1"/><path d="M40 57.6v-2.4" stroke="#F2C230" stroke-width="1.4"/><path d="M40 52.8q1.3 1.3 0 2.4-1.3-1.1 0-2.4z" fill="#FF7A1A"/><path d="M36.5 61.2l1.5-1M43 60.8l1 .8" stroke="#3F8FE3" stroke-width=".9" stroke-linecap="round"/>`,
+});
+
+/* Java y C++ en obras: el compilador (Judge0 propio) aún no está montado. Sus cursos se pueden abrir,
+   pero ejecutar código no llama al servidor. Para quitar las obras, deja WIP vacío. */
+const WIP = new Set(['java', 'cpp']);
+const WIP_FIT = { head: 'helmet', body: 'hivis', sign: 'cone' };
+const wipKibi = (size, mood = 'idle') => kibi(mood, size, 'still', WIP_FIT);
+const wipSign = () => `<span class="wipsign" aria-hidden="true">${t('wip.tag')}</span>`;
+function wipModal(c, open) {
+  openModal(`<div class="center wipmodal">${wipKibi(120)}<h2>${t('wip.title', { c: META[c].name })}</h2><p>${t('wip.body', { c: META[c].name })}</p></div>
+    <div class="acts"><button class="btn primary" data-course="${c}" ${open ? 'data-open="1"' : ''} data-wipok="1">${t('wip.enter')}</button><button class="btn ghost" data-act="close">${t('wip.back')}</button></div>`);
+}
+
+/* Secretos: guiños al turno de noche. Cada uno desbloquea piezas con requisito 'egg_…'. */
+function eggUnlock(id) {
+  if (S.ach[id]) return false;
+  P.unlock(S, [id]); Store.save();
+  toast(t('egg.' + id)); sfx('win');
+  if (route.v === 'kibi') render();
+  return true;
+}
+let pokes = [], eggKeys = '';
+const APP_HOUR = new Date().getHours();
+
 // Lo que dice Kibi: primero lo que importa ahora (vidas, meta, racha); si no, un saludo según la hora. poke: una frase al azar.
 function kibiSays(poke) {
   if (poke) return t('kibi.quip.' + Math.floor(Math.random() * 8));
@@ -349,6 +450,17 @@ const pokeKibi = (mood, size, cls = '') => `<button class="kibi-poke ${cls}" dat
 
 /* ---------- sonido ---------- */
 let AC = null;
+// Bocina de juguete (secreto egg_honk).
+function honk() {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const o = AC.createOscillator(), gn = AC.createGain(), t0 = AC.currentTime;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t0); o.frequency.exponentialRampToValueAtTime(220, t0 + .25);
+    gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(.12, t0 + .02); gn.gain.exponentialRampToValueAtTime(.0001, t0 + .3);
+    o.connect(gn).connect(AC.destination); o.start(t0); o.stop(t0 + .32);
+  } catch (e) { /* sin sonido */ }
+}
 function sfx(kind) {
   if (!S.sound) return;
   try {
@@ -562,7 +674,7 @@ function statPopHTML() {
 function courseMenu() {
   return `<div class="dropdown" role="menu"><p class="dh">${t('top.courses')}</p>${COURSES.map(c => {
     const p = Math.round(doneCount(c) / (DAYS * PER_DAY) * 100);
-    return `<button class="ditem ${c === S.course ? 'on' : ''}" role="menuitem" data-course="${c}">${badge(c)}<span><b>${META[c].name}</b><span class="meter lang" style="--c:${META[c].color}"><i style="width:${p}%"></i></span></span><small>${p}%</small></button>`;
+    return `<button class="ditem ${c === S.course ? 'on' : ''}" role="menuitem" data-course="${c}">${badge(c)}<span><b>${META[c].name}${WIP.has(c) ? ` <small class="wiptag">${t('wip.tag')}</small>` : ''}</b><span class="meter lang" style="--c:${META[c].color}"><i style="width:${p}%"></i></span></span><small>${p}%</small></button>`;
   }).join('')}</div>`;
 }
 let menuOpen = false;
@@ -604,6 +716,7 @@ function renderMap() {
   const c = S.course, cur = currentIndex(c), cd = currentDay(c), dn = doneCount(c), all = cur >= DAYS * PER_DAY;
   let h = `<div class="wrap">`;
   if (CUR.fallback) h += `<p class="notice">${t('content.fallback')}</p>`;
+  if (WIP.has(c)) h += `<div class="wipbanner"><div class="wiptape" aria-hidden="true"></div>${wipKibi(64)}<p><b>${t('wip.title', { c: META[c].name })}</b> ${t('wip.body', { c: META[c].name })}</p></div>`;
   h += `<section class="hero"><div class="hero-copy"><p class="eyebrow">${META[c].name} · ${t('map.dayOf2', { d: cd + 1 })}</p>
     <h1>${all ? t('map.allDone') : esc(dayTitle(cd))}</h1>
     <p class="lead">${all ? t('map.allDoneDesc') : esc(dayData(cd) ? dayData(cd).d : '')}</p>
@@ -734,7 +847,7 @@ function renderCode() {
       <button class="btn ghost" data-act="code-reset">${t('code.reset')}</button>
       ${canRun ? `${ex.tests.length ? `<button class="btn ghost" data-act="code-check">${I.check}${t('code.check')}</button>` : ''}<button class="btn primary" data-act="code-run">${I.play}${t('code.run')}</button>`
         : `<button class="btn primary" disabled data-soon title="${t('code.soon')}">${I.play}${t('code.run')}<small>${t('code.soon')}</small></button>`}</div>
-    <section class="outpanel" id="outpanel" aria-live="polite"><h2>${t('code.output')}</h2><p>${canRun ? t('run.hint') : t('code.outputSoon')}</p>${server ? `<p class="note">${t(Store.user ? 'run.srv.note' : 'run.srv.auth')}</p>` : ''}</section></div>`;
+    <section class="outpanel" id="outpanel" aria-live="polite"><h2>${t('code.output')}</h2><p>${canRun ? t('run.hint') : t('code.outputSoon')}</p>${server ? `<p class="note">${WIP.has(S.course) ? t('wip.note') : t(Store.user ? 'run.srv.note' : 'run.srv.auth')}</p>` : ''}</section></div>`;
 }
 async function mountEditor() {
   const host = $('#editor'), ex = labEx(); if (!host || !ex) return;
@@ -837,6 +950,7 @@ async function runCode(check) {
   const ex = labEx(); if (runBusy || !cm || !ex) return;
   setRunBusy(true); flushDraft();
   const code = cm.get(), py = S.course === 'python', server = S.course === 'java' || S.course === 'cpp';
+  if (server && WIP.has(S.course)) { setOut(`<div class="runhelp">${wipKibi(44)}${bubble(esc(t('wip.run')))}</div>`); setRunBusy(false); return; }
   const run = py ? pyRun : server ? async (c, input) => cleanRun(await Store.runRemote(S.course, c, input)) : jsRun;
   if (py) {
     let first = true; try { first = !localStorage.getItem('nibble.py'); } catch (e) { /* */ }
@@ -1007,8 +1121,9 @@ function renderCourses() {
   let h = `<div class="page"><p class="eyebrow">${t('nav.courses')}</p><h1>${t('courses.title')}</h1><p class="lead">${t('courses.lead')}</p><div class="ccards">`;
   for (const c of COURSES) {
     const m = META[c], dn = doneCount(c), p = Math.round(dn / (DAYS * PER_DAY) * 100);
-    h += `<article class="ccard ${c === S.course ? 'on' : ''}" style="--c:${m.color};--cd:${m.dark};--ci:${m.ink}">
-      <div class="top">${badge(c)}<h3>${m.name}</h3>${c === S.course ? `<span class="pill">${t('courses.current')}</span>` : ''}</div><p>${t('course.' + c)}</p>
+    h += `<article class="ccard ${c === S.course ? 'on' : ''} ${WIP.has(c) ? 'wip' : ''}" style="--c:${m.color};--cd:${m.dark};--ci:${m.ink}">
+      ${WIP.has(c) ? `<div class="wiptape" aria-hidden="true"></div><button class="wipkibi" data-act="wip-poke" aria-label="${esc(t('wip.title', { c: m.name }))}">${wipKibi(64)}</button>` : ''}
+      <div class="top">${badge(c)}<h3>${m.name}</h3>${WIP.has(c) ? wipSign() : ''}${c === S.course ? `<span class="pill">${t('courses.current')}</span>` : ''}</div><p>${t('course.' + c)}</p>
       ${stripHTML(c)}
       <div class="foot"><small class="mono">${dn === DAYS * PER_DAY ? t('courses.done') : t('courses.next', { d: currentDay(c) + 1 })} · ${p}%</small><button class="btn small ${c === S.course ? 'primary' : 'ghost'}" data-course="${c}" data-open="1">${dn ? t('courses.continue') : t('courses.start')}</button></div></article>`;
   }
@@ -1032,13 +1147,20 @@ function renderWardrobe() {
     <p class="note">${t('shop.lead')} <span class="mono" data-shoptimer>${t('shop.rotates', { t: fmtHM(msToMidnight()) })}</span></p>`;
   h += offer.length ? `<div class="wgrid">${offer.map(k => { const sl = OUTFITS.find(r => r[0] === k)[1];
     return `<button class="wtile shoptile forsale" data-outfit="${k}" data-price="${SHOP_PRICES[k]}" aria-pressed="false">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${I.seed}${t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`; }).join('')}</div>` : `<p class="note">${t('shop.allOwned')}</p>`;
+  // Catálogo: todo lo que se compra con semillas y aún no tienes (menos los destacados de hoy).
+  const cat = OUTFITS.filter(r => isShop(r) && !S.shop[r[0]] && !offer.includes(r[0])).sort((a, b) => SHOP_PRICES[a[0]] - SHOP_PRICES[b[0]]);
+  const catTile = ([k, sl]) => `<button class="wtile cattile" data-outfit="${k}" data-price="${SHOP_PRICES[k]}" aria-pressed="false">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${I.seed}${t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`;
+  for (const [g, f] of [['costumes', r => r[1] === 'body'], ['accessories', r => r[1] !== 'body']]) {
+    const items = cat.filter(f);
+    if (items.length) h += `<h3 class="shopcat">${t('shop.' + g)}</h3><div class="wgrid">${items.map(catTile).join('')}</div>`;
+  }
   h += `</section>`;
   for (const sl of SLOTS) {
     h += `<section class="wslot" ${wTab === sl ? '' : 'hidden'}><div class="wgrid">`;
     for (const [k, , a] of OUTFITS.filter(r => r[1] === sl && (!isShop(r) || S.shop[r[0]]))) {
-      const on = w[sl] === k, op = outfitOpen(k);
-      h += `<button class="wtile ${on ? 'on' : ''} ${op ? '' : 'locked'}" data-outfit="${k}" aria-pressed="${on}">
-        ${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${op ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.lock + esc(reqText(a))}</small></button>`;
+      const on = w[sl] === k, op = outfitOpen(k), hid = !op && isEgg(a);
+      h += `<button class="wtile ${on ? 'on' : ''} ${op ? '' : 'locked'} ${hid ? 'secret' : ''}" data-outfit="${k}" aria-pressed="${on}">
+        ${kibi('idle', 76, 'still', hid ? {} : { [sl]: k })}<b>${hid ? '???' : t('outfit.' + k)}</b><small>${op ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.lock + esc(reqText(a))}</small></button>`;
     }
     h += `</div></section>`;
   }
@@ -1047,8 +1169,13 @@ function renderWardrobe() {
 // Ponerse o quitarse una pieza. Bloqueada: dice qué logro la trae.
 function wearOutfit(id) {
   const r = OUTFITS.find(([k]) => k === id); if (!r) return;
-  if (isShop(r) && !S.shop[id]) { if (shopToday().includes(id)) buyModal(id); else toast(t('shop.notToday')); return; }
-  if (!outfitOpen(id)) { toast(lvOf(r[2]) ? t('kibi.lockedLv', { n: lvOf(r[2]), k: lvOf(r[2]) - (S.stats.lessons || 0) }) : t('kibi.locked', { a: t('ach.' + r[2]), d: t('ach.' + r[2] + '.d') })); return; }
+  if (isShop(r) && !S.shop[id]) { buyModal(id); return; }
+  if (!outfitOpen(id)) {
+    const a = r[2];
+    toast(lvOf(a) ? t('kibi.lockedLv', { n: lvOf(a), k: lvOf(a) - (S.stats.lessons || 0) }) : stOf(a) ? t('kibi.lockedSt', { n: stOf(a), k: S.maxStreak || 0 })
+      : isEgg(a) ? t('kibi.secretHint') : t('kibi.locked', { a: t('ach.' + a), d: t('ach.' + a + '.d') }));
+    return;
+  }
   const o = Object.assign({}, wearing()); o[r[1]] = o[r[1]] === id ? null : id;
   S.outfit = o; Store.save(); render();
   const k = document.querySelector('.stage .kibi'); if (k) bounce(k);
@@ -1071,6 +1198,8 @@ function bounce(svg) { svg.classList.remove('idle', 'happy'); void svg.getBoundi
 // Tocar a Kibi: salta y dice otra cosa en su bocadillo (si lo tiene cerca).
 function pokeAt(btn) {
   const k = btn.querySelector('.kibi'); if (k) bounce(k);
+  const now = Date.now(); pokes = pokes.filter(x => now - x < 3000).concat(now);
+  if (pokes.length >= 5) { pokes = []; honk(); eggUnlock('egg_honk'); }
   const p = btn.parentElement.closest('.kibistrip, .stage')?.querySelector('.bubble p');
   if (p) p.textContent = kibiSays(true);
   sfx('ok');
@@ -1087,16 +1216,38 @@ async function loadLeague() {
   try {
     let [me] = await Store.rpc('league_me');
     if (me.public && !me.league_id) { await Store.rpc('league_join'); [me] = await Store.rpc('league_me'); }
-    const [rows, friends] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list')]);
-    LG = { st: 'ok', me, rows: rows || [], friends: friends || [] };
+    const [rows, friends, reqs] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list'), Store.rpc('friend_requests')]);
+    UN = me.username || null;
+    LG = { st: 'ok', me, rows: rows || [], friends: friends || [], reqs: reqs || [] };
   } catch (e) { LG = { st: e.message === 'offline' ? 'off' : 'err' }; }
   if (route.v === 'league') render();
 }
 // Errores del servidor con texto propio; el resto, uno genérico.
-const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline' };
+const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline', uname: 'un.bad', taken: 'un.taken', nouser: 'fr.nouser', nouname: 'fr.nouname' };
 async function lgAct(fn) {
   try { await fn(); } catch (e) { toast(t(LG_ERR[e.message] || 'lg.err')); return; }
   LG = { st: 'idle' }; render();
+}
+/* @usuario de la cuenta: undefined (aún no se sabe), null (sin elegir) o el texto. */
+let UN;
+const UN_RE = /^[a-z0-9_.]{3,20}$/;
+function usernameModal(required) {
+  openModal(`<div class="center unmodal ${required ? 'unreq' : ''}">${kibi('happy', 96)}<h2>${t('un.title')}</h2><p>${t('un.lead')}</p>
+    <label class="uninput"><span aria-hidden="true">@</span><input id="unIn" maxlength="20" value="${esc(UN || '')}" autocomplete="off" spellcheck="false" autocapitalize="none" aria-label="${t('un.label')}" aria-describedby="unMsg"></label>
+    <p class="note" id="unMsg" aria-live="polite">${t('un.rules')}</p></div>
+    <div class="acts"><button class="btn primary" data-act="un-save" id="unGo">${t('un.save')}</button>${required ? '' : `<button class="btn ghost" data-act="close">${t('common.close')}</button>`}</div>`);
+  const i = $('#unIn'), go = $('#unGo'), upd = () => { go.disabled = !UN_RE.test(i.value); };
+  i.addEventListener('input', () => { i.value = i.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''); upd(); });
+  i.addEventListener('keydown', e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } });
+  upd();
+}
+// Al entrar con cuenta: si aún no tiene @usuario, se lo pide (espera a que no haya otra ventana abierta).
+async function checkUsername(tries = 0) {
+  if (!Store.user || !navigator.onLine || UN) return;
+  if (UN === undefined) { try { const [me] = await Store.rpc('league_me'); UN = me.username || null; } catch (e) { return; } }
+  if (UN) return;
+  if (!$('#modal').hidden || L) { if (tries < 40) setTimeout(() => checkUsername(tries + 1), 1500); return; }
+  usernameModal(true);
 }
 function renderLeague() {
   let h = `<div class="page lgpage"><header class="phead">${kibi('happy', 72)}<div><p class="eyebrow">${t('nav.league')}</p><h1>${t('lg.title')}</h1>
@@ -1108,24 +1259,27 @@ function renderLeague() {
     return h + `<div class="card lgnote" role="status"><p>${t(LG.st === 'off' ? 'lg.offline' : bad ? 'lg.err' : 'lg.loading')}</p>
       ${bad ? `<button class="btn small ghost" data-act="lg-retry">${t('lg.retry')}</button>` : ''}</div></div>`;
   }
-  const { me, rows, friends } = LG, n = rows.length;
+  const { me, rows, friends, reqs = [] } = LG, n = rows.length, at = u => (u ? ` <small class="uname">@${esc(u)}</small>` : '');
   h += `<ol class="lgladder" aria-label="${t('lg.ladder')}">${TIERS.map((x, i) => `<li class="${i === me.tier ? 'on' : i < me.tier ? 'past' : ''}" ${i === me.tier ? 'aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
   if (!me.public) h += `<section class="card lgjoin"><p>${t('lg.private')}</p><button class="btn primary" data-act="lg-join">${I.trophy}${t('lg.join')}</button></section>`;
   else {
     h += `<section class="card lgtable"><div class="card-h"><h3>${t('lg.league', { t: TIERS[me.tier] })}</h3><span class="mono">${t('lg.ends', { d: fmtDate(me.week_end + 'T12:00') })}</span></div>
       ${n <= 1 ? `<p class="note">${t('lg.empty')}</p>` : ''}<ol class="lgrows">${rows.map(r => {
       const up = me.tier < 5 && r.rank <= me.promote && r.points > 0, down = me.tier > 0 && r.rank > Math.max(n - me.demote, me.promote);
-      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
+      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${at(r.username)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
         <b class="mono">${t('lg.pts', { n: r.points })}</b>${r.me ? '<span></span>' : `<button class="iconbtn" data-lgreport="${esc(r.ref)}" data-name="${esc(r.name)}" aria-label="${t('lg.report')}: ${esc(r.name)}" title="${t('lg.report')}">${I.flag}</button>`}</li>`;
     }).join('')}</ol><p class="note">${me.tier < 5 ? t('lg.up', { n: me.promote }) : ''}${me.tier < 5 && me.tier > 0 ? ' · ' : ''}${me.tier > 0 ? t('lg.down', { n: me.demote }) : ''}</p></section>`;
   }
-  h += `<section class="card lgme"><label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
+  h += `<section class="card lgme"><div class="lguser"><div><b>${t('lg.username')}</b><p class="mono">${me.username ? '@' + esc(me.username) : t('un.none')}</p></div><button class="btn small ${me.username ? 'ghost' : 'primary'}" data-act="un-edit">${t(me.username ? 'un.change' : 'un.choose')}</button></div>
+    <label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
     <div class="lgform"><input id="lgName" maxlength="20" value="${esc(me.name)}" autocomplete="off" spellcheck="false"><button class="btn small" data-act="lg-name">${t('lg.save')}</button></div>
     ${me.public ? `<p class="note">${t('lg.leaveDesc')} <button class="linkbtn" data-act="lg-leave">${t('lg.leave')}</button></p>` : ''}</section>
   <h2>${t('fr.title')}</h2><section class="card lgfriends"><p class="note">${t('fr.lead')}</p>
     <div class="lgcode"><span>${t('fr.code')}</span><code>${esc(me.invite_code)}</code><button class="btn small ghost" data-act="fr-copy">${t('fr.copy')}</button></div>
-    <div class="lgform"><input id="frCode" maxlength="8" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
-    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
+    <div class="lgform"><input id="frCode" maxlength="21" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="none"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
+    ${reqs.length ? `<h3 class="lgreqh">${t('fr.requests')}</h3><ul class="lgrows lgreqs">${reqs.map(q => `<li><span class="lgname">${esc(q.name)}${at(q.username)}</span>
+      <button class="btn small primary" data-frans="${esc(q.username)}" data-ok="1">${t('fr.accept')}</button><button class="btn small ghost" data-frans="${esc(q.username)}" data-ok="0">${t('fr.reject')}</button></li>`).join('')}</ul>` : ''}
+    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}${at(f.username)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
       <button class="iconbtn" data-frremove="${esc(f.code)}" aria-label="${t('fr.remove')}: ${esc(f.name)}" title="${t('fr.remove')}">${I.x}</button></li>`).join('')}</ul>` : `<p class="note">${t('fr.none')}</p>`}</section>`;
   return h + `</div>`;
 }
@@ -1231,7 +1385,7 @@ function deleteModal() {
 function renderProfile() {
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0, tab = route.ptab || 'progreso';
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
-    <p class="lead">${Store.user ? esc(Store.user.email || '') : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
+    <p class="lead">${Store.user ? (UN ? '@' + esc(UN) : esc(Store.user.email || '')) : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
   if (tab === 'progreso') {
   h += `<div class="ptiles">
     <div class="ptile"><span>${t('profile.streak', { n: S.streak })}</span><b>${S.streak}</b></div>
@@ -1272,7 +1426,8 @@ function renderProfile() {
     <div class="prow"><span class="medal">${I.chat}</span><div><b>${t('nav.suggest')}</b><p>${t('sug.lead')}</p></div><button class="btn small ghost" data-go="sugerencias">${t('sug.send')}</button></div>
     <div class="prow"><span class="medal">${I.book}</span><div><b>${t('legal.title')}</b><p>${legalLinks()}</p></div><span></span></div>
    </div><h2>${t('profile.account')}</h2><div class="plist">
-    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
+    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${UN ? '@' + esc(UN) : UN === null ? t('un.none') : '…'}</b><small>${t('un.label')}</small></div><button class="btn small ghost" data-act="un-edit">${t(UN ? 'un.change' : 'un.choose')}</button></div>
+    <div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
       <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>
       <div class="prow"><span class="medal">${I.x}</span><div><b>${t('del.title')}</b><p>${t('del.desc')}</p></div><button class="btn small danger" data-act="del-open">${t('del.btn')}</button></div>`
       : `<div class="prow"><span class="medal">${I.user}</span><div><b>${t('profile.localTitle')}</b><p>${t('profile.localMode')}</p>${syncHTML()}</div><span></span></div>`}
@@ -1380,8 +1535,10 @@ function openModal(html, cls = 'dialog') {
   const m = $('#modal'); m.innerHTML = `<div class="${cls}" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false;
   const f = m.querySelector('input, .acts .btn, button'); f && f.focus();
 }
-function closeModal() {
-  const m = $('#modal'), was = !m.hidden; m.hidden = true; m.innerHTML = '';
+function closeModal(force) {
+  const m = $('#modal'), was = !m.hidden;
+  if (force !== true && m.querySelector('.unreq')) return; // elegir el @usuario no se puede saltar
+  m.hidden = true; m.innerHTML = '';
   if (was && modalReturn && document.contains(modalReturn)) modalReturn.focus();
   modalReturn = null;
 }
@@ -1907,10 +2064,13 @@ function finish() {
   normalizeDay();
   // lessons cuenta solo los niveles del camino (antes también sumaban el nivel extra y la prueba de salto).
   Object.assign(inc, { xp, course: c, sec: secs, perfect: perfect && inc.lessons ? 1 : 0 });
-  const lvBefore = S.stats.lessons || 0;
+  const lvBefore = S.stats.lessons || 0, stBefore = S.maxStreak || 0;
   P.add(S, Store.dev, inc, today());
   const shieldsBefore = P.shieldsHeld(S);
   if (bumpStreak()) rewards.unshift(`<p class="reward flame">${I.flame}${t('done.streak', { n: S.streak })}</p>`);
+  const fresh = OUTFITS.filter(r => stOf(r[2]) > stBefore && stOf(r[2]) <= (S.maxStreak || 0));
+  if (new Date().getHours() < 6 && !S.ach.egg_night) { P.unlock(S, ['egg_night']); rewards.push(`<p class="reward gold">${I.trophy}${t('egg.egg_night')}</p>`); fresh.push(...OUTFITS.filter(r => r[2] === 'egg_night')); }
+  fresh.forEach(([k, sl]) => rewards.push(`<p class="reward outfit">${kibi('idle', 28, 'still', { [sl]: k })}${t('kibi.new', { o: t('outfit.' + k) })}</p>`));
   if (P.shieldsHeld(S) > shieldsBefore) rewards.unshift(`<p class="reward gem">${I.shield}${t('done.shield')}</p>`);
   checkAch().forEach(id => {
     rewards.push(`<p class="reward gold">${I.trophy}${t('done.ach', { a: t('ach.' + id) })}</p>`);
@@ -2017,8 +2177,8 @@ function renderLanding() {
        <button class="lkibi kibi-poke" data-act="poke-land" aria-label="${t('land.kibiTry')}" title="${t('land.kibiTry')}">${kibi('idle', 132, 'float')}</button></div></section>
    <section class="lsec lsplit reveal"><div><p class="eyebrow">${t('land.byteTag')}</p><h2>${t('land.byteTitle')}</h2><p class="lead">${t('land.byteDesc')}</p>
        <div class="lbyte" aria-hidden="true">${bits}<code class="hex">0xF0</code></div></div>${trialHTML()}</section>
-   <section class="lsec reveal"><p class="eyebrow">${t('land.coursesTag')}</p><h2>${t('land.coursesTitle')}</h2><div class="lcourses">${COURSES.map((c, i) => { const m = META[c]; return `<article class="lcourse" style="--c:${m.color};--cd:${m.dark};--ci:${m.ink};--i:${i}">
-       <div class="top">${badge(c)}<b>${m.name}</b></div><p>${t('course.' + c)}</p><small class="mono">${t('land.days')}</small>
+   <section class="lsec reveal"><p class="eyebrow">${t('land.coursesTag')}</p><h2>${t('land.coursesTitle')}</h2><div class="lcourses">${COURSES.map((c, i) => { const m = META[c]; return `<article class="lcourse ${WIP.has(c) ? 'wip' : ''}" style="--c:${m.color};--cd:${m.dark};--ci:${m.ink};--i:${i}">
+       ${WIP.has(c) ? '<div class="wiptape" aria-hidden="true"></div>' : ''}<div class="top">${badge(c)}<b>${m.name}</b>${WIP.has(c) ? wipSign() : ''}</div><p>${t('course.' + c)}</p><small class="mono">${t('land.days')}</small>
        <details class="syl" data-syl="${c}"><summary>${t('land.syllabus')}</summary><ol class="syl-list"><li class="note">${t('land.loading')}</li></ol></details>
        <button class="btn small ghost" data-land="start" data-lc="${c}">${t('land.startCourse', { c: m.name })}</button></article>`; }).join('')}</div></section>
    <section class="lsec reveal"><p class="eyebrow">${t('land.featTag')}</p><h2>${t('land.featTitle')}</h2><div class="lhow">${dayPreview()}<ol class="lpoints">${[1, 2, 3, 4, 5].map(n => `<li><span class="mono">0${n}</span><div><b>${t('land.f' + n)}</b><p>${t('land.f' + n + '.d')}</p></div></li>`).join('')}</ol></div></section>
@@ -2142,7 +2302,7 @@ function mountCaptcha() {
   });
 }
 function showAuth() { $('#landing').hidden = true; $('#shell').hidden = true; $('#bottomnav').hidden = true; $('#auth').hidden = false; renderAuth(); }
-async function doSignOut() { await Store.signOut(); S = Store.state; showAuth(); }
+async function doSignOut() { await Store.signOut(); S = Store.state; UN = undefined; LG = { st: 'idle' }; showAuth(); }
 
 /* ---------- arranque ---------- */
 function detectLocale() {
@@ -2206,6 +2366,7 @@ function ageGate() {
   });
 }
 async function enterApp() {
+  UN = undefined; LG = { st: 'idle' }; // puede ser otra cuenta que la de antes
   if (!gateOk()) await ageGate();
   S = Store.state;
   if (!S.locale) S.locale = detectLocale();
@@ -2219,6 +2380,7 @@ async function enterApp() {
   render();
   if (route.v === 'map' && currentIndex(S.course) > 0) setTimeout(scrollToCurrent, 100);
   if (!S.onboarded && !S.stats.lessons && CUR.data) setTimeout(() => { if ($('#modal').hidden && !L) openOnboard(); }, 250);
+  setTimeout(checkUsername, 600);
 }
 function updateBar() {
   if ($('#updbar')) return;
@@ -2268,7 +2430,10 @@ document.addEventListener('click', async e => {
   }
   const d = b.dataset;
   if (d.go !== undefined) { closeModal(); go(d.go); return; }
-  if (d.course) { closeModal(); await switchCourse(d.course, !!d.open); return; }
+  if (d.course) {
+    if (WIP.has(d.course) && !d.wipok && d.course !== S.course) { menuOpen = false; wipModal(d.course, !!d.open); return; }
+    closeModal(); await switchCourse(d.course, !!d.open); return;
+  }
   if (d.locale) { await setLocale(d.locale); return; }
   if (d.stat) { statOpen = statOpen === d.stat ? null : d.stat; menuOpen = false; renderChrome(); return; }
   if (statOpen && !b.closest('.statpop')) { statOpen = null; renderChrome(); }
@@ -2297,6 +2462,7 @@ document.addEventListener('click', async e => {
   if (d.wtab) { wTab = d.wtab; render(); return; }
   if (d.lgreport) { reportModal(d.lgreport, d.name || ''); return; }
   if (d.frremove) { lgAct(() => Store.rpc('friend_remove', { p_code: d.frremove })); return; }
+  if (d.frans) { const ok = d.ok === '1'; lgAct(async () => { await Store.rpc('friend_answer', { p_username: d.frans, p_accept: ok }); toast(t(ok ? 'fr.accepted' : 'fr.rejected')); }); return; }
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
   if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
@@ -2329,9 +2495,24 @@ document.addEventListener('click', async e => {
     }
     case 'fr-copy': try { await navigator.clipboard.writeText(LG.me.invite_code); toast(t('fr.copied')); } catch (err) { toast(t('day.copyFail')); } break;
     case 'fr-add': {
-      const v = ($('#frCode') || {}).value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}$/.test(v)) { toast(t('fr.bad')); break; }
-      lgAct(async () => { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: v }) })); });
+      const raw = ($('#frCode') || {}).value.trim(), u = raw.replace(/^@/, '').toLowerCase();
+      const ask = async () => { const r = await Store.rpc('friend_request', { p_username: u }); toast(t(r === 'friends' ? 'fr.nowFriends' : 'fr.sent', { u })); };
+      if (!raw.startsWith('@') && /^[A-Za-z0-9]{8}$/.test(raw)) {
+        lgAct(async () => {
+          try { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: raw.toUpperCase() }) })); }
+          catch (err) { if (err.message !== 'code') throw err; await ask(); }
+        });
+      } else if (UN_RE.test(u)) lgAct(ask);
+      else toast(t('fr.nouser'));
+      break;
+    }
+    case 'un-edit': usernameModal(false); break;
+    case 'un-save': {
+      const v = ($('#unIn') || {}).value || '', msg = $('#unMsg');
+      if (!UN_RE.test(v)) break;
+      try { UN = await Store.rpc('user_set', { p_username: v }); }
+      catch (err) { if (msg) { msg.textContent = t(err.message === 'taken' ? 'un.taken' : err.message === 'offline' ? 'lg.offline' : 'un.bad'); msg.classList.add('bad'); } break; }
+      closeModal(true); toast(t('un.saved', { u: UN })); LG = { st: 'idle' }; render();
       break;
     }
     case 'lg-rep': closeModal(); lgAct(async () => { await Store.rpc('league_report', { p_ref: d.ref, p_kind: d.kind }); toast(t('lg.reported')); }); break;
@@ -2339,13 +2520,14 @@ document.addEventListener('click', async e => {
     case 'daily': startDaily(); break;
     case 'buy': {
       const id = d.id, r = OUTFITS.find(x => x[0] === id);
-      if (r && shopToday().includes(id) && P.buy(S, id, SHOP_PRICES)) {
+      if (r && isShop(r) && P.buy(S, id, SHOP_PRICES)) {
         S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); wTab = r[1]; Store.save(); closeModal(); render();
         toast(t('shop.bought', { o: t('outfit.' + id) })); sfx('win');
       }
       break;
     }
     case 'poke': pokeAt(b); break;
+    case 'wip-poke': { const k = b.querySelector('.kibi'); if (k) bounce(k); sfx('ok'); b.dataset.n = (+b.dataset.n || 0) + 1; if (+b.dataset.n >= 3) eggUnlock('egg_wip'); break; }
     case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
     case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }
     case 'outfit-random': randomOutfit(); break;
@@ -2376,6 +2558,9 @@ document.addEventListener('input', e => {
   if (e.target.id === 'sugCtx') sug.ctx = e.target.checked;
   if (e.target.id === 'sugMsg') { sug.msg = e.target.value; $('#sugCount').textContent = `${e.target.value.length}/${SUG_MAX}`; } });
 document.addEventListener('keydown', e => {
+  if (/^\d$/.test(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable && !$('#shell').hidden) {
+    eggKeys = (eggKeys + e.key).slice(-4); if (eggKeys === '1987') { eggKeys = ''; eggUnlock('egg_87'); }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !L && !$('#shell').hidden) { e.preventDefault(); openPalette(); return; }
   if (e.key === '/' && !L && $('#modal').hidden && !$('#shell').hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openPalette(); return; }
   if (e.key === 'Tab') { trapTab(e); return; }
@@ -2406,6 +2591,7 @@ setInterval(() => {
   }
   document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = timerText(); });
   document.querySelectorAll('[data-shoptimer]').forEach(el => { el.textContent = t('shop.rotates', { t: fmtHM(msToMidnight()) }); });
+  if (APP_HOUR < 6 && new Date().getHours() === 6 && S && !S.ach.egg_six && !$('#shell').hidden) eggUnlock('egg_six');
 }, 1000);
 
 boot();
