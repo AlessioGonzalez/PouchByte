@@ -640,7 +640,8 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .ok .fb-t,.ok .fb-e,.ok .fb-sol{color:var(--ok-ink)}
 .bad .fb-t,.bad .fb-e,.bad .fb-sol,.bad .fb-yours,.bad .fb-why{color:var(--bad-ink)}
 .fb-sol{font-weight:600;margin-top:4px}
-.fb-yours{margin-top:4px;text-decoration:line-through;text-decoration-thickness:1px;opacity:.85}
+.fb-yours{margin-top:4px;opacity:.85}
+.fb-yours code{text-decoration:line-through;text-decoration-thickness:1px}
 .fb-yours code,.fb-sol code,.fb-e code{white-space:pre-wrap;background:var(--surface)}
 .fb-why{margin-top:4px;font-weight:550}
 .fb-e{font-size:.9375rem;margin-top:4px;max-width:65ch}
@@ -1259,8 +1260,8 @@ h2{font-weight:650;letter-spacing:-.02em}
 .opt:hover:not(:disabled){border-color:var(--line-2);background:var(--surface-2)}
 .opt:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .opt.sel{border-color:var(--lang);background:var(--lang-soft);box-shadow:0 2px 0 var(--lang)}
-.opt.right{border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
-.opt.wrong{border-color:var(--bad);box-shadow:0 2px 0 var(--bad)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);box-shadow:0 2px 0 var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);box-shadow:0 2px 0 var(--bad)}
 .opt .k{border-radius:8px}
 .chip{border:2px solid var(--line);border-radius:12px;box-shadow:0 2px 0 var(--line)}
 .chip:active:not(:disabled){transform:translateY(2px);box-shadow:none}
@@ -1397,3 +1398,14 @@ h2{font-weight:650;letter-spacing:-.02em}
 @media (max-width:700px){.pcourses small span{display:inline}.pcourses small span + span::before{content:" · "}}
 /* Móvil: armario y tienda en 3 columnas (antes 2: la tienda ocupaba más de 10 pantallas) */
 @media (max-width:520px){.wgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wtile{padding:14px 4px 10px}.wtile b{font-size:.75rem;line-height:1.25}.wtile small{font-size:.6875rem}.wtile .kibi{width:64px;height:64px}}
+/* Premios del final de nivel: una tarjeta con una fila por premio (antes, una lista centrada que se partía en el móvil). */
+.rewards{width:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);text-align:left;animation:tileIn .45s .6s var(--ease-back) both}
+.rewards .reward{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:.9375rem;font-weight:500;line-height:1.35;animation:none}
+.rewards .reward + .reward{border-top:1px solid var(--line)}
+.rewards .reward > svg{flex:none}
+.reward .fits{display:flex;flex:none}
+.reward .fits > span + span{margin-left:-12px}
+.reward .fits svg.kibi{width:36px;height:36px}
+/* Piezas del día de la tienda: las 6 en una fila en escritorio (antes, 5 y una suelta). */
+.wgrid.daily{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:980px){.wgrid.daily{grid-template-columns:repeat(3,minmax(0,1fr))}}

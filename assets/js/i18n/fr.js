@@ -402,6 +402,7 @@ window.I18N.add('fr', {
   "kibi.locked": "Se débloque avec le succès « {a} » : {d}",
   "kibi.poke": "Chatouiller Kibi",
   "kibi.new": "Nouvelle tenue pour Kibi : {o}",
+  "kibi.newMany": "Nouvelles tenues pour Kibi : {o}",
   "kibi.say.noHearts": "Plus d’énergie… Le niveau bonus la recharge entièrement.",
   "kibi.say.goalDone": "Objectif du jour atteint. Je file fêter ça dans ma roue.",
   "kibi.say.keepStreak": "Ça fait {n} jours d’affilée. Un niveau aujourd’hui et la série continue.",
