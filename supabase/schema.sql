@@ -173,7 +173,7 @@ group by course;
 -- =====================================================================
 create table if not exists public.suggestions (
   id         bigint generated always as identity primary key,
-  user_id    uuid        default auth.uid() references auth.users (id) on delete set null,
+  user_id    uuid        default auth.uid() references auth.users (id) on delete cascade,
   kind       text        not null check (kind in ('idea', 'bug', 'content', 'other')),
   message    text        not null check (char_length(btrim(message)) between 10 and 2000),
   course     text        check (course in ('python', 'java', 'javascript', 'cpp')),
@@ -183,6 +183,10 @@ create table if not exists public.suggestions (
   created_at timestamptz not null default now()
 );
 create index if not exists suggestions_time on public.suggestions (created_at desc);
+-- Al eliminar una cuenta (Edge Function delete-account) se borran también sus sugerencias: no queda ninguna fila suya.
+-- Las instalaciones anteriores tenían "on delete set null": se rehace la clave.
+alter table public.suggestions drop constraint if exists suggestions_user_id_fkey;
+alter table public.suggestions add constraint suggestions_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade;
 
 alter table public.suggestions enable row level security;
 
@@ -192,8 +196,15 @@ create policy "suggestions: enviar las propias"
   to authenticated
   with check ((select auth.uid()) = user_id);
 
--- Como mucho 5 sugerencias por usuario y hora. La función es security definer porque el usuario
--- no puede leer la tabla (RLS) y el recuento le daría siempre 0; nadie puede llamarla directamente.
+-- Cada usuario puede leer solo las suyas (para "Descargar mis datos"); nadie lee las de otros.
+drop policy if exists "suggestions: leer las propias" on public.suggestions;
+create policy "suggestions: leer las propias"
+  on public.suggestions for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- Como mucho 5 sugerencias por usuario y hora. La función es security definer para contar sin depender
+-- de las políticas de RLS; nadie puede llamarla directamente.
 create index if not exists suggestions_user_time on public.suggestions (user_id, created_at desc);
 -- La fecha y el estado los pone el servidor: con una fecha antigua, la sugerencia no contaría para el límite.
 create or replace function public.suggestions_rate_limit()

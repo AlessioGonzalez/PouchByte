@@ -1296,3 +1296,34 @@ h2{font-weight:650;letter-spacing:-.02em}
   .hero-visual{justify-self:start}
 }
 @media (max-width:620px){ .phead{align-items:flex-start} .phead > .kibi{width:48px;height:48px} .lgpage .phead > .kibi{display:none} }
+
+/* Edad y condiciones (bloque 22): una barra estilo videojuego con Kibi que reacciona */
+.gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px 16px;overflow:auto;background:var(--bg);background-image:var(--dots);background-size:18px 18px}
+.gate-card{width:min(440px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:28px 24px 24px;border-radius:28px;
+  background:var(--surface);border:1px solid var(--card-border);box-shadow:var(--shadow-card)}
+.gate-kibi{height:132px;display:grid;place-items:end center}
+.gate-kibi .kibi{transition:transform .25s var(--ease)}
+.gate.ok .gate-kibi .kibi{transform:scale(1.06)}
+.gate h1{font-size:clamp(1.75rem,6vw,2.25rem)}
+.gate-num{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.gate-num b{font:700 4rem/1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--lang-text);transition:color .2s}
+.gate-num span{font:600 .8125rem var(--f-mono);color:var(--muted)}
+.gate.under .gate-num b{color:var(--bad)}
+.gate input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:10px 0 0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(var(--lang),var(--lang)) 0/var(--p,0%) 100% no-repeat,var(--sunk);box-shadow:inset 0 2px 0 rgba(0,0,0,.07)}
+.gate.under input[type=range]{background:linear-gradient(var(--bad),var(--bad)) 0/var(--p,0%) 100% no-repeat,var(--sunk)}
+.gate input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--surface);border:3px solid var(--lang);box-shadow:0 3px 0 var(--lang-dark);transition:transform .08s}
+.gate input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--surface);border:3px solid var(--lang);box-shadow:0 3px 0 var(--lang-dark)}
+.gate input[type=range]:active::-webkit-slider-thumb{transform:translateY(2px)}
+.gate input[type=range]:focus-visible{outline:3px solid var(--focus);outline-offset:6px}
+.gate-ticks{position:relative;width:100%;height:20px;font:500 .75rem var(--f-mono);color:var(--muted)}
+.gate-ticks span{position:absolute;top:2px}
+.gate-ticks span:first-child{left:6px} .gate-ticks span:last-child{right:4px}
+.gate-ticks .min{left:calc(18px + (100% - 36px) * var(--at));transform:translateX(-50%);color:var(--ink);font-weight:700}
+.gate-ticks .min::before{content:"";position:absolute;left:50%;top:-8px;width:2px;height:6px;border-radius:1px;background:var(--ink);transform:translateX(-50%)}
+.gate-msg{min-height:1.4em;margin:0;color:var(--bad);font-weight:600;font-size:.9375rem}
+.gate-terms{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:.9375rem;color:var(--ink-2);cursor:pointer}
+.gate-terms input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--lang)}
+.gate-terms a{color:var(--lang-text);font-weight:600}
+.gate .note{margin:0;font-size:.8125rem}
+.delin{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:600 1rem var(--f-mono);letter-spacing:.06em}

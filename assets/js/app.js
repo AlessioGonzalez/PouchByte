@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.23.0';
+const VERSION = '4.24.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -1209,6 +1209,18 @@ async function downloadCourse() {
 }
 const PTABS = [['progreso', 'profile.tab.progress', ''], ['logros', 'profile.ach', '-logros'], ['ajustes', 'profile.settings', '-ajustes']];
 const profileTabs = tab => `<div class="tabs" role="tablist">${PTABS.map(([k, key, suf]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-go="profile${suf}">${t(key)}</button>`).join('')}</div>`;
+async function exportMyData() {
+  const data = await Store.exportData(S), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = `nibble-datos-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function deleteModal() {
+  openModal(`<h2>${t('del.title')}</h2><p>${t('del.desc')}</p><label class="field" for="delIn">${t('del.type', { w: `<b>${t('del.word')}</b>` })}</label>
+    <input id="delIn" class="delin" autocomplete="off" spellcheck="false" autocapitalize="characters">
+    <div class="acts"><button class="btn danger" id="delYes" data-act="del-yes" disabled>${t('del.btn')}</button><button class="btn ghost" data-act="close">${t('common.cancel')}</button></div>`);
+  $('#delIn').addEventListener('input', e => { $('#delYes').disabled = e.target.value.trim().toUpperCase() !== t('del.word'); });
+  $('#delIn').focus();
+}
 function renderProfile() {
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0, tab = route.ptab || 'progreso';
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
@@ -1247,13 +1259,15 @@ function renderProfile() {
       <button class="switch" role="switch" aria-checked="${S.motion === 'reduce'}" aria-label="${t('profile.motion')}" data-act="motion"></button></div>
     ${offlineRow()}
     <div class="prow"><span class="medal">${I.star}</span><div><b>${t('ob.again')}</b><p>${t('ob.againDesc')}</p></div><button class="btn small ghost" data-act="onboard">${t('ob.againBtn')}</button></div>
+    <div class="prow"><span class="medal">${I.download}</span><div><b>${t('data.title')}</b><p>${t(Store.user ? 'data.desc' : 'data.descLocal')}</p></div><button class="btn small ghost" data-act="data-export">${t('data.btn')}</button></div>
     <div class="prow"><span class="medal">${I.x}</span><div><b>${t('profile.reset')}</b><p>${confirmReset ? t('profile.resetConfirm') : t('profile.resetDesc')}</p></div>
       ${confirmReset ? `<div class="btnrow"><button class="btn small ghost" data-act="reset-cancel">${t('common.cancel')}</button><button class="btn small danger" data-act="reset-yes">${t('profile.resetBtn')}</button></div>` : `<button class="btn small ghost" data-act="reset">${t('profile.resetBtn')}</button>`}</div>
     <div class="prow"><span class="medal">${I.chat}</span><div><b>${t('nav.suggest')}</b><p>${t('sug.lead')}</p></div><button class="btn small ghost" data-go="sugerencias">${t('sug.send')}</button></div>
     <div class="prow"><span class="medal">${I.book}</span><div><b>${t('legal.title')}</b><p>${legalLinks()}</p></div><span></span></div>
    </div><h2>${t('profile.account')}</h2><div class="plist">
     ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
-      <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>`
+      <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>
+      <div class="prow"><span class="medal">${I.x}</span><div><b>${t('del.title')}</b><p>${t('del.desc')}</p></div><button class="btn small danger" data-act="del-open">${t('del.btn')}</button></div>`
       : `<div class="prow"><span class="medal">${I.user}</span><div><b>${t('profile.localTitle')}</b><p>${t('profile.localMode')}</p>${syncHTML()}</div><span></span></div>`}
    </div>`;
   return h + '</div>';
@@ -1962,7 +1976,7 @@ const SNIPS = {
 let typerTimer = null;
 function seenLanding() { try { return !!localStorage.getItem(SEEN); } catch (e) { return true; } }
 // Enlaces a la política de privacidad y a las condiciones de uso (páginas en español).
-const legalLinks = () => `<a href="privacidad.html">${t('legal.privacy')}</a> · <a href="terminos.html">${t('legal.terms')}</a>`;
+const legalLinks = () => `<a href="privacidad.html">${t('legal.privacy')}</a> · <a href="terminos.html">${t('legal.terms')}</a> · <a href="aviso-legal.html">${t('legal.notice')}</a>`;
 /* Ejercicio de prueba en la portada, sin registrarse: el mismo tipo de pregunta que en los niveles.
    La respuesta se comprueba con la solución escrita aquí (no se ejecuta código). */
 const TRIAL = { code: 'bits = 4\nprint(bits * 2)', opts: ['44', '8', 'bits * 2'], ok: '8' };
@@ -2049,7 +2063,7 @@ async function leaveLanding(mode, course) {
   clearTimeout(typerTimer); $('#landing').hidden = true; $('#landing').innerHTML = '';
   if (course && COURSES.includes(course)) { S.course = course; Store.save(); }
   if (location.hash === '#inicio') history.replaceState(null, '', location.pathname + location.search);
-  if (Store.configured && !Store.user) { authMode = mode === 'signin' ? 'signin' : 'signup'; authMsg = ''; showAuth(); }
+  if (Store.configured && !Store.user) { authMode = mode === 'signin' ? 'signin' : 'signup'; authMsg = ''; if (authMode === 'signup' && !gateOk()) await ageGate(); showAuth(); }
   else await enterApp();
 }
 
@@ -2123,7 +2137,63 @@ function detectLocale() {
   const n = (navigator.language || 'es').slice(0, 2).toLowerCase();
   return LOCALES.includes(n) ? n : 'es';
 }
+/* ---------- Edad y condiciones (bloque 22) ----------
+   Antes de usar Nibble: "¿Cuál es tu edad?" con una barra estilo videojuego y Kibi, y aceptar las condiciones y la
+   privacidad. Mínimo 14 años, sin vía de consentimiento de los padres. Nunca se guarda la edad: solo que se aceptó y
+   la versión de los textos. Con cuenta, también en los datos del usuario, para no preguntarlo en cada dispositivo. */
+const TERMS_V = '2026-11-29', MIN_AGE = 14, GATE = 'nibble.gate', AGE_MIN = 6, AGE_MAX = 99;
+const gateUser = () => !!(Store.user && Store.user.user_metadata && Store.user.user_metadata.terms_v === TERMS_V);
+function gateSave() {
+  const rec = { v: TERMS_V, at: new Date().toISOString() };
+  try { localStorage.setItem(GATE, JSON.stringify(rec)); } catch (e) { /* sin almacenamiento: se volverá a preguntar */ }
+  if (Store.user && Store.client && !gateUser()) Store.client.auth.updateUser({ data: { terms_v: TERMS_V, terms_at: rec.at, age_ok: true } }).then(() => {}, () => {});
+}
+function gateOk() {
+  let g = null; try { g = JSON.parse(localStorage.getItem(GATE) || 'null'); } catch (e) { /* */ }
+  if (g && g.v === TERMS_V) { if (Store.user && !gateUser()) gateSave(); return true; }
+  if (gateUser()) { gateSave(); return true; }
+  return false;
+}
+// Rango de "jugador" según la edad: solo decoración.
+const gateRank = a => (a < MIN_AGE ? 'gate.locked' : a < 18 ? 'gate.r1' : a < 30 ? 'gate.r2' : a < 60 ? 'gate.r3' : 'gate.r4');
+function ageGate() {
+  return new Promise(resolve => {
+    const el = document.createElement('div'), link = (h, k) => `<a href="${h}" target="_blank" rel="noopener">${t(k)}</a>`;
+    el.className = 'gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'gateT');
+    el.innerHTML = `<div class="gate-card">
+      <div class="gate-kibi" id="gateKibi">${kibi('idle', 128)}</div>
+      <p class="eyebrow">${t('gate.eyebrow')}</p><h1 id="gateT">${t('gate.title')}</h1>
+      <div class="gate-num" aria-hidden="true"><b id="gateN">?</b><span id="gateRank">${t('gate.move')}</span></div>
+      <input type="range" id="gateAge" min="${AGE_MIN}" max="${AGE_MAX}" step="1" value="${AGE_MIN}" aria-label="${t('gate.title')}">
+      <div class="gate-ticks" aria-hidden="true"><span>${AGE_MIN}</span><span class="min" style="--at:${(MIN_AGE - AGE_MIN) / (AGE_MAX - AGE_MIN)}">${MIN_AGE}</span><span>${AGE_MAX}</span></div>
+      <p class="gate-msg" id="gateMsg" role="status"></p>
+      <label class="gate-terms"><input type="checkbox" id="gateTerms"><span>${t('gate.accept', { t: link('terminos.html', 'gate.terms'), p: link('privacidad.html', 'gate.privacy') })}</span></label>
+      <button class="btn primary big block" id="gateGo" type="button" disabled>${t('gate.go')}</button>
+      <p class="note">${t('gate.note', { n: MIN_AGE })}</p></div>`;
+    document.body.appendChild(el);
+    const r = el.querySelector('#gateAge'), box = el.querySelector('#gateTerms'), go = el.querySelector('#gateGo');
+    let moved = false, mood = 'idle';
+    const upd = () => {
+      const a = +r.value, ok = a >= MIN_AGE;
+      el.style.setProperty('--p', ((a - AGE_MIN) / (AGE_MAX - AGE_MIN) * 100) + '%');
+      r.setAttribute('aria-valuetext', t('gate.years', { n: a }));
+      el.querySelector('#gateN').textContent = moved ? a : '?';
+      el.querySelector('#gateRank').textContent = moved ? t(gateRank(a)) : t('gate.move');
+      el.querySelector('#gateMsg').textContent = moved && !ok ? t('gate.under', { n: MIN_AGE }) : '';
+      el.classList.toggle('under', moved && !ok);
+      el.classList.toggle('ok', moved && ok);
+      const m = !moved ? 'idle' : ok ? 'happy' : 'sad';
+      if (m !== mood) { mood = m; el.querySelector('#gateKibi').innerHTML = kibi(m, 128); }
+      go.disabled = !(moved && ok && box.checked);
+    };
+    r.addEventListener('input', () => { moved = true; upd(); });
+    box.addEventListener('change', upd);
+    go.addEventListener('click', () => { if (go.disabled) return; gateSave(); el.remove(); resolve(); });
+    upd(); r.focus();
+  });
+}
 async function enterApp() {
+  if (!gateOk()) await ageGate();
   S = Store.state;
   if (!S.locale) S.locale = detectLocale();
   if (!COURSES.includes(S.course)) S.course = 'python';
@@ -2226,6 +2296,15 @@ document.addEventListener('click', async e => {
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
     case 'download': downloadCourse(); break;
+    case 'data-export': b.disabled = true; try { await exportMyData(); } catch (err) { toast(t('data.err')); } b.disabled = false; break;
+    case 'del-open': deleteModal(); break;
+    case 'del-yes': {
+      if (($('#delIn') || {}).value.trim().toUpperCase() !== t('del.word')) break;
+      b.disabled = true;
+      try { await Store.deleteAccount(); closeModal(); S = Store.state; LG = { st: 'idle' }; toast(t('del.done')); showAuth(); }
+      catch (err) { b.disabled = false; toast(t('del.err')); }
+      break;
+    }
     case 'lg-retry': LG = { st: 'idle' }; render(); break;
     case 'lg-join': lgAct(() => Store.rpc('league_set', { p_public: true })); break;
     case 'lg-leave': lgAct(() => Store.rpc('league_set', { p_public: false })); break;
