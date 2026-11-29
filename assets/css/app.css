@@ -920,10 +920,6 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .dnum .kibi{display:block;margin:-8px 0 -6px -2px}
 .dayrow.cur .dnum{line-height:0}
 
-.kibicard{display:flex;flex-direction:row;align-items:center;gap:12px}
-.kibicard .kibi-poke{flex:none}
-.kibicard h3{font-size:.9375rem}
-.kibicard .note{margin-top:2px}
 .reward.outfit svg.kibi{width:28px;height:28px}
 
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 28px;align-items:center;padding:24px 28px;border-radius:22px;border:1px solid var(--kibi-line);
@@ -1083,9 +1079,9 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 @media (max-width:1440px){.offpill .lbl{display:none}.offpill{padding:6px}}
 
 /* Menos ruido: panel "Hoy", tareas en filas, niveles bloqueados en una línea y pestañas del armario */
-.today{display:flex;flex-direction:column;gap:12px;padding:16px}
-.today .meter{height:6px}
-.today .note{margin:0}
+.todaycard{display:flex;flex-direction:column;gap:12px;padding:16px}
+.todaycard .meter{height:6px}
+.todaycard .note{margin:0}
 .tasks{display:flex;flex-direction:column;margin:0 -8px}
 .task{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px;border:0;border-radius:10px;background:none;text-align:left;color:var(--ink);transition:background-color .15s}
 .task:hover{background:var(--sunk)}
@@ -1096,7 +1092,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .tico{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--sunk);color:var(--ink-2)}
 .tico svg{width:18px;height:18px}
 .task.repcard .tico{color:var(--gold-text)}
-.wrap > .today{padding:16px 20px}
+.wrap > .todaycard{padding:16px 20px}
 .level.locked{padding-block:8px;border-color:transparent}
 .level.locked .lbit{width:32px;height:32px;font-size:1rem;margin-inline:6px}
 .level.locked .linfo b{font-weight:500}
@@ -1106,3 +1102,13 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .wtabs button svg{width:16px;height:16px}
 .wardrobe .stage-copy .note{margin:0}
 .side-foot .who .em{display:flex;flex-direction:column;gap:2px;min-width:0}
+
+/* Móvil: el nivel que toca con su botón debajo, cabeceras que no se parten, pestañas del armario en dos filas */
+.phase-h h2{min-width:0}
+.phase-h .mono{white-space:nowrap}
+@media (max-width:620px){
+  .level:not(.locked){grid-template-columns:44px minmax(0,1fr);row-gap:10px}
+  .level:not(.locked) > .btn{grid-column:2;justify-self:start}
+  .wtabs{flex-wrap:wrap;overflow:visible}
+  .lhero{padding-bottom:8px}
+}
