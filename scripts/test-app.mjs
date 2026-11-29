@@ -68,3 +68,24 @@ test('los temas que se fallan salen más (boost)', () => {
   const dict = list => list.filter(ex => G.UNLOCK.python[ex.fam] === 8).length;
   assert.ok(dict(ys) > dict(xs), 'boost no aumenta los ejercicios del tema 8');
 });
+
+test('reto diario: misma fecha, curso y semana dan el mismo ejercicio; otra fecha u otra semana, otro', () => {
+  for (const c of COURSES) {
+    const a = G.daily(c, '2026-11-29', 10), b = G.daily(c, '2026-11-29', 12);
+    assert.ok(a, `${c}: no hay reto diario`);
+    // Días 10 y 12 son la misma semana (8-14): mismo ejercicio para los dos.
+    assert.equal(key(a), key(b), `${c}: dos personas de la misma semana tienen retos distintos`);
+    assert.equal(a.week, 2);
+    const days = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'];
+    assert.ok(new Set(days.map(d => key(G.daily(c, d, 10)))).size > 1, `${c}: el reto no cambia de un día a otro`);
+    assert.ok(G.daily(c, '2026-11-29', 30).week === 4);
+  }
+  // Solo temas ya vistos: en la semana 1, nada desbloqueado después del día 1.
+  for (const c of COURSES) for (const d of ['2026-11-01', '2026-11-02', '2026-11-03']) {
+    const ex = G.daily(c, d, 5);
+    assert.ok(G.UNLOCK[c][ex.fam] <= 1, `${c}: el reto de la semana 1 usa ${ex.fam}, que es del día ${G.UNLOCK[c][ex.fam]}`);
+  }
+  // La semilla es estable: la misma serie en cualquier ejecución.
+  const r = G.seeded('nibble'), s = G.seeded('nibble');
+  assert.deepEqual([r(), r(), r()], [s(), s(), s()]);
+});

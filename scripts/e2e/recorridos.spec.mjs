@@ -80,13 +80,17 @@ test('2. completar el nivel 1 de Python', async ({ page }) => {
   await expect(page.locator('.level.done')).toHaveCount(1);
   await expect(page.locator('.daybyte .hex')).toHaveText('0x80');
   await expect(page.locator('.stat.xp b')).toHaveText('5');
+  // Nivel de 8 secciones perfecto: 25 - 8 + 5 de energía, y 5 + 3 semillas.
+  await expect(page.locator('.stat.hearts b')).toHaveText('22');
+  await expect(page.locator('.stat.seeds b')).toHaveText('8');
 });
 
-test('3. fallar hasta quedarse sin vidas', async ({ page }) => {
+test('3. fallar hasta quedarse sin energía (cada sección gasta 1)', async ({ page }) => {
   await start(page);
   await page.goto('/?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
-  for (let i = 0; i < 10; i++) await answer(page, false);
+  test.setTimeout(90000);
+  for (let i = 0; i < 25; i++) await answer(page, false);
   await expect(page.locator('.done-screen.fail')).toBeVisible();
   await expect(page.locator('#foot [data-act="extra"]')).toBeVisible();
 });
@@ -137,7 +141,7 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  await expect(page.locator('.wtile')).toHaveCount(43);
+  await expect(page.locator('.wtile')).toHaveCount(51); // 43 de logros y niveles + 8 de la tienda
   await page.locator('[data-outfit="cap"]').click();
   await expect(page.locator('[data-outfit="cap"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-outfit="crown"]').click();
@@ -349,4 +353,29 @@ test('16. Repaso de hoy: sin pendientes no hay tarjeta; con fallos que tocan, sa
   await expect(page.locator('.repcard')).toHaveCount(0);
   const next = await page.evaluate(() => Object.values(window.SintaxisStore.state.review).map(r => r[3]));
   expect(next).toEqual([1, 1, 1]);
+});
+
+test('17. Tienda de Kibi y reto diario: comprar con semillas, no comprar sin ellas; el reto da XP una vez', async ({ page }) => {
+  await start(page);
+  // Reto diario: un ejercicio; al hacerlo da 15 XP y 10 semillas, y la tarjeta desaparece hasta mañana.
+  await page.locator('.dcard').click();
+  await expect(page.locator('#lesson')).toBeVisible();
+  await completeLevel(page);
+  await expect(page.locator('.stat.xp b')).toHaveText('15');
+  await expect(page.locator('.stat.seeds b')).toHaveText('10');
+  await expect(page.locator('.dcard')).toHaveCount(0);
+  // 80 semillas más (como si se hubieran ganado): la boina (80) se puede comprar; la medalla (180), no.
+  await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 80 }); window.SintaxisStore.save(); });
+  await page.goto('/?e2e=1#kibi');
+  await page.reload();
+  await page.locator('.shoptile[data-outfit="medal"]').click();
+  await expect(page.locator('#modal [data-act="buy"]')).toBeDisabled();
+  await page.locator('#modal [data-act="close"]').click();
+  await page.locator('.shoptile[data-outfit="beret"]').click();
+  await page.locator('#modal [data-act="buy"]').click();
+  await expect(page.locator('.shoptile[data-outfit="beret"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.stat.seeds b')).toHaveText('10');
+  // La compra sigue al recargar.
+  await page.reload();
+  await expect(page.locator('.shoptile[data-outfit="beret"]')).toHaveAttribute('aria-pressed', 'true');
 });

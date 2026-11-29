@@ -1,6 +1,6 @@
 # Nibble
 
-Aprende **Python, Java, JavaScript y C++** byte a byte, con retos de 30 días, rachas, vidas, experiencia y ejercicios cortos. Un *nibble* son 4 bits, uno por cada lenguaje del curso; cada día del reto es un byte y cada uno de sus 8 niveles, un bit.
+Aprende **Python, Java, JavaScript y C++** byte a byte, con retos de 30 días, rachas, energía, semillas, experiencia y ejercicios cortos. Un *nibble* son 4 bits, uno por cada lenguaje del curso; cada día del reto es un byte y cada uno de sus 8 niveles, un bit.
 
 El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python de Asabeneh. El temario, las lecciones y los ejercicios de Nibble son propios.
 
@@ -15,7 +15,13 @@ En el curso de Python, los programas del editor se ejecutan en el propio navegad
 
 El **Taller de Kibi** (pestaña Taller) tiene 12 proyectos por curso sobre la tienda de Kibi: 3 en cada uno de los días 7, 14, 21 y 30 (la caja registradora, la agenda de clientes, el informe de ventas y la tienda completa). Cada proyecto son 3 pasos encadenados: cada paso parte del código del anterior. Hay pistas en 3 niveles (la idea, la línea clave y la solución, que deja el paso sin XP) y cada proyecto terminado añade una pieza a la ilustración de la tienda. Los proyectos están en `content/workshop/` y `node scripts/check-code.mjs` ejecuta sus soluciones en los 4 lenguajes.
 
-El **Repaso de hoy** (tarjeta del mapa) trae los ejercicios del temario que fallaste cuando toca repasarlos: un fallo vuelve al día siguiente y cada acierto lo aleja 1, 3, 7 y 14 días; el siguiente acierto lo da por aprendido. Como mucho 10 por sesión, 3 XP por cada acierto a la primera y sin vidas en juego. La tarjeta solo sale si hay algo pendiente. El calendario y la unión entre dispositivos están en `assets/js/progress.js` (pruebas en `scripts/test-progress.mjs`).
+El **Repaso de hoy** (tarjeta del mapa) trae los ejercicios del temario que fallaste cuando toca repasarlos: un fallo vuelve al día siguiente y cada acierto lo aleja 1, 3, 7 y 14 días; el siguiente acierto lo da por aprendido. Como mucho 10 por sesión, 3 XP por cada acierto a la primera y sin gastar energía. La tarjeta solo sale si hay algo pendiente. El calendario y la unión entre dispositivos están en `assets/js/progress.js` (pruebas en `scripts/test-progress.mjs`).
+
+**Energía**: hasta 25. Cada sección de un nivel o reto gasta 1, bien o mal; un nivel perfecto devuelve 5. Se recupera 1 cada 2 minutos y el nivel extra la llena. El repaso, el reto diario y la prueba de nivel no la gastan.
+
+**Semillas y tienda de Kibi**: las semillas se ganan al terminar niveles (5, +3 si es perfecto), retos (15), repasos, la prueba de nivel, el reto diario (10) y pasos del Taller (5). Se gastan en la tienda (pantalla Kibi), que tiene 8 disfraces que solo se consiguen ahí. Las semillas ganadas se cuentan por dispositivo y las compras se unen, así que jugar en dos dispositivos no las duplica ni las pierde.
+
+**Reto diario**: un ejercicio que es el mismo para todos los que van por la misma semana del curso ese día (semilla: fecha, curso y semana; solo temas del primer día de la semana). Da 15 XP y 10 semillas una vez al día. **Protectores de racha**: se gana 1 cada 7 días seguidos (como mucho 2) y se gasta solo si falta un día. Se guardan con identificadores (inicio de la racha y día, y el día perdido), así unir dos dispositivos no los duplica ni los pierde.
 
 Si falta la traducción de un curso, la app muestra la versión en español.
 

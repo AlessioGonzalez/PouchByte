@@ -1,11 +1,13 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.15.0';
+const VERSION = '4.16.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
-const MAXH = Store.MAXH, HEART_MS = 2 * 60 * 1000, EXTRA_HEARTS = MAXH /* el nivel extra rellena todas las vidas */, DAYS = 30, PER_DAY = 8, RETO = 7;
+// Energía (antes vidas; el estado sigue llamándose hearts): cada sección de un nivel gasta 1, un nivel perfecto devuelve
+// PERFECT_ENERGY, se recupera 1 cada HEART_MS y el nivel extra la llena.
+const MAXH = Store.MAXH, HEART_MS = 2 * 60 * 1000, EXTRA_HEARTS = MAXH, PERFECT_ENERGY = 5, DAYS = 30, PER_DAY = 8, RETO = 7;
 const LOCALES = ['es', 'en', 'fr', 'it'];
 const COURSES = ['python', 'java', 'javascript', 'cpp'];
 const META = {
@@ -123,6 +125,9 @@ const I = {
   store: sv('<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5v10h16v-10M9.5 19.5v-5h5v5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>'),
   hanger: sv('<path d="M12 7.5a2.2 2.2 0 1 1 2.2-2.2c0 1.3-2.2 1.6-2.2 3.1V9l8.6 6.3a1.4 1.4 0 0 1-.8 2.6H4.2a1.4 1.4 0 0 1-.8-2.6L12 9"/>'),
   sparkle: sv('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', 1),
+  energy: sv('<rect x="2.5" y="7" width="17" height="10" rx="2.6"/><path d="M21.5 10.5v3M12 8.6 8.8 12.4h4.4L10 15.4"/>'),
+  seed: sv('<path d="M5 19C3.6 12.4 8.6 4.6 19 5c.4 10.4-7.4 15.4-14 14z"/><path d="M5.5 18.5 16 8M9 15.5l-.6-3.6M12.4 12.2l-.5-3.4"/>'),
+  shield: sv('<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>'),
   repeat: sv('<path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4.6L4 15M4 20v-5h5"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
@@ -169,14 +174,20 @@ const OUTFITS = [
   ['propeller', 'head', 'lv:60'], ['antenna', 'head', 'lv:70'], ['halo', 'head', 'lv:80'], ['tophat', 'head', 'lv:90'], ['visor', 'face', 'lv:100'],
   ['santa', 'head', 'lv:110'], ['bunny', 'head', 'lv:120'], ['cloak', 'neck', 'lv:130'], ['astro', 'head', 'lv:140'], ['stars', 'face', 'lv:150'],
   ['wings', 'neck', 'lv:160'], ['unicorn', 'head', 'lv:180'], ['jetpack', 'neck', 'lv:200'], ['dragon', 'head', 'lv:240'],
+  // Exclusivos de la tienda: 'shop:precio' en semillas.
+  ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
+  ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
 ];
-const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack']);
+const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack', 'balloon']);
+const isShop = r => !!r[2] && r[2].startsWith('shop:');
+const SHOP_PRICES = Object.fromEntries(OUTFITS.filter(isShop).map(r => [r[0], +r[2].slice(5)]));
+const seedsLeft = () => Math.max(0, P.balance(S, SHOP_PRICES));
 // Requisito: un logro ('first', 'streak3'…) o 'lv:N' (N niveles completados).
 const lvOf = r => (r && r.startsWith('lv:') ? +r.slice(3) : 0);
 const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : !!S.ach[r]);
 const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : t('ach.' + r));
 const SLOTS = ['head', 'face', 'neck'];
-const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && reqMet(r[2]); };
+const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
 function wearing() {
   const o = (S && S.outfit) || {};
@@ -184,6 +195,14 @@ function wearing() {
 }
 const DARK = '#2B2F3A', GOLD = '#F2C230', GOLD_D = '#B8860B', RED = '#D9534F', RED_D = '#A23431';
 const KIT = {
+  bowtie: `<path d="M40 56.2l-7.5-4.4v8.8zM40 56.2l7.5-4.4v8.8z" fill="#3D6FD9" stroke="#24479A" stroke-width="1.3" stroke-linejoin="round"/><rect x="37.8" y="54.2" width="4.4" height="4" rx="1.4" fill="#5A8BEA" stroke="#24479A" stroke-width="1.1"/>`,
+  mustache: `<path d="M40 49.6c-2.6-3-8.4-4-12.4-.4 3 .3 5 3 8.6 2.1 1.9-.5 3-1 3.8-1.7zm0 0c2.6-3 8.4-4 12.4-.4-3 .3-5 3-8.6 2.1-1.9-.5-3-1-3.8-1.7z" fill="#5A3A22" stroke="#3B2414" stroke-width="1" stroke-linejoin="round"/>`,
+  beret: `<g transform="rotate(-10 40 13)"><ellipse cx="40" cy="13" rx="17" ry="6.4" fill="#2B3A67" stroke="#18223F" stroke-width="1.5"/><path d="M40 6.6V3.4" stroke="#18223F" stroke-width="2" stroke-linecap="round"/></g>`,
+  pixel: `<g fill="#14161C"><rect x="18" y="34.5" width="44" height="3"/><rect x="21" y="37.5" width="16" height="3"/><rect x="43" y="37.5" width="16" height="3"/><rect x="23.5" y="40.5" width="11" height="3"/><rect x="45.5" y="40.5" width="11" height="3"/></g><g fill="#fff"><rect x="24" y="37.5" width="3" height="3"/><rect x="46" y="37.5" width="3" height="3"/></g>`,
+  laurel: `<g fill="#7FB24A" stroke="#4E7A2A" stroke-width=".8">${[195, 210, 225, 240, 255].map(a => { const r = a * Math.PI / 180, x = +(40 + 21 * Math.cos(r)).toFixed(1), y = +(29 + 21 * Math.sin(r)).toFixed(1); return `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="3.8" transform="rotate(${a + 90} ${x} ${y})"/><ellipse cx="${+(80 - x).toFixed(1)}" cy="${y}" rx="1.9" ry="3.8" transform="rotate(${-(a + 90)} ${+(80 - x).toFixed(1)} ${y})"/>`; }).join('')}</g>`,
+  medal: `<path d="M46.5 53.5 55.5 59M61 52.5 57.6 59" stroke="#C8323C" stroke-width="2.4" stroke-linecap="round"/><circle cx="57" cy="62.4" r="4.6" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.4"/><path d="M57 59.8l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#FFF3B0"/>`,
+  tiara: `<path d="M27 18.5 29 11l5 4 6-8 6 8 5-4 2 7.5z" fill="#E4ECF5" stroke="#8A9BB0" stroke-width="1.3" stroke-linejoin="round"/><circle cx="40" cy="11.6" r="2" fill="#6FC3F0" stroke="#3B8FC0" stroke-width=".8"/><circle cx="32" cy="15.2" r="1.2" fill="#F06EAA"/><circle cx="48" cy="15.2" r="1.2" fill="#F06EAA"/>`,
+  balloon: `<path d="M60 58Q66 44 69 30.5" stroke="#8A8F9C" stroke-width="1.1" fill="none"/><ellipse cx="70" cy="20" rx="8" ry="10" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4"/><path d="M68 30.6l2-1.6 2 1.6z" fill="#B8417A"/><ellipse cx="67" cy="16" rx="2" ry="3.2" fill="#fff" opacity=".45"/>`,
   cap: `<path d="M26.5 18.5Q27 6 40 6t13.5 12.5z" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6" stroke-linejoin="round"/><path d="M51 17.5q8-1.5 13 2.5q-6 2-13.5.5z" fill="var(--lang-dark)"/><circle cx="40" cy="6.4" r="1.8" fill="var(--lang-dark)"/>`,
   party: `<g transform="rotate(-12 40 17)"><path d="M31 17.5 40-3l9 20.5z" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4" stroke-linejoin="round"/><path d="M35.4 8h9.2M33.4 13h13.2" stroke="#FFD54A" stroke-width="2.4"/><circle cx="40" cy="-3.6" r="2.8" fill="#FFD54A"/></g>`,
   flower: `<g transform="translate(60 12)">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="2.6" ry="4.4" cy="-4" fill="#fff" stroke="#E2C9A0" stroke-width=".8" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#FFC83D"/></g>`,
@@ -261,8 +280,10 @@ function sfx(kind) {
 }
 
 /* ---------- vidas, racha y meta ---------- */
+// Otro día: si faltó alguno, los protectores lo cubren (P.checkStreak); si no hay bastantes, la racha se pierde.
 function normalizeDay() {
-  if (S.lastDay && S.lastDay !== today() && S.lastDay !== yesterday()) S.streak = 0;
+  const saved = P.checkStreak(S, today());
+  if (saved > 0) { Store.save(); setTimeout(() => toast(t('streak.saved', { n: saved })), 600); }
   if (S.daily.day !== today()) P.totals(S, today());
 }
 function regen() {
@@ -276,10 +297,7 @@ const loseHeart = () => { if (S.hearts >= MAXH) S.heartsTs = Date.now(); S.heart
 const addHearts = n => { const b = S.hearts; S.hearts = Math.min(MAXH, S.hearts + n); if (S.hearts >= MAXH) S.heartsTs = 0; return S.hearts - b; };
 const nextHeartMs = () => S.hearts >= MAXH ? 0 : Math.max(0, HEART_MS - (Date.now() - S.heartsTs));
 const timerText = () => S.hearts >= MAXH ? t('hearts.full') : t('hearts.next', { t: fmtMs(nextHeartMs()) });
-function bumpStreak() {
-  const d = today(); if (S.lastDay === d) return false;
-  S.streak = S.lastDay === yesterday() ? S.streak + 1 : 1; S.lastDay = d; S.maxStreak = Math.max(S.maxStreak || 0, S.streak); return true;
-}
+const bumpStreak = () => P.bumpStreak(S, today());
 
 /* ---------- progreso ---------- */
 // El progreso se guarda por identificador de día (order.js); d es la posición del día (0-29) en el temario actual.
@@ -390,7 +408,7 @@ function stripHTML(c) {
   return `<span class="strip" aria-hidden="true">${h}</span>`;
 }
 function heartsMeter(big) {
-  return `<div class="hmeter ${big ? 'big' : ''}"><b>${I.heart}${S.hearts}<small>/${MAXH}</small></b>
+  return `<div class="hmeter ${big ? 'big' : ''}"><b>${I.energy}${S.hearts}<small>/${MAXH}</small></b>
     <span class="meter heart" role="meter" aria-valuemin="0" aria-valuemax="${MAXH}" aria-valuenow="${S.hearts}" aria-label="${t('hearts.aria', { n: S.hearts, m: MAXH })}"><i style="width:${S.hearts / MAXH * 100}%"></i></span></div>`;
 }
 function langPick() { return `<div class="langpick" role="group" aria-label="${t('profile.lang')}">${LOCALES.map(l => `<button class="${S.locale === l ? 'on' : ''}" data-locale="${l}" aria-pressed="${S.locale === l}" title="${t('lang.' + l)}">${l}</button>`).join('')}</div>`; }
@@ -434,7 +452,7 @@ function sideCourseHTML() {
 let statOpen = null;
 function statsHTML() {
   return [['streak', I.flame, S.streak, S.lastDay === today()], ['run', I.chain, S.run.cur, S.run.cur > 0],
-    ['xp', I.bolt, S.xp, true], ['hearts', I.heart, S.hearts, S.hearts > 0]].map(([id, ic, n, on]) => {
+    ['xp', I.bolt, S.xp, true], ['seeds', I.seed, seedsLeft(), true], ['hearts', I.energy, S.hearts, S.hearts > 0]].map(([id, ic, n, on]) => {
     const unit = id === 'xp' ? 'XP' : id === 'hearts' ? `/${MAXH}` : t('stat.u.' + id, { n });
     return `<button class="stat ${id} ${on ? 'on' : ''}" data-stat="${id}" aria-expanded="${statOpen === id}" aria-label="${esc(t('stat.' + id))}: ${n} ${esc(unit)}">${ic}<b>${n}</b><small>${esc(unit)}</small></button>`;
   }).join('');
@@ -444,7 +462,8 @@ function statPopHTML() {
   let body;
   if (id === 'hearts') body = `${heartsMeter()}<p>${t('hearts.desc', { n: EXTRA_HEARTS })}</p><p class="timer" data-timer>${timerText()}</p>
     <button class="btn gold small block" data-act="extra">${I.plus}${t('hearts.extraBtn', { n: EXTRA_HEARTS })}</button>`;
-  else if (id === 'streak') body = `<p>${t('stat.streak.d')}</p><p class="note">${S.lastDay === today() ? t('stat.streak.on') : t('stat.streak.off')}</p>`;
+  else if (id === 'streak') body = `<p>${t('stat.streak.d')}</p><p class="note">${S.lastDay === today() ? t('stat.streak.on') : t('stat.streak.off')}</p><p class="note shieldnote">${I.shield}${t('stat.shields', { n: P.shieldsHeld(S), m: P.SHIELD_MAX })}</p>`;
+  else if (id === 'seeds') body = `<p>${t('stat.seeds.d')}</p><button class="btn gold small block" data-go="kibi">${I.seed}${t('shop.open')}</button>`;
   else if (id === 'run') body = `<p>${t('stat.run.d')}</p><p class="note">${t('stat.run.best', { n: S.run.best || 0 })}</p>`;
   else body = `<p>${t('stat.xp.d')}</p><p class="note">${t('goal.today', { n: dailyXp(), m: S.goal })}</p>`;
   return `<div class="statpop ${id}" role="dialog" aria-label="${esc(t('stat.' + id))}"><h3>${t('stat.' + id)}</h3>${body}</div>`;
@@ -501,7 +520,7 @@ function renderMap() {
     <div class="hero-visual">${registerHTML(c, cd, { cur: all ? -1 : cur % PER_DAY })}</div>
     <span class="meter course" role="progressbar" aria-label="${t('map.title', { c: META[c].name })}" aria-valuemin="0" aria-valuemax="${DAYS * PER_DAY}" aria-valuenow="${dn}"><i style="width:${dn / (DAYS * PER_DAY) * 100}%"></i></span></section>`;
   h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(S.stats.lessons === 0 ? `<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}` : kibiSays())}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
-  h += repasoCardHTML() + wsCardHTML(c);
+  h += dailyCardHTML() + repasoCardHTML() + wsCardHTML(c);
   // Un curso con semanas (NibbleWeeks) se agrupa por semana; el resto, en tres bloques de 10 días.
   const weeks = window.NibbleWeeks && NibbleWeeks[c];
   const groups = weeks ? weeks.map((b, i) => [i ? weeks[i - 1] : 0, b, t('phase.week', { n: i + 1 })]) : [0, 1, 2].map(p => [p * 10, p * 10 + 10, t('phase.' + p)]);
@@ -772,7 +791,7 @@ window.addEventListener('scroll', onScroll, { passive: true });
 /* ---------- Taller de Kibi: proyectos de varios pasos (content/workshop/) ----------
    4 talleres (días 7, 14, 21 y 30) con 3 proyectos de 3 pasos cada uno. Cada paso parte del código del anterior
    (el del alumno si lo superó, si no la solución). Cada proyecto terminado añade una pieza a la tienda de Kibi. */
-const WS_XP = 15;
+const WS_SEEDS = 5, WS_XP = 15;
 const WSD = () => window.NibbleWorkshop;
 const wsReady = () => !!(WSD() && WSD().text && WSD().text.es && WSD().workshops.length >= 4);
 let wsLoad = null;
@@ -874,8 +893,8 @@ function wsPassed() {
   if (!S.ws[key]) {
     S.ws[key] = Date.now();
     const xp = S.wsSol[key] ? 0 : WS_XP;
-    if (xp) P.add(S, Store.dev, { xp, course: c }, today());
-    msg = `<p class="ws-xp">${xp ? `${I.bolt}${t('ws.xp', { n: xp })}` : t('ws.noXp')}</p>`;
+    if (xp) P.add(S, Store.dev, { xp, course: c, seeds: WS_SEEDS }, today());
+    msg = `<p class="ws-xp">${xp ? `${I.bolt}${t('ws.xp', { n: xp })} · ${I.seed}${t('done.seeds', { n: WS_SEEDS })}` : t('ws.noXp')}</p>`;
     if (f.p.steps.every((_, i) => S.ws[wsKey(c, pid, i)]) && !S.ws[wsKey(c, pid)]) {
       S.ws[wsKey(c, pid)] = Date.now(); // también sirve para el bonus de liga (bloque 21)
       msg += `<div class="ws-piece">${pieceIcon(pid)}<p>${t('ws.piece')}</p></div>`;
@@ -906,9 +925,16 @@ function renderWardrobe() {
     <div class="stage-copy"><p class="eyebrow">${t('nav.kibi')}</p><h1>${t('kibi.title')}</h1><p class="lead">${t('kibi.lead')}</p>${bubble(kibiSays())}
     <div class="row"><button class="btn primary" data-act="outfit-random">${I.sparkle}${t('kibi.random')}</button><button class="btn ghost" data-act="outfit-clear">${t('kibi.clear')}</button>
     <small class="mono">${t('kibi.count', { n, m: OUTFITS.length })}</small></div></div></section>`;
+  // Tienda: disfraces que solo se compran con semillas. Uno comprado se pone y se quita aquí mismo.
+  h += `<section class="shop" id="tienda"><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div><p class="note">${t('shop.lead')}</p><div class="wgrid">`;
+  for (const [k, sl] of OUTFITS.filter(isShop)) {
+    const own = !!S.shop[k], on = w[sl] === k;
+    h += `<button class="wtile shoptile ${on ? 'on' : ''} ${own ? '' : 'forsale'}" data-outfit="${k}" aria-pressed="${on}">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${own ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.seed + t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`;
+  }
+  h += `</div></section>`;
   for (const sl of SLOTS) {
     h += `<h2>${t('kibi.slot.' + sl)}</h2><div class="wgrid">`;
-    for (const [k, , a] of OUTFITS.filter(r => r[1] === sl)) {
+    for (const [k, , a] of OUTFITS.filter(r => r[1] === sl && !isShop(r))) {
       const on = w[sl] === k, op = outfitOpen(k);
       h += `<button class="wtile ${on ? 'on' : ''} ${op ? '' : 'locked'}" data-outfit="${k}" aria-pressed="${on}">
         ${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${op ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.lock + esc(reqText(a))}</small></button>`;
@@ -920,10 +946,18 @@ function renderWardrobe() {
 // Ponerse o quitarse una pieza. Bloqueada: dice qué logro la trae.
 function wearOutfit(id) {
   const r = OUTFITS.find(([k]) => k === id); if (!r) return;
+  if (isShop(r) && !S.shop[id]) { buyModal(id); return; }
   if (!outfitOpen(id)) { toast(lvOf(r[2]) ? t('kibi.lockedLv', { n: lvOf(r[2]), k: lvOf(r[2]) - (S.stats.lessons || 0) }) : t('kibi.locked', { a: t('ach.' + r[2]), d: t('ach.' + r[2] + '.d') })); return; }
   const o = Object.assign({}, wearing()); o[r[1]] = o[r[1]] === id ? null : id;
   S.outfit = o; Store.save(); render();
   const k = document.querySelector('.stage .kibi'); if (k) bounce(k);
+}
+// Comprar un disfraz de la tienda: vista previa, precio y lo que queda.
+function buyModal(id) {
+  const r = OUTFITS.find(([k]) => k === id), price = SHOP_PRICES[id], left = seedsLeft(), short = price - left;
+  openModal(`<div class="center">${kibi('happy', 120, 'still', { [r[1]]: id })}<h2>${t('shop.confirm', { o: t('outfit.' + id) })}</h2>
+    <p><span class="seedpill">${I.seed}${t('shop.balance', { n: left })}</span></p>${short > 0 ? `<p class="note">${t('shop.noSeeds', { n: short })}</p>` : ''}</div>
+    <div class="acts"><button class="btn gold" data-act="buy" data-id="${id}" ${short > 0 ? 'disabled' : ''}>${I.seed}${t('shop.buy', { n: price })}</button><button class="btn ghost" data-act="close">${t('common.close')}</button></div>`);
 }
 function randomOutfit() {
   const o = {};
@@ -1267,7 +1301,7 @@ function startLesson(opts) {
   // pos: posición original de cada sección en el nivel (la usan la racha y el número de sección).
   L = Object.assign({}, opts, { course: S.course, queue: opts.ex.map((e, i) => Object.assign(prep(e), { pos: i })), total: opts.ex.length, correct: 0, mistakes: 0, answered: 0, firstOk: 0, start: Date.now(), prog: 0, combo: 0 });
   lessonReturn = document.activeElement;
-  LS.setAttribute('aria-label', opts.mode === 'reto' ? t('node.reto') : opts.mode === 'practice' ? t('node.practice', { n: opts.k + 1 }) : opts.mode === 'extra' ? t('nav.extra') : opts.mode === 'repaso' ? t('rep.title') : t('jump.label'));
+  LS.setAttribute('aria-label', opts.mode === 'reto' ? t('node.reto') : opts.mode === 'practice' ? t('node.practice', { n: opts.k + 1 }) : opts.mode === 'extra' ? t('nav.extra') : opts.mode === 'repaso' ? t('rep.title') : opts.mode === 'diario' ? t('daily.title') : t('jump.label'));
   LS.hidden = false; lockPage(true); fitLesson();
   renderEx();
 }
@@ -1391,6 +1425,20 @@ function startRepaso() {
   statOpen = null;
   startLesson({ mode: 'repaso', ex: mixSections(due, due.length) });
 }
+/* Reto diario (bloque 19): el mismo ejercicio para todos los de la misma semana del curso (practice.js, daily()),
+   con XP y semillas una vez al día. La tarjeta desaparece cuando ya se ha hecho hoy. */
+const DAILY_XP = 15, DAILY_SEEDS = 10;
+const dailyEx = () => (window.NibblePractice ? NibblePractice.daily(S.course, today(), currentDay(S.course) + 1, t) : null);
+function dailyCardHTML() {
+  if (S.dch[today()] || !window.NibblePractice) return '';
+  return `<button class="wscard dcard" data-act="daily"><span class="repico">${I.target}</span><span><b>${t('daily.title')}</b><small>${t('daily.desc', { xp: DAILY_XP, s: DAILY_SEEDS })}</small></span>${I.right}</button>`;
+}
+function startDaily() {
+  const ex = dailyEx();
+  if (!ex || S.dch[today()]) return;
+  statOpen = null;
+  startLesson({ mode: 'diario', ex: [ex] });
+}
 function startTest(d) {
   const pool = CUR.data.days.slice(Math.max(0, d - 6), d).flatMap(x => x.x);
   startLesson({ mode: 'test', d, ex: mixSections(shuffle(pool.slice()), 8) });
@@ -1402,7 +1450,8 @@ function topHTML() {
   if (L.mode === 'test') meta = `<div class="ls-meta">${t('ex.mistakes', { n: L.mistakes, m: 2 })}</div>`;
   else if (L.mode === 'extra') meta = `<div class="ls-meta">${t('ex.extraTag', { n: EXTRA_HEARTS })}</div>`;
   else if (L.mode === 'repaso') meta = `<div class="ls-meta">${t('rep.meta', { xp: REPASO_XP })}</div>`;
-  else meta = `${L.mode === 'reto' ? `<div class="ls-meta reto">${t('ex.mistakes', { n: L.mistakes, m: 1 })}</div>` : ''}<div class="ls-hearts" id="lsHearts" aria-label="${t('hearts.aria', { n: S.hearts, m: MAXH })}">${I.heart}<b>${S.hearts}</b></div>`;
+  else if (L.mode === 'diario') meta = `<div class="ls-meta">${t('daily.meta')}</div>`;
+  else meta = `${L.mode === 'reto' ? `<div class="ls-meta reto">${t('ex.mistakes', { n: L.mistakes, m: 1 })}</div>` : ''}<div class="ls-hearts" id="lsHearts" aria-label="${t('hearts.aria', { n: S.hearts, m: MAXH })}">${I.energy}<b>${S.hearts}</b></div>`;
   return `<button class="iconbtn" data-act="quit" aria-label="${t('quit.title')}">${I.x}</button>
    <div class="barwrap"><div class="bar ${L.mode === 'reto' ? 'reto' : L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress() * 100)}"><i style="width:${L.prog * 100}%"></i></div>
    ${L.combo >= 3 ? `<span class="combo">${I.flame}${t('ex.comboTag', { n: L.combo })}</span>` : ''}</div>${meta}`;
@@ -1536,9 +1585,10 @@ async function check(skipped) {
   if (ok) { L.correct++; if (!ex.retry) L.firstOk++; L.queue.shift(); L.combo++; sfx(L.combo >= 3 && L.combo % 3 === 0 ? 'combo' : 'ok'); }
   else {
     L.mistakes++; L.combo = 0; sfx('bad'); const f = L.queue.shift();
-    if (L.mode === 'practice' || L.mode === 'extra' || L.mode === 'repaso') { const r = prep(f.src); r.retry = true; r.pos = f.pos; L.queue.push(r); }
-    if (L.mode === 'practice' || L.mode === 'reto') { loseHeart(); lost = true; }
+    if (L.mode === 'practice' || L.mode === 'extra' || L.mode === 'repaso' || L.mode === 'diario') { const r = prep(f.src); r.retry = true; r.pos = f.pos; L.queue.push(r); }
   }
+  // Energía: cada sección de un nivel gasta 1, bien o mal (un nivel perfecto devuelve PERFECT_ENERGY al acabar).
+  if (L.mode === 'practice' || L.mode === 'reto') { loseHeart(); lost = true; }
   Store.save();
   if (ex.opts) LS.querySelectorAll('[data-opt]').forEach(b => { const o = ex.opts[+b.dataset.opt]; b.disabled = true; if (o.ok) b.classList.add('right'); else if (+b.dataset.opt === L.sel) b.classList.add('wrong'); });
   if (ex.t === 'fill' && !ok) $('#blank').classList.add('wrong');
@@ -1552,7 +1602,7 @@ async function check(skipped) {
   foot.querySelector('[data-act="skip"]').hidden = true;
   const btn = $('#checkBtn'); btn.disabled = false; btn.textContent = t('ex.continue'); btn.dataset.act = 'next'; btn.className = 'btn ' + (ok ? 'good' : 'danger'); btn.focus();
   LS.querySelector('.ls-top').innerHTML = topHTML(); setBar(ok);
-  if (lost) { const hh = $('#lsHearts'); if (hh) { hh.classList.add('hit'); const s = document.createElement('span'); s.className = 'lost'; s.innerHTML = `-1${I.heart}`; hh.appendChild(s); } }
+  if (lost) { const hh = $('#lsHearts'); if (hh) { hh.classList.add('hit'); const s = document.createElement('span'); s.className = 'lost'; s.innerHTML = `-1${I.energy}`; hh.appendChild(s); } }
 }
 function runFeedback(ok, skipped, r, sol) {
   if (ok) return '';
@@ -1608,9 +1658,13 @@ function finish() {
   } else if (L.mode === 'repaso') {
     xp = Math.min(REPASO_MAX, L.firstOk) * REPASO_XP;
     title = t('done.repaso');
+  } else if (L.mode === 'diario') {
+    // Una vez al día: repetirlo no da nada más.
+    if (!S.dch[today()]) { xp = DAILY_XP; S.dch[today()] = Date.now(); }
+    title = t('done.daily');
   } else if (L.mode === 'extra') {
     xp = 10; inc.extras = 1; const g = addHearts(EXTRA_HEARTS);
-    rewards.push(`<p class="reward heart">${I.heart}${g > 0 ? t('done.hearts', { n: g }) : t('done.heartsFull')}</p>`); sfx('heart');
+    rewards.push(`<p class="reward heart">${I.energy}${g > 0 ? t('done.hearts', { n: g }) : t('done.heartsFull')}</p>`); sfx('heart');
     title = t('done.extra');
   } else {
     xp = 20; L.passed = true;
@@ -1619,12 +1673,19 @@ function finish() {
     rewards.push(`<p class="reward gold">${I.star}${t('done.unlocked', { d: L.d + 1 })}</p>`);
     title = t('done.test');
   }
+  // Semillas: niveles, retos, repasos, prueba de nivel y reto diario (repetir un nivel da poco).
+  const seeds = L.mode === 'practice' ? (L.replay ? 1 : 5 + (perfect ? 3 : 0)) : L.mode === 'reto' ? (L.replay ? 3 : 15)
+    : L.mode === 'extra' ? 3 : L.mode === 'repaso' ? Math.min(REPASO_MAX, L.firstOk) : L.mode === 'diario' ? (xp ? DAILY_SEEDS : 0) : L.mode === 'test' ? 10 : 0;
+  if (seeds) { inc.seeds = seeds; rewards.push(`<p class="reward seed">${I.seed}${t('done.seeds', { n: seeds })}</p>`); }
+  if (perfect && (L.mode === 'practice' || L.mode === 'reto')) { const g = addHearts(PERFECT_ENERGY); if (g) rewards.push(`<p class="reward heart">${I.energy}${t('done.energyBack', { n: g })}</p>`); }
   normalizeDay();
   // lessons cuenta solo los niveles del camino (antes también sumaban el nivel extra y la prueba de salto).
   Object.assign(inc, { xp, course: c, sec: secs, perfect: perfect && inc.lessons ? 1 : 0 });
   const lvBefore = S.stats.lessons || 0;
   P.add(S, Store.dev, inc, today());
+  const shieldsBefore = P.shieldsHeld(S);
   if (bumpStreak()) rewards.unshift(`<p class="reward flame">${I.flame}${t('done.streak', { n: S.streak })}</p>`);
+  if (P.shieldsHeld(S) > shieldsBefore) rewards.unshift(`<p class="reward gem">${I.shield}${t('done.shield')}</p>`);
   checkAch().forEach(id => {
     rewards.push(`<p class="reward gold">${I.trophy}${t('done.ach', { a: t('ach.' + id) })}</p>`);
     const fit = OUTFITS.find(r => r[2] === id);
@@ -1948,6 +2009,15 @@ document.addEventListener('click', async e => {
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
     case 'repaso': startRepaso(); break;
+    case 'daily': startDaily(); break;
+    case 'buy': {
+      const id = d.id, r = OUTFITS.find(x => x[0] === id);
+      if (r && P.buy(S, id, SHOP_PRICES)) {
+        S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); Store.save(); closeModal(); render();
+        toast(t('shop.bought', { o: t('outfit.' + id) })); sfx('win');
+      }
+      break;
+    }
     case 'poke': pokeAt(b); break;
     case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
     case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }

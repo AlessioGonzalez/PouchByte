@@ -12,7 +12,7 @@
   --line:#E2DFD6; --line-2:#CFCBC0;
   --ok:#1A7F45; --ok-soft:#E3F3E8; --ok-ink:#11622F;
   --bad:#CF3A3A; --bad-soft:#FBE6E4; --bad-ink:#8E1F1F; --on-ok:#FFFFFF; --on-bad:#FFFFFF;
-  --gold:#E0A100; --gold-ink:#2A1C00; --gold-text:#875F00; --heart:#E0445A; --flame:#E2600C; --gem:#1F78BD;
+  --gold:#E0A100; --gold-ink:#2A1C00; --gold-text:#875F00; --heart:#E0445A; --energy:#0B7F5E; --flame:#E2600C; --gem:#1F78BD;
   --focus:#2F6FEB; --scrim:rgba(18,20,26,.5);
   --shadow-sm:0 1px 2px rgba(22,24,29,.06); --shadow-lg:0 18px 50px -12px rgba(22,24,29,.28),0 2px 6px rgba(22,24,29,.06);
   --lang:#3672B0; --lang-dark:#244F7D; --lang-ink:#FFFFFF; --lang-btn:var(--lang);
@@ -34,7 +34,7 @@
     --bg:#0F1014; --surface:#17191F; --surface-2:#1C1F26; --sunk:#121419; --ink:#ECEDF0; --ink-2:#C3C6CE; --muted:#979CA9;
     --line:#262932; --line-2:#363A45;
     --ok:#3DBE74; --ok-soft:#11261A; --ok-ink:#8EE3B0; --bad:#F06464; --bad-soft:#2C1416; --bad-ink:#FFB0AE; --on-ok:#06140B; --on-bad:#1E0707;
-    --gold:#F0B429; --gold-text:#F0B429; --heart:#FF6378; --flame:#FF8A3D; --gem:#5BB0F0; --focus:#7AB0FF; --scrim:rgba(0,0,0,.6);
+    --gold:#F0B429; --gold-text:#F0B429; --heart:#FF6378; --energy:#3DD6A3; --flame:#FF8A3D; --gem:#5BB0F0; --focus:#7AB0FF; --scrim:rgba(0,0,0,.6);
     --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-lg:0 18px 50px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);
     --lang-soft:color-mix(in srgb, var(--lang) 16%, var(--surface)); --lang-text:color-mix(in srgb, var(--lang) 70%, #fff);
     --dots:radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.4px);
@@ -46,7 +46,7 @@
   --bg:#0F1014; --surface:#17191F; --surface-2:#1C1F26; --sunk:#121419; --ink:#ECEDF0; --ink-2:#C3C6CE; --muted:#979CA9;
   --line:#262932; --line-2:#363A45;
   --ok:#3DBE74; --ok-soft:#11261A; --ok-ink:#8EE3B0; --bad:#F06464; --bad-soft:#2C1416; --bad-ink:#FFB0AE; --on-ok:#06140B; --on-bad:#1E0707;
-  --gold:#F0B429; --gold-text:#F0B429; --heart:#FF6378; --flame:#FF8A3D; --gem:#5BB0F0; --focus:#7AB0FF; --scrim:rgba(0,0,0,.6);
+  --gold:#F0B429; --gold-text:#F0B429; --heart:#FF6378; --energy:#3DD6A3; --flame:#FF8A3D; --gem:#5BB0F0; --focus:#7AB0FF; --scrim:rgba(0,0,0,.6);
   --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-lg:0 18px 50px -12px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);
   --lang-soft:color-mix(in srgb, var(--lang) 16%, var(--surface)); --lang-text:color-mix(in srgb, var(--lang) 70%, #fff);
   --dots:radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.4px);
@@ -126,10 +126,10 @@ svg{flex:none}
 /* Medidores */
 .meter{display:block;height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .meter i{display:block;height:100%;border-radius:inherit;background:var(--c, var(--lang));transition:width .6s var(--ease)}
-.meter.heart i{background:var(--heart)}
+.meter.heart i{background:var(--energy)}
 .hmeter{display:flex;flex-direction:column;gap:8px}
 .hmeter b{display:flex;align-items:center;gap:6px;font:600 1.375rem/1 var(--f-mono);font-variant-numeric:tabular-nums}
-.hmeter b svg{width:20px;height:20px;color:var(--heart)}
+.hmeter b svg{width:20px;height:20px;color:var(--energy)}
 .hmeter small{font-size:.875rem;color:var(--muted);font-weight:500}
 .hmeter.big{align-items:center;width:min(280px,100%)} .hmeter.big b{font-size:2rem} .hmeter.big b svg{width:28px;height:28px} .hmeter.big .meter{width:100%;height:10px}
 
@@ -235,7 +235,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .stat:hover,.stat[aria-expanded="true"]{background:var(--sunk)}
 .stat:hover::before,.stat[aria-expanded="true"]::before,.stat:hover + .stat::before,.stat[aria-expanded="true"] + .stat::before{opacity:0}
 .stat.on b{color:var(--ink)}
-.stat svg{color:var(--muted)} .stat.streak.on svg{color:var(--flame)} .stat.hearts.on svg{color:var(--heart)} .stat.xp svg{color:var(--gold)} .stat.run.on svg{color:var(--gem)}
+.stat svg{color:var(--muted)} .stat.streak.on svg{color:var(--flame)} .stat.hearts.on svg{color:var(--energy)} .stat.seeds svg{color:var(--gold-text)} .stat.xp svg{color:var(--gold)} .stat.run.on svg{color:var(--gem)}
 .stat.bump svg{animation:heartPop .5s var(--ease-back)}
 @keyframes heartPop{40%{transform:scale(1.35)}}
 .statpop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:300px;max-width:calc(100vw - 32px);padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:10px;animation:popIn .18s var(--ease)}
@@ -555,11 +555,11 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .combo{position:absolute;right:0;top:calc(100% + 6px);display:inline-flex;align-items:center;gap:4px;font:600 .75rem/1 var(--f-mono);color:var(--flame);background:var(--surface);border:1px solid color-mix(in srgb, var(--flame) 40%, var(--line));padding:5px 9px;border-radius:99px;animation:comboIn .45s var(--ease-back);white-space:nowrap}
 .combo svg{width:14px;height:14px}
 @keyframes comboIn{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
-.ls-hearts{position:relative;display:flex;align-items:center;gap:6px;color:var(--heart);font:600 1.0625rem/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.ls-hearts{position:relative;display:flex;align-items:center;gap:6px;color:var(--energy);font:600 1.0625rem/1 var(--f-mono);font-variant-numeric:tabular-nums}
 .ls-hearts svg{width:24px;height:24px}
 .ls-hearts.hit svg{animation:shake .45s}
 .ls-hearts.gain svg{animation:heartPop .5s var(--ease-back)}
-.lost{position:absolute;left:2px;top:0;color:var(--heart);font:600 .875rem/1 var(--f-mono);pointer-events:none;animation:lost 1s var(--ease) forwards;display:flex;align-items:center;gap:2px}
+.lost{position:absolute;left:2px;top:0;color:var(--energy);font:600 .875rem/1 var(--f-mono);pointer-events:none;animation:lost 1s var(--ease) forwards;display:flex;align-items:center;gap:2px}
 .lost svg{width:16px;height:16px}
 @keyframes lost{100%{transform:translateY(30px) rotate(20deg) scale(.6);opacity:0}}
 @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
@@ -664,7 +664,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .dtile b{font:600 1.5rem/1 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .reward{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:1rem;animation:tileIn .45s .6s var(--ease-back) both}
 .reward svg{width:22px;height:22px}
-.reward.flame svg{color:var(--flame)} .reward.heart svg{color:var(--heart)} .reward.gold svg{color:var(--gold)}
+.reward.flame svg{color:var(--flame)} .reward.heart svg{color:var(--energy)} .reward.seed svg{color:var(--gold-text)} .reward.gem svg{color:var(--gem)} .reward.gold svg{color:var(--gold)}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
 /* ---------- Portada ---------- */
@@ -1081,3 +1081,16 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 /* Sin ligaduras en el código: quien aprende tiene que ver >= y != tal como se escriben, no ≥ ni ≠.
    !important: las reglas con font: abreviado (más específicas) las vuelven a activar. */
 :is(code,pre,kbd,.mono,.code,.opt.mono,.bugline,.runin,.cm-editor,.chip,.line-in,.blank-in,.hex),:is(code,pre,.mono,.code,.opt.mono,.bugline,.cm-editor,.chip) *{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+
+/* Semillas, tienda de Kibi, reto diario y protectores (bloque 19) */
+.seedpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold-text);font:600 .875rem var(--f-mono)}
+.seedpill svg{width:16px;height:16px}
+.shop{margin-top:8px}
+.shop-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.shoptile small{display:inline-flex;align-items:center;gap:4px}
+.shoptile.forsale small{color:var(--gold-text);font-weight:600}
+.shoptile small svg{width:14px;height:14px}
+.dcard{border-color:var(--gem)}
+.dcard .repico{background:color-mix(in srgb,var(--gem) 16%,transparent);color:var(--gem)}
+.shieldnote{display:flex;align-items:center;gap:6px}
+.shieldnote svg{width:16px;height:16px;color:var(--gem)}

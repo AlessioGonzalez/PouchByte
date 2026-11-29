@@ -15,6 +15,13 @@
      Un fallo lo pone para mañana; cada acierto en un repaso pendiente lo lleva a 1, 3, 7 y 14 días, y el
      siguiente lo da por aprendido (próximo repaso 0). Las copias antiguas guardaban solo [fallado, arreglado].
    - Logros (state.ach): fecha en que se consiguió cada uno.
+   - Energía (state.hearts, heartsTs): como mucho MAXH. Cada sección de un nivel gasta 1 (app.js).
+   - Semillas: se ganan en stats.seeds (contador por dispositivo, como la XP) y se gastan en la tienda de Kibi
+     (state.shop: { disfraz: fecha de compra }). Lo que queda = ganadas - precio de lo comprado (balance()).
+   - Racha con protectores (state.shields): { got: { 'inicio de la racha+día': fecha }, used: { 'día perdido': fecha } }.
+     Se gana 1 cada 7 días seguidos (como mucho SHIELD_MAX guardados) y se gasta solo si falta un día. Con
+     identificadores en vez de contadores, dos dispositivos que ganan o gastan el mismo protector no lo duplican.
+   - Reto diario (state.dch): { 'AAAA-MM-DD': fecha } de los días en que se hizo (da XP una vez al día).
    - Taller de Kibi (state.ws): fecha de cada paso ('curso:ws:proyecto:paso') y proyecto ('curso:ws:proyecto') terminados;
      state.wsSol: pasos en los que se vio la solución (ya no dan XP).
    - v4: las claves usan el identificador del día (order.js), no su número: 'python:py-loops:3' en lugar de
@@ -22,8 +29,8 @@
      orden actual, y merge() acepta copias v3 y v4 (un dispositivo sin actualizar puede subir una v3). */
 (function (g) {
   'use strict';
-  const MAXH = 10;
-  const STATS = ['answered', 'correct', 'lessons', 'perfect', 'extras', 'retos'];
+  const MAXH = 25, SHIELD_MAX = 2;
+  const STATS = ['answered', 'correct', 'lessons', 'perfect', 'extras', 'retos', 'seeds'];
   const KEEP_DAYS = 120; // días de actividad que se guardan por dispositivo
   const V = 4;
   const order = c => (g.NibbleOrder && g.NibbleOrder[c]) || [];
@@ -42,6 +49,7 @@
     streak: 0, maxStreak: 0, lastDay: null, daily: { day: null, xp: 0 }, goal: 30,
     done: {}, courseXp: {}, sound: true, savedAt: 0, resetAt: 0,
     stats: zeroStats(), dev: {}, run: { cur: 0, best: 0, at: 0 }, passed: {}, review: {}, ach: {}, skill: {}, drafts: {}, ws: {}, wsSol: {},
+    shop: {}, shields: { got: {}, used: {} }, dch: {},
   });
 
   // v3 → v4: cambia el número de día de cada clave ('curso:número:...') por su identificador. off: 0 si el
@@ -75,7 +83,8 @@
     const st = Object.assign(fresh(), s ? clone(s) : {});
     st.stats = Object.assign(zeroStats(), st.stats);
     st.run = Object.assign({ cur: 0, best: 0, at: 0 }, st.run);
-    for (const k of ['passed', 'review', 'ach', 'drafts', 'ws', 'wsSol']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
+    for (const k of ['passed', 'review', 'ach', 'drafts', 'ws', 'wsSol', 'shop', 'dch']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
+    st.shields = { got: Object.assign({}, st.shields && st.shields.got), used: Object.assign({}, st.shields && st.shields.used) };
     if (!s || !s.dev || typeof s.dev !== 'object') {
       // Estado de antes de los contadores por dispositivo: lo que había pasa a la cuenta "base".
       st.dev = {};
@@ -166,6 +175,11 @@
     for (const k of new Set([...Object.keys(A.ach), ...Object.keys(B.ach)])) m.ach[k] = Math.min(A.ach[k] || Infinity, B.ach[k] || Infinity);
     const s = (A.lastDay || '') >= (B.lastDay || '') ? A : B;
     m.streak = s.streak; m.lastDay = s.lastDay;
+    // Compras, protectores y retos diarios: se une todo; la fecha, la más antigua.
+    const earliest = (x, y) => { const o = {}; for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) o[k] = Math.min(x[k] || Infinity, y[k] || Infinity); return o; };
+    m.shop = earliest(A.shop, B.shop);
+    m.shields = { got: earliest(A.shields.got, B.shields.got), used: earliest(A.shields.used, B.shields.used) };
+    m.dch = trimDays(earliest(A.dch, B.dch));
     return totals(m);
   }
 
@@ -258,6 +272,42 @@
   // Guarda la fecha de los logros que se cumplen ahora y no tenían fecha. Devuelve los nuevos.
   function unlock(s, ids, now = Date.now()) { const fresh = ids.filter(id => !s.ach[id]); fresh.forEach(id => { s.ach[id] = now; }); return fresh; }
 
+  /* ---------- racha y protectores ---------- */
+  const parseDay = d => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
+  const addDays = (d, n) => new Date(parseDay(d) + n * 864e5).toISOString().slice(0, 10);
+  const dayGap = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
+  const shieldsHeld = s => Math.max(0, Math.min(SHIELD_MAX, Object.keys(s.shields.got).length - Object.keys(s.shields.used).length));
+  // Al abrir la app otro día. Si faltaron días y hay protectores para todos, se gastan y la racha sigue
+  // (como si hubiera jugado ayer); si no, la racha se pierde. Devuelve los protectores gastados, o -1 si se perdió.
+  function checkStreak(s, day = today(), now = Date.now()) {
+    if (!s.lastDay || !s.streak) return 0;
+    const missed = dayGap(s.lastDay, day) - 1;
+    if (missed <= 0) return 0;
+    if (missed > shieldsHeld(s)) { s.streak = 0; return -1; }
+    for (let i = 1; i <= missed; i++) s.shields.used[addDays(s.lastDay, i)] = now;
+    s.lastDay = addDays(day, -1);
+    return missed;
+  }
+  // Primer nivel del día: la racha sube (o empieza). Cada 7 días seguidos se gana un protector si caben.
+  // Devuelve true si la racha ha cambiado hoy.
+  function bumpStreak(s, day = today(), now = Date.now()) {
+    if (s.lastDay === day) return false;
+    checkStreak(s, day, now);
+    s.streak = s.lastDay === addDays(day, -1) ? s.streak + 1 : 1;
+    s.lastDay = day; s.maxStreak = Math.max(s.maxStreak || 0, s.streak);
+    if (s.streak % 7 === 0 && shieldsHeld(s) < SHIELD_MAX) s.shields.got[addDays(day, 1 - s.streak) + '+' + s.streak] = now;
+    return true;
+  }
+
+  /* ---------- semillas y tienda ---------- */
+  // Semillas que quedan: las ganadas menos el precio de lo comprado (prices: { disfraz: precio }).
+  const balance = (s, prices) => (s.stats.seeds || 0) - Object.keys(s.shop).reduce((n, k) => n + (prices[k] || 0), 0);
+  // Compra si hay semillas y no se tenía. Devuelve false si no se puede.
+  function buy(s, id, prices, now = Date.now()) {
+    if (s.shop[id] || !(id in prices) || balance(s, prices) < prices[id]) return false;
+    s.shop[id] = now; return true;
+  }
+
   /* ---------- borradores del editor ---------- */
   // { 'curso:día:lab:índice': [fecha, código] }. Límites por la fila de progreso en la nube (512 KB): 20 borradores de 4 KB.
   const DRAFT_MAX = 20, DRAFT_BYTES = 4096;
@@ -278,5 +328,5 @@
   function dropDraft(s, key) { delete s.drafts[key]; }
 
   g.NibbleProgress = { MAXH, saveDraft, draft, dropDraft, DRAFT_MAX, DRAFT_BYTES, STATS, V, fresh, upgrade, totals, merge, add, section, levelDone, dayStr, today,
-    miss, fix, pending, fixedCount, REVIEW_DAYS, weak, history, studySeconds, unlock };
+    miss, fix, pending, fixedCount, REVIEW_DAYS, SHIELD_MAX, shieldsHeld, checkStreak, bumpStreak, addDays, balance, buy, weak, history, studySeconds, unlock };
 })(typeof window !== 'undefined' ? window : globalThis);
