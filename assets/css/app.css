@@ -1353,3 +1353,15 @@ h2{font-weight:650;letter-spacing:-.02em}
 .wipmodal p{color:var(--muted)}
 .shopcat{margin:20px 0 10px;font-size:1rem}
 .wtile.secret .kibi{filter:brightness(0) opacity(.35)}
+/* ---------- @usuario ---------- */
+.uninput{display:flex;align-items:center;gap:2px;margin:12px auto 4px;max-width:280px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-md,10px);background:var(--surface-2)}
+.uninput span{color:var(--muted);font:600 1rem var(--f-mono)}
+.uninput input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:500 1rem var(--f-mono);color:var(--ink);outline:none}
+.uninput:focus-within{border-color:var(--kibi-line,var(--line-2));box-shadow:0 0 0 3px color-mix(in srgb,var(--kibi-line,#B86F32) 25%,transparent)}
+#unMsg.bad{color:var(--heart,#D9534F)}
+.uname{color:var(--muted);font:400 .75rem var(--f-mono);margin-left:4px}
+.lguser{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lguser p{margin:2px 0 0;color:var(--ink-2)}
+.lgreqh{margin:14px 0 6px;font-size:.9375rem}
+.lgreqs li{display:flex;align-items:center;gap:8px}
+.lgreqs .lgname{flex:1}

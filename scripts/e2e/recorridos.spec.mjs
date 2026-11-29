@@ -458,7 +458,7 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   await expect(page.locator('.lgnote')).toBeVisible();
   // Servidor simulado: responde a las funciones de schema.sql (sección 6) como lo haría Supabase.
   await page.evaluate(() => {
-    const db = window.__lgdb = { name: 'Kibi-AB12', public: false, friends: [], reports: 0 };
+    const db = window.__lgdb = { name: 'Kibi-AB12', public: false, friends: [], reports: 0, username: null, reqs: [{ username: 'bea_b', name: 'Bea' }], sent: [] };
     const ok = data => Promise.resolve({ data, error: null });
     const chain = { upsert: () => ok(null), insert: () => ok(null), select: () => chain, eq: () => chain, maybeSingle: () => ok(null) };
     const S = window.SintaxisStore;
@@ -466,7 +466,11 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
     S.client = {
       from: () => chain,
       rpc: (n, a) => {
-        if (n === 'league_me') return ok([{ name: db.name, public: db.public, tier: 1, invite_code: 'ABCD1234', league_id: db.public ? 1 : null, week_end: '2026-12-06', promote: 5, demote: 5 }]);
+        if (n === 'league_me') return ok([{ name: db.name, public: db.public, tier: 1, invite_code: 'ABCD1234', league_id: db.public ? 1 : null, week_end: '2026-12-06', promote: 5, demote: 5, username: db.username }]);
+        if (n === 'user_set') { if (a.p_username === 'pillado') return Promise.resolve({ data: null, error: { hint: 'taken', message: 'taken' } }); db.username = a.p_username; return ok(a.p_username); }
+        if (n === 'friend_requests') return ok(db.reqs);
+        if (n === 'friend_answer') { db.reqs = db.reqs.filter(q => q.username !== a.p_username); if (a.p_accept) db.friends.push({ code: 'BEAB1234', name: 'Bea', streak: 2, tier: 1, username: a.p_username }); return ok(null); }
+        if (n === 'friend_request') { if (a.p_username !== 'dani_d') return Promise.resolve({ data: null, error: { hint: 'nouser', message: 'nouser' } }); db.sent.push(a.p_username); return ok('sent'); }
         if (n === 'league_set') { if (a.p_name !== undefined) db.name = a.p_name; if (a.p_public !== undefined) db.public = a.p_public; return ok(null); }
         if (n === 'league_standings') return ok([{ ref: 'r1', name: db.name, points: 40, me: true, rank: 1 }, { ref: 'r2', name: 'Bea', points: 30, me: false, rank: 2 }]);
         if (n === 'friend_list') return ok(db.friends);
@@ -491,14 +495,34 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   // Amigos: un código que no existe da aviso; uno bueno aparece en la lista con su racha y su liga.
   await page.locator('#frCode').fill('ZZZZZZZZ');
   await page.locator('[data-act="fr-add"]').click();
-  await expect(page.locator('.lgfriends .lgrows li')).toHaveCount(0);
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toHaveCount(0);
   await page.locator('#frCode').fill('carl1234');
   await page.locator('[data-act="fr-add"]').click();
-  await expect(page.locator('.lgfriends .lgrows li')).toContainText('Carla');
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toContainText('Carla');
   // Reportar a alguien del grupo.
   await page.locator('[data-lgreport="r2"]').click();
   await page.locator('#modal [data-act="lg-rep"][data-kind="name"]').click();
   await expect.poll(() => page.evaluate(() => window.__lgdb.reports)).toBe(1);
+  // @usuario: se elige (en minúsculas, sin símbolos); uno ocupado da aviso dentro de la ventana.
+  await page.locator('.lguser [data-act="un-edit"]').click();
+  await page.locator('#unIn').fill('Pillado!');
+  await expect(page.locator('#unIn')).toHaveValue('pillado');
+  await page.locator('#unGo').click();
+  await expect(page.locator('#unMsg')).toHaveClass(/bad/);
+  await page.locator('#unIn').fill('ana.dev');
+  await page.locator('#unGo').click();
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('.lguser')).toContainText('@ana.dev');
+  // Solicitudes: la de Bea se acepta y pasa a amigos; pedir amistad por @usuario envía una solicitud.
+  await page.locator('[data-frans="bea_b"][data-ok="1"]').click();
+  await expect(page.locator('.lgreqs')).toHaveCount(0);
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toContainText(['@bea_b']);
+  await page.locator('#frCode').fill('@nadie');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect(page.locator('.toast').filter({ hasText: '@' }).last()).toBeVisible();
+  await page.locator('#frCode').fill('@Dani_D');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect.poll(() => page.evaluate(() => window.__lgdb.sent)).toEqual(['dani_d']);
 });
 
 test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y se elimina la cuenta (servidor simulado)', async ({ page }) => {

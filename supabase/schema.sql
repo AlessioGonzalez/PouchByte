@@ -441,6 +441,23 @@ alter table public.friends        enable row level security;
 alter table public.reports        enable row level security;
 revoke all on public.league_config, public.players, public.leagues, public.league_members, public.friends, public.reports from public, anon, authenticated;
 
+-- @usuario: único, de 3 a 20 minúsculas, números, _ o . (se guarda en minúsculas). Se elige al crear la cuenta.
+alter table public.players add column if not exists username text;
+alter table public.players drop constraint if exists players_username_ok;
+alter table public.players add constraint players_username_ok check (username is null or username ~ '^[a-z0-9_.]{3,20}$');
+create unique index if not exists players_username_key on public.players (username);
+-- Solicitudes de amistad por @usuario: la otra persona las acepta o rechaza, así nadie te añade sin permiso.
+create table if not exists public.friend_requests (
+  from_id    uuid not null references auth.users (id) on delete cascade,
+  to_id      uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (from_id, to_id),
+  check (from_id <> to_id)
+);
+create index if not exists friend_requests_to on public.friend_requests (to_id);
+alter table public.friend_requests enable row level security;
+revoke all on public.friend_requests from public, anon, authenticated;
+
 -- Lunes de la semana (Europe/Madrid) de un instante.
 create or replace function public.league_week(p_ts timestamptz default now())
 returns date language sql stable set search_path = '' as $$
@@ -461,6 +478,12 @@ returns boolean language sql immutable set search_path = '' as $$
       ]) w
       where translate(lower(p_name), '0134578@$áéíóúüñçàèìòù_-', 'oieastbasaeiouuncaeiou') like '%' || w || '%'
     )
+$$;
+
+-- @usuario aceptable: el formato y el mismo filtro de palabras que el nombre visible.
+create or replace function public.user_ok(p text)
+returns boolean language sql immutable set search_path = '' as $$
+  select coalesce(p ~ '^[a-z0-9_.]{3,20}$' and public.name_ok(translate(p, '.', '_')), false)
 $$;
 
 -- Crea el perfil de juego la primera vez: nombre Kibi-XXXX y un código de amigo de 8 caracteres.
@@ -514,8 +537,10 @@ returns text language sql immutable set search_path = '' as $$
 $$;
 
 -- Mi perfil de juego (lo crea si no existe), mi grupo de esta semana, si tengo, y cuántos suben y bajan.
-create or replace function public.league_me()
-returns table (name text, public boolean, tier smallint, invite_code text, league_id bigint, week_end date, promote int, demote int)
+-- (drop: la versión anterior no devolvía username y Postgres no deja cambiar las columnas con create or replace).
+drop function if exists public.league_me();
+create function public.league_me()
+returns table (name text, public boolean, tier smallint, invite_code text, league_id bigint, week_end date, promote int, demote int, username text)
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid();
 begin
@@ -523,8 +548,26 @@ begin
   perform public.player_ensure(uid);
   return query select p.name, p.public, p.tier, p.invite_code,
     (select m.league_id from public.league_members m where m.user_id = uid and m.week = public.league_week()),
-    public.league_week() + 6, c.promote, c.demote
+    public.league_week() + 6, c.promote, c.demote, p.username
   from public.players p, public.league_config c where p.user_id = uid;
+end $$;
+
+-- Elegir o cambiar mi @usuario. Errores: 'uname' (formato o palabra no permitida) y 'taken' (ya lo tiene otra persona).
+create or replace function public.user_set(p_username text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); u text := lower(ltrim(trim(coalesce(p_username, '')), '@'));
+begin
+  if uid is null then raise exception 'auth' using errcode = '28000'; end if;
+  perform public.player_ensure(uid);
+  if not public.user_ok(u) then raise exception 'uname' using errcode = '22023', hint = 'uname'; end if;
+  if exists (select 1 from public.players p where p.username = u and p.user_id <> uid) then
+    raise exception 'taken' using errcode = '23505', hint = 'taken';
+  end if;
+  update public.players set username = u where user_id = uid;
+  return u;
+exception when unique_violation then
+  -- Dos personas eligiendo el mismo a la vez: el índice único decide.
+  raise exception 'taken' using errcode = '23505', hint = 'taken';
 end $$;
 
 -- Cambia el nombre visible (con filtro) o la participación en ligas. Dejar de participar te saca del grupo de esta semana.
@@ -572,9 +615,10 @@ begin
   return lid;
 end $$;
 
--- La clasificación de mi grupo de esta semana: solo nombre visible, puntos y un identificador para reportar.
-create or replace function public.league_standings()
-returns table (ref text, name text, points int, me boolean, rank int)
+-- La clasificación de mi grupo de esta semana: solo nombre visible, @usuario, puntos y un identificador para reportar.
+drop function if exists public.league_standings();
+create function public.league_standings()
+returns table (ref text, name text, points int, me boolean, rank int, username text)
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); lid bigint;
 begin
@@ -583,8 +627,8 @@ begin
   if lid is null then return; end if;
   return query
     select public.league_ref(s.user_id, lid), s.name, s.pts, s.user_id = uid,
-      (row_number() over (order by s.pts desc, s.name, s.user_id))::int
-    from (select m.user_id, p.name, public.week_points(m.user_id, m.week) as pts
+      (row_number() over (order by s.pts desc, s.name, s.user_id))::int, s.username
+    from (select m.user_id, p.name, p.username, public.week_points(m.user_id, m.week) as pts
           from public.league_members m join public.players p on p.user_id = m.user_id
           where m.league_id = lid) s
     order by 5;
@@ -640,9 +684,10 @@ begin
   delete from public.friends f where (f.user_id = uid and f.friend_id = other) or (f.user_id = other and f.friend_id = uid);
 end $$;
 
--- Mis amigos: código (para quitarlo), nombre, racha (0 si no ha jugado ni hoy ni ayer) y liga.
-create or replace function public.friend_list()
-returns table (code text, name text, streak int, tier smallint)
+-- Mis amigos: código (para quitarlo), nombre, racha (0 si no ha jugado ni hoy ni ayer), liga y @usuario.
+drop function if exists public.friend_list();
+create function public.friend_list()
+returns table (code text, name text, streak int, tier smallint, username text)
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid();
 begin
@@ -651,12 +696,69 @@ begin
     select p.invite_code, p.name,
       coalesce(case when (pr.state->>'lastDay') >= to_char((now() at time zone 'Europe/Madrid')::date - 1, 'YYYY-MM-DD')
                     then (pr.state->>'streak')::int end, 0),
-      p.tier
+      p.tier, p.username
     from public.friends f
     join public.players p on p.user_id = f.friend_id
     left join public.progress pr on pr.user_id = f.friend_id
     where f.user_id = uid
     order by p.name;
+end $$;
+
+-- Pedir amistad por @usuario. Si la otra persona ya me lo había pedido, quedamos como amigos al momento.
+-- Devuelve 'sent' o 'friends'. Errores: 'nouname' (aún no tengo @usuario), 'nouser', 'self' y 'limit'
+-- (100 amigos, 30 solicitudes al día y 50 pendientes por persona, contra el spam).
+create or replace function public.friend_request(p_username text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); other uuid; u text := lower(ltrim(trim(coalesce(p_username, '')), '@'));
+begin
+  if uid is null then raise exception 'auth' using errcode = '28000'; end if;
+  perform public.player_ensure(uid);
+  if (select p.username from public.players p where p.user_id = uid) is null then raise exception 'nouname' using errcode = '22023', hint = 'nouname'; end if;
+  select p.user_id into other from public.players p where p.username = u;
+  if other is null then raise exception 'nouser' using errcode = '22023', hint = 'nouser'; end if;
+  if other = uid then raise exception 'self' using errcode = '22023', hint = 'self'; end if;
+  if exists (select 1 from public.friends f where f.user_id = uid and f.friend_id = other) then return 'friends'; end if;
+  if exists (select 1 from public.friend_requests r where r.from_id = other and r.to_id = uid) then
+    if (select count(*) from public.friends f where f.user_id = uid) >= 100 then raise exception 'limit' using errcode = '54000', hint = 'limit'; end if;
+    insert into public.friends (user_id, friend_id) values (uid, other), (other, uid) on conflict do nothing;
+    delete from public.friend_requests r where (r.from_id = other and r.to_id = uid) or (r.from_id = uid and r.to_id = other);
+    return 'friends';
+  end if;
+  if (select count(*) from public.friend_requests r where r.from_id = uid and r.created_at > now() - interval '1 day') >= 30
+    or (select count(*) from public.friend_requests r where r.to_id = other) >= 50 then
+    raise exception 'limit' using errcode = '54000', hint = 'limit';
+  end if;
+  insert into public.friend_requests (from_id, to_id) values (uid, other) on conflict do nothing;
+  return 'sent';
+end $$;
+
+-- Solicitudes que me han hecho (las más recientes primero): solo @usuario y nombre visible.
+create or replace function public.friend_requests()
+returns table (username text, name text)
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'auth' using errcode = '28000'; end if;
+  return query
+    select p.username, p.name from public.friend_requests r join public.players p on p.user_id = r.from_id
+    where r.to_id = uid order by r.created_at desc limit 50;
+end $$;
+
+-- Aceptar o rechazar una solicitud. Aceptar nos hace amigos en los dos sentidos; rechazar solo la borra.
+create or replace function public.friend_answer(p_username text, p_accept boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); other uuid;
+begin
+  if uid is null then raise exception 'auth' using errcode = '28000'; end if;
+  select p.user_id into other from public.players p where p.username = lower(ltrim(trim(coalesce(p_username, '')), '@'));
+  if other is null or not exists (select 1 from public.friend_requests r where r.from_id = other and r.to_id = uid) then
+    raise exception 'nouser' using errcode = '22023', hint = 'nouser';
+  end if;
+  delete from public.friend_requests r where r.from_id = other and r.to_id = uid;
+  if p_accept then
+    if (select count(*) from public.friends f where f.user_id = uid) >= 100 then raise exception 'limit' using errcode = '54000', hint = 'limit'; end if;
+    insert into public.friends (user_id, friend_id) values (uid, other), (other, uid) on conflict do nothing;
+  end if;
 end $$;
 
 -- Reportar el nombre o la puntuación de alguien de mi grupo de esta semana. Como mucho 20 al día.
@@ -679,9 +781,11 @@ end $$;
 
 revoke all on function public.player_ensure(uuid), public.week_points(uuid, date), public.league_close(date) from public, anon, authenticated;
 revoke all on function public.league_me(), public.league_set(text, boolean), public.league_join(), public.league_standings(),
-  public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text) from public, anon;
+  public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text),
+  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean) from public, anon;
 grant execute on function public.league_me(), public.league_set(text, boolean), public.league_join(), public.league_standings(),
-  public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text) to authenticated;
+  public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text),
+  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean) to authenticated;
 
 -- Cierre semanal: los lunes a las 00:15 UTC (ya es lunes en Madrid, en invierno y en verano) se cierra la semana anterior.
 -- Con el mismo nombre, volver a ejecutar este archivo actualiza la tarea en lugar de duplicarla.
