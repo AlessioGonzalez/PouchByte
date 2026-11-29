@@ -141,7 +141,11 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  await expect(page.locator('.wtile')).toHaveCount(51); // 43 de logros y niveles + 8 de la tienda
+  await expect(page.locator('.wtile')).toHaveCount(59); // 53 de logros y niveles + los 6 de la tienda de hoy
+  // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
+  await page.locator('[data-outfit="book"]').click();
+  await expect(page.locator('[data-outfit="book"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.stage .kibi .card path[fill="#2F7DD1"]')).toHaveCount(1);
   await page.locator('[data-outfit="cap"]').click();
   await expect(page.locator('[data-outfit="cap"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-outfit="crown"]').click();
@@ -364,18 +368,42 @@ test('17. Tienda de Kibi y reto diario: comprar con semillas, no comprar sin ell
   await expect(page.locator('.stat.xp b')).toHaveText('15');
   await expect(page.locator('.stat.seeds b')).toHaveText('10');
   await expect(page.locator('.dcard')).toHaveCount(0);
-  // 80 semillas más (como si se hubieran ganado): la boina (80) se puede comprar; la medalla (180), no.
-  await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 80 }); window.SintaxisStore.save(); });
+  // Tienda del día: 6 disfraces. Con justo el precio del más barato, ese se compra y el más caro no.
   await page.goto('/?e2e=1#kibi');
+  const tiles = page.locator('.shoptile.forsale');
+  await expect(tiles).toHaveCount(6);
+  const offer = await tiles.evaluateAll(ts => ts.map(x => [x.dataset.outfit, +x.dataset.price]).sort((m, n) => m[1] - n[1]));
+  const [[cheap, cp], [dear, dp]] = [offer[0], offer[offer.length - 1]];
+  await page.evaluate(n => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: n }); window.SintaxisStore.save(); }, cp - 10);
   await page.reload();
-  await page.locator('.shoptile[data-outfit="medal"]').click();
-  await expect(page.locator('#modal [data-act="buy"]')).toBeDisabled();
-  await page.locator('#modal [data-act="close"]').click();
-  await page.locator('.shoptile[data-outfit="beret"]').click();
+  if (dp > cp) {
+    await page.locator(`.shoptile[data-outfit="${dear}"]`).click();
+    await expect(page.locator('#modal [data-act="buy"]')).toBeDisabled();
+    await page.locator('#modal [data-act="close"]').click();
+  }
+  await page.locator(`.shoptile[data-outfit="${cheap}"]`).click();
   await page.locator('#modal [data-act="buy"]').click();
-  await expect(page.locator('.shoptile[data-outfit="beret"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.stat.seeds b')).toHaveText('10');
-  // La compra sigue al recargar.
+  // Comprado: sale de la tienda, se lo pone y queda en su hueco del armario; también al recargar.
+  await expect(page.locator(`.shoptile[data-outfit="${cheap}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-outfit="${cheap}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.stat.seeds b')).toHaveText('0');
   await page.reload();
-  await expect(page.locator('.shoptile[data-outfit="beret"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-outfit="${cheap}"]`)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('18. dos personas no ven el mismo nivel en el mismo orden', async ({ browser }) => {
+  test.setTimeout(120000);
+  const orders = [];
+  for (let i = 0; i < 2; i++) {
+    const ctx = await browser.newContext(), page = await ctx.newPage();
+    await start(page);
+    await page.goto('/?e2e=1#day-1-practice');
+    await page.locator('.level.current [data-start]').click();
+    const seen = [];
+    for (let k = 0; k < 40 && !(await page.locator('.done-screen').count()); k++) { seen.push(await page.locator('#lesson').getAttribute('data-sol')); await answer(page, true); }
+    orders.push(seen);
+    await ctx.close();
+  }
+  expect(orders[0].length).toBe(8);
+  expect(orders[0]).not.toEqual(orders[1]);
 });

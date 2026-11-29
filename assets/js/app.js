@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.16.0';
+const VERSION = '4.17.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -155,8 +155,8 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
     <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
     <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}
-    <g class="card"><rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
-    <path d="M36 62l-3 2.5 3 2.5M44 62l3 2.5-3 2.5M41.5 61l-3 7" stroke="var(--lang-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="card">${on('sign') || `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
+    <path d="M36 62l-3 2.5 3 2.5M44 62l3 2.5-3 2.5M41.5 61l-3 7" stroke="var(--lang-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>
     <ellipse cx="29" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="51" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>${on('face')}${on('head')}</g></svg>`;
 }
 
@@ -174,7 +174,13 @@ const OUTFITS = [
   ['propeller', 'head', 'lv:60'], ['antenna', 'head', 'lv:70'], ['halo', 'head', 'lv:80'], ['tophat', 'head', 'lv:90'], ['visor', 'face', 'lv:100'],
   ['santa', 'head', 'lv:110'], ['bunny', 'head', 'lv:120'], ['cloak', 'neck', 'lv:130'], ['astro', 'head', 'lv:140'], ['stars', 'face', 'lv:150'],
   ['wings', 'neck', 'lv:160'], ['unicorn', 'head', 'lv:180'], ['jetpack', 'neck', 'lv:200'], ['dragon', 'head', 'lv:240'],
-  // Exclusivos de la tienda: 'shop:precio' en semillas.
+  // Más disfraces de nivel, y carteles (lo que Kibi lleva en las patas en lugar del cartel </>).
+  ['book', 'sign', null], ['coffee', 'sign', 'lv:4'], ['strawhat', 'head', 'lv:6'], ['heartsign', 'sign', 'lv:7'], ['sweatband', 'head', 'lv:9'],
+  ['clownnose', 'face', 'lv:14'], ['flag', 'sign', 'lv:16'], ['laptop', 'sign', 'lv:22'], ['collar', 'neck', 'lv:24'], ['gamepad', 'sign', 'lv:28'],
+  // Exclusivos de la tienda: 'shop:precio' en semillas. Cada día se ofrecen SHOP_DAILY (tienda rotatoria).
+  ['seedbag', 'sign', 'shop:40'], ['pizza', 'sign', 'shop:60'], ['nightcap', 'head', 'shop:70'], ['icecream', 'sign', 'shop:75'], ['ladybug', 'sign', 'shop:85'],
+  ['roundshades', 'face', 'shop:90'], ['sunflower', 'sign', 'shop:100'], ['flowercrown', 'head', 'shop:110'], ['antlers', 'head', 'shop:140'], ['trophy', 'sign', 'shop:200'],
+  ['guitar', 'sign', 'shop:260'],
   ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
   ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
 ];
@@ -182,11 +188,17 @@ const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack', 'balloon']);
 const isShop = r => !!r[2] && r[2].startsWith('shop:');
 const SHOP_PRICES = Object.fromEntries(OUTFITS.filter(isShop).map(r => [r[0], +r[2].slice(5)]));
 const seedsLeft = () => Math.max(0, P.balance(S, SHOP_PRICES));
+// Tienda del día: todos los disfraces de tienda barajados con la fecha (igual para todos) y, de ellos, los SHOP_DAILY
+// primeros que aún no tienes. Cambia a medianoche.
+const SHOP_DAILY = 6;
+const shopToday = (day = today()) => shuffle(OUTFITS.filter(isShop).map(r => r[0]), rng(hash('shop:' + day))).filter(k => !S.shop[k]).slice(0, SHOP_DAILY);
+const msToMidnight = () => { const m = new Date(); m.setHours(24, 0, 0, 0); return m - Date.now(); };
+const fmtHM = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 // Requisito: un logro ('first', 'streak3'…) o 'lv:N' (N niveles completados).
 const lvOf = r => (r && r.startsWith('lv:') ? +r.slice(3) : 0);
 const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : !!S.ach[r]);
 const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : t('ach.' + r));
-const SLOTS = ['head', 'face', 'neck'];
+const SLOTS = ['head', 'face', 'neck', 'sign'];
 const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
 function wearing() {
@@ -195,6 +207,27 @@ function wearing() {
 }
 const DARK = '#2B2F3A', GOLD = '#F2C230', GOLD_D = '#B8860B', RED = '#D9534F', RED_D = '#A23431';
 const KIT = {
+  book: `<path d="M29 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#2F7DD1" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M40 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M42.5 62.5h6M42.5 65h6M42.5 67.5h4" stroke="#fff" stroke-width=".9" opacity=".8"/>`,
+  coffee: `<path d="M36.5 58q1.4-1.4 0-2.8M40.5 58q1.4-1.4 0-2.8" stroke="#B9AFA6" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="32" y="59" width="14" height="12" rx="2.5" fill="#fff" stroke="#8A6A52" stroke-width="1.6"/><path d="M46 62h2.2a2.6 2.6 0 0 1 0 5.2H46" stroke="#8A6A52" stroke-width="1.6" fill="none"/><path d="M33.6 61.6h10.8" stroke="#6B4630" stroke-width="2.4"/>`,
+  heartsign: `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="#FDE2E7" stroke="#C2405A" stroke-width="1.6"/><path d="M40 68.6c-3-2.1-5-3.7-5-5.6a2.4 2.4 0 0 1 5-1 2.4 2.4 0 0 1 5 1c0 1.9-2 3.5-5 5.6z" fill="#E0445A"/>`,
+  flag: `<path d="M31 56.5v15.5" stroke="#6B5544" stroke-width="1.8" stroke-linecap="round"/><path d="M31.5 57h17l-3.2 4.2 3.2 4.2h-17z" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.3" stroke-linejoin="round"/>`,
+  laptop: `<rect x="30" y="57.5" width="20" height="11" rx="1.6" fill="#3A3F4B" stroke="#22252C" stroke-width="1.4"/><rect x="32" y="59.3" width="16" height="7.4" rx=".8" fill="#7FE0B8"/><path d="M33.5 61.5h5M33.5 63.5h8M33.5 65.5h3" stroke="#14532D" stroke-width=".9"/><path d="M27.5 68.5h25l-2 3h-21z" fill="#9AA1AE" stroke="#22252C" stroke-width="1.3" stroke-linejoin="round"/>`,
+  gamepad: `<path d="M31 61.5q0-3 3-3h12q3 0 3 3l1.5 6q.6 3-2 3-1.5 0-3-2.5h-11q-1.5 2.5-3 2.5-2.6 0-2-3z" fill="#5B4FBF" stroke="#3B3286" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 61.5v4M33 63.5h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="45" cy="62.5" r="1" fill="#F2C230"/><circle cx="47" cy="64.5" r="1" fill="#E0445A"/>`,
+  seedbag: `<path d="M33 62q-1 9 7 9.5 8-.5 7-9.5l-2-3h-10z" fill="#D9B47A" stroke="#9A7440" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 59.5h10" stroke="#9A7440" stroke-width="2" stroke-linecap="round"/><path d="M38 66q2-2.6 4 0-2 2.6-4 0z" fill="#5A3A22"/>`,
+  pizza: `<path d="M31 58.5h18L40 72z" fill="#F6C453" stroke="#C98A1E" stroke-width="1.4" stroke-linejoin="round"/><path d="M30.5 58.5h19" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="37.5" cy="62" r="1.6" fill="#D9534F"/><circle cx="42.5" cy="63.5" r="1.5" fill="#D9534F"/><circle cx="40" cy="67" r="1.2" fill="#D9534F"/>`,
+  icecream: `<path d="M35 63.5h10L40 73z" fill="#E8B46B" stroke="#B07A2E" stroke-width="1.3" stroke-linejoin="round"/><circle cx="37.5" cy="61.5" r="3.6" fill="#F7B6D2" stroke="#C9739B" stroke-width="1.2"/><circle cx="42.5" cy="61.5" r="3.6" fill="#B6E3C6" stroke="#5FA77A" stroke-width="1.2"/><circle cx="40" cy="58.3" r="3.2" fill="#FFF1C7" stroke="#C9A96B" stroke-width="1.2"/>`,
+  ladybug: `<ellipse cx="40" cy="65" rx="7" ry="6" fill="#D9534F" stroke="#8E1F27" stroke-width="1.4"/><path d="M40 59v12" stroke="#2B2F3A" stroke-width="1.2"/><circle cx="40" cy="59.6" r="2.6" fill="#2B2F3A"/><circle cx="36.5" cy="64" r="1.2" fill="#2B2F3A"/><circle cx="43.5" cy="64" r="1.2" fill="#2B2F3A"/><circle cx="37" cy="68" r="1" fill="#2B2F3A"/><circle cx="43" cy="68" r="1" fill="#2B2F3A"/>`,
+  sunflower: `<g transform="translate(40 63.5)">${[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(a => `<ellipse rx="1.8" ry="3" cy="-4.8" fill="#F6C343" stroke="#C99A1E" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle r="3.4" fill="#7A4A1E"/></g>`,
+  trophy: `<path d="M34.5 57.5h11v4.5a5.5 5.5 0 0 1-11 0z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.4"/><path d="M34.5 59H32a2.5 2.5 0 0 0 2.6 3.6M45.5 59H48a2.5 2.5 0 0 1-2.6 3.6" stroke="${GOLD_D}" stroke-width="1.2" fill="none"/><path d="M38.5 67h3v2.5h-3z" fill="${GOLD_D}"/><rect x="35" y="69.5" width="10" height="2.6" rx=".8" fill="#6B5544"/>`,
+  strawhat: `<ellipse cx="40" cy="16" rx="22" ry="4.6" fill="#EBC873" stroke="#B48A2E" stroke-width="1.4"/><path d="M30 15.5q0-10 10-10t10 10z" fill="#F2D488" stroke="#B48A2E" stroke-width="1.4"/><path d="M30.2 13h19.6" stroke="#D9534F" stroke-width="2.2"/>`,
+  sweatband: `<path d="M18 22q22-11 44 0l-.8 4.6q-21.2-10.4-42.4 0z" fill="#fff" stroke="#BDB6AA" stroke-width="1.2"/><path d="M18.4 23.6q21.6-10.6 43.2 0" stroke="#E0445A" stroke-width="1.6" fill="none"/>`,
+  clownnose: `<circle cx="40" cy="46.5" r="3.6" fill="#E0332F" stroke="#A3201C" stroke-width="1"/><circle cx="38.8" cy="45.3" r="1" fill="#fff" opacity=".7"/>`,
+  collar: `<path d="M18 53Q40 64 62 53" stroke="#2F7DD1" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="55" cy="59" r="2.8" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.1"/><path d="M53.6 60.1h2.8" stroke="${GOLD_D}" stroke-width=".9"/>`,
+  nightcap: `<path d="M23.5 19Q26 4 42 3.5q14 0 19 11 3 6 6 8" fill="#5B7FD9" stroke="#3B5BA8" stroke-width="1.4" stroke-linejoin="round"/><path d="M22.5 18.5q17.5-5.5 35 0l.5 3.4q-18-5.5-36 0z" fill="#fff" stroke="#BDB6AA" stroke-width="1.1"/><circle cx="67.5" cy="23" r="3" fill="#fff" stroke="#BDB6AA" stroke-width="1.1"/>`,
+  roundshades: `<g fill="#2B2F3A" fill-opacity=".85" stroke="#C9A227" stroke-width="1.6"><circle cx="30" cy="40" r="6.4"/><circle cx="50" cy="40" r="6.4"/></g><path d="M36.4 39.5q3.6-2 7.2 0M23.6 38.5 17 36M56.4 38.5 63 36" stroke="#C9A227" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  flowercrown: `${[205, 225, 245, 265, 285, 305, 325].map((a, i) => { const r = a * Math.PI / 180, x = +(40 + 20 * Math.cos(r)).toFixed(1), y = +(30 + 20 * Math.sin(r)).toFixed(1); return `<circle cx="${x}" cy="${y}" r="2.7" fill="${['#F06EAA', '#FFC83D', '#8FD3F4'][i % 3]}" stroke="#fff" stroke-width=".9"/><circle cx="${x}" cy="${y}" r=".9" fill="#B8417A"/>`; }).join('')}`,
+  antlers: `<g stroke="#8A5A33" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M28 16 22 4M24.6 9.2 18 8.5M23.5 6.8l2.5-4"/><path d="M52 16l6-12M55.4 9.2l6.6-.7M56.5 6.8l-2.5-4"/></g>`,
+  guitar: `<path d="M44 63 60.5 47.5" stroke="#5E3B1F" stroke-width="2.6" stroke-linecap="round"/><rect x="58.6" y="42.6" width="5" height="4.4" rx="1" fill="#5E3B1F" transform="rotate(-43 61 45)"/><ellipse cx="38" cy="65.5" rx="8.5" ry="6.6" fill="#D98A3A" stroke="#8A5A33" stroke-width="1.4"/><circle cx="39" cy="65" r="2" fill="#5E3B1F"/><path d="M33 68.5h10" stroke="#8A5A33" stroke-width="1.2"/>`,
   bowtie: `<path d="M40 56.2l-7.5-4.4v8.8zM40 56.2l7.5-4.4v8.8z" fill="#3D6FD9" stroke="#24479A" stroke-width="1.3" stroke-linejoin="round"/><rect x="37.8" y="54.2" width="4.4" height="4" rx="1.4" fill="#5A8BEA" stroke="#24479A" stroke-width="1.1"/>`,
   mustache: `<path d="M40 49.6c-2.6-3-8.4-4-12.4-.4 3 .3 5 3 8.6 2.1 1.9-.5 3-1 3.8-1.7zm0 0c2.6-3 8.4-4 12.4-.4-3 .3-5 3-8.6 2.1-1.9-.5-3-1-3.8-1.7z" fill="#5A3A22" stroke="#3B2414" stroke-width="1" stroke-linejoin="round"/>`,
   beret: `<g transform="rotate(-10 40 13)"><ellipse cx="40" cy="13" rx="17" ry="6.4" fill="#2B3A67" stroke="#18223F" stroke-width="1.5"/><path d="M40 6.6V3.4" stroke="#18223F" stroke-width="2" stroke-linecap="round"/></g>`,
@@ -926,15 +959,16 @@ function renderWardrobe() {
     <div class="row"><button class="btn primary" data-act="outfit-random">${I.sparkle}${t('kibi.random')}</button><button class="btn ghost" data-act="outfit-clear">${t('kibi.clear')}</button>
     <small class="mono">${t('kibi.count', { n, m: OUTFITS.length })}</small></div></div></section>`;
   // Tienda: disfraces que solo se compran con semillas. Uno comprado se pone y se quita aquí mismo.
-  h += `<section class="shop" id="tienda"><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div><p class="note">${t('shop.lead')}</p><div class="wgrid">`;
-  for (const [k, sl] of OUTFITS.filter(isShop)) {
-    const own = !!S.shop[k], on = w[sl] === k;
-    h += `<button class="wtile shoptile ${on ? 'on' : ''} ${own ? '' : 'forsale'}" data-outfit="${k}" aria-pressed="${on}">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${own ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.seed + t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`;
-  }
-  h += `</div></section>`;
+  // Tienda del día: lo que se compra se queda en su hueco de abajo, para ponérselo cuando se quiera.
+  const offer = shopToday();
+  h += `<section class="shop" id="tienda"><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div>
+    <p class="note">${t('shop.lead')} <span class="mono" data-shoptimer>${t('shop.rotates', { t: fmtHM(msToMidnight()) })}</span></p>`;
+  h += offer.length ? `<div class="wgrid">${offer.map(k => { const sl = OUTFITS.find(r => r[0] === k)[1];
+    return `<button class="wtile shoptile forsale" data-outfit="${k}" data-price="${SHOP_PRICES[k]}" aria-pressed="false">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${I.seed}${t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`; }).join('')}</div>` : `<p class="note">${t('shop.allOwned')}</p>`;
+  h += `</section>`;
   for (const sl of SLOTS) {
     h += `<h2>${t('kibi.slot.' + sl)}</h2><div class="wgrid">`;
-    for (const [k, , a] of OUTFITS.filter(r => r[1] === sl && !isShop(r))) {
+    for (const [k, , a] of OUTFITS.filter(r => r[1] === sl && (!isShop(r) || S.shop[r[0]]))) {
       const on = w[sl] === k, op = outfitOpen(k);
       h += `<button class="wtile ${on ? 'on' : ''} ${op ? '' : 'locked'}" data-outfit="${k}" aria-pressed="${on}">
         ${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${op ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.lock + esc(reqText(a))}</small></button>`;
@@ -946,7 +980,7 @@ function renderWardrobe() {
 // Ponerse o quitarse una pieza. Bloqueada: dice qué logro la trae.
 function wearOutfit(id) {
   const r = OUTFITS.find(([k]) => k === id); if (!r) return;
-  if (isShop(r) && !S.shop[id]) { buyModal(id); return; }
+  if (isShop(r) && !S.shop[id]) { if (shopToday().includes(id)) buyModal(id); else toast(t('shop.notToday')); return; }
   if (!outfitOpen(id)) { toast(lvOf(r[2]) ? t('kibi.lockedLv', { n: lvOf(r[2]), k: lvOf(r[2]) - (S.stats.lessons || 0) }) : t('kibi.locked', { a: t('ach.' + r[2]), d: t('ach.' + r[2] + '.d') })); return; }
   const o = Object.assign({}, wearing()); o[r[1]] = o[r[1]] === id ? null : id;
   S.outfit = o; Store.save(); render();
@@ -1373,8 +1407,10 @@ function addSpecial(list, d, both) {
 }
 function buildLevel(d, k, replay) {
   const days = CUR.data.days, own = days[d].x.slice(0, RETO), n = sectionsOf(k);
-  const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}`));
-  if (k === RETO) return addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, 3), ...fresh(d, 8)], n - 1), d, false), d, 1).concat(days[d].x[RETO]);
+  // Semilla propia de cada persona (su cuenta o este navegador): el repaso se baraja distinto para cada una.
+  const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}:${(Store.user && Store.user.id) || Store.dev}`));  // texto plano: semilla, no HTML
+  // Orden al azar en cada partida: dos personas (o la misma al repetir) no ven las secciones en el mismo orden.
+  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, 3), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(days[d].x[RETO]);
   /* Cada nivel: su práctica del día (x[k], que solo sale en este nivel), 1 o 2 de repaso de días
      anteriores (un trozo distinto para cada nivel) y el resto, ejercicios nuevos generados al azar
      sobre los temas ya vistos (practice.js): no se repiten entre niveles ni al volver a jugar. */
@@ -1387,7 +1423,7 @@ function buildLevel(d, k, replay) {
   rev.forEach((ex, i) => list.splice(2 + i * 3, 0, ex));
   // Si el generador no está disponible, completa con las demás prácticas del día.
   if (list.length < n) list.push(...[0, 2, 4, 6, 1, 3, 5].map(j => own[(k + j) % RETO]));
-  return addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2);
+  return shuffle(addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2));
 }
 // Ejercicios nuevos del generador; los temas con menos aciertos salen más a menudo.
 const fresh = (d, count) => (window.NibblePractice ? window.NibblePractice.generate(CUR.course, d + 1, count, Math.random, t, P.weak(S, CUR.course).map(w => w.day)) : []);
@@ -2012,7 +2048,7 @@ document.addEventListener('click', async e => {
     case 'daily': startDaily(); break;
     case 'buy': {
       const id = d.id, r = OUTFITS.find(x => x[0] === id);
-      if (r && P.buy(S, id, SHOP_PRICES)) {
+      if (r && shopToday().includes(id) && P.buy(S, id, SHOP_PRICES)) {
         S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); Store.save(); closeModal(); render();
         toast(t('shop.bought', { o: t('outfit.' + id) })); sfx('win');
       }
@@ -2078,6 +2114,7 @@ setInterval(() => {
     if (!$('#modal').hidden && $('#modal .hmeter')) heartsModal();
   }
   document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = timerText(); });
+  document.querySelectorAll('[data-shoptimer]').forEach(el => { el.textContent = t('shop.rotates', { t: fmtHM(msToMidnight()) }); });
 }, 1000);
 
 boot();
