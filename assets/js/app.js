@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.29.0';
+const VERSION = '4.29.1';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -162,13 +162,28 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/></g>
     <g class="body"><ellipse cx="28" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="52" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>
     <path d="M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/>
-    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">${on('body')}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
+    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">
+    <path d="M0 53.5Q22 49 31 53.5Q40 59 49 53.5Q58 49 80 53.5" stroke="#000" stroke-opacity=".14" stroke-width="2.2" fill="none"/>${on('body')}${CLOTH(cid)}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
     <path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
     <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
-    <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}
+    <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}${on('body') ? SLEEVES(on('body')) : ''}
     <g class="card">${on('sign') || `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
     <path d="M36 62l-3 2.5 3 2.5M44 62l3 2.5-3 2.5M41.5 61l-3 7" stroke="var(--lang-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>
     <ellipse cx="29" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="51" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>${on('face')}${on('head')}</g></svg>`;
+}
+
+// Ropa con volumen: sombra en los bordes y un brillo (recortados a Kibi), y mangas del color de la prenda hasta las patas.
+const CLOTH = id => `<radialGradient id="${id}s" cx="40" cy="58" r="36" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+  <path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="url(#${id}s)"/><path d="M15 61q6-3.5 12-2.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+const sleeveCache = new Map();
+function SLEEVES(svg) {
+  if (!sleeveCache.has(svg)) {
+    const f = (svg.match(/fill="(#[0-9A-Fa-f]{3,8})"/) || [])[1], s = (svg.match(/stroke="(#[0-9A-Fa-f]{3,8})"/) || [])[1] || KB.line;
+    // Manga: un brazo corto que sale del costado; la pata (que se dibuja después) asoma por el puño.
+    const arm = (x, a) => `<g transform="rotate(${a} ${x} 62.5)"><rect x="${x - 6.2}" y="58.6" width="10.4" height="7.8" rx="3.9" fill="${f}" stroke="${s}" stroke-width="1.2"/><path d="M${x + (a < 0 ? 2.2 : -2.2)} 59.6v5.8" stroke="${s}" stroke-width="1" opacity=".7"/></g>`;
+    sleeveCache.set(svg, f ? arm(24.6, -28) + arm(55.4, 28).replace(`x="${55.4 - 6.2}"`, `x="${55.4 - 4.2}"`) : '');
+  }
+  return sleeveCache.get(svg);
 }
 
 /* Disfraces de Kibi: piezas que se dibujan encima, sin cambiar su forma, su cara ni sus colores.
