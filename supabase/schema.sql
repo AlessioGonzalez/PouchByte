@@ -361,7 +361,8 @@ create trigger run_quota_trim after insert on public.run_quota for each statemen
 -- =====================================================================
 -- 6. Ligas semanales y amigos (bloque 21).
 -- =====================================================================
--- Seis ligas (tier 0-5): Bit, Nibble, Byte, Word, DWord y QWord. La semana va de lunes a domingo en Europe/Madrid.
+-- Diez ligas (tier 0-9), de la tierra al cielo: Semilla, Brote, Trigo, Avellana, Bellota, Girasol, Miel, Ámbar, Luna y Estrella.
+-- Los 3 primeros de cada grupo (con algún punto) ganan el trofeo de su liga y su disfraz exclusivo (league_awards). La semana va de lunes a domingo en Europe/Madrid.
 -- Cada semana se forman grupos de unas 30 personas por liga; al cerrar la semana suben los primeros y bajan los últimos.
 -- Los puntos se calculan aquí, nunca en el navegador, a partir de level_results:
 --   - los resultados de tiempo imposible (menos de min_section_seconds por sección) no cuentan;
@@ -455,6 +456,23 @@ create table if not exists public.friend_requests (
   check (from_id <> to_id)
 );
 create index if not exists friend_requests_to on public.friend_requests (to_id);
+-- Diez ligas (antes seis): amplía los límites de tier en las instalaciones anteriores.
+alter table public.players drop constraint if exists players_tier_check;
+alter table public.players add constraint players_tier_check check (tier between 0 and 9);
+alter table public.leagues drop constraint if exists leagues_tier_check;
+alter table public.leagues add constraint leagues_tier_check check (tier between 0 and 9);
+-- Premios: un trofeo por cada vez que alguien queda entre los 3 primeros de su grupo (lo rellena league_close).
+create table if not exists public.league_awards (
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  week       date not null,
+  tier       smallint not null check (tier between 0 and 9),
+  rank       smallint not null check (rank between 1 and 3),
+  points     int not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, week)
+);
+alter table public.league_awards enable row level security;
+revoke all on public.league_awards from public, anon, authenticated;
 alter table public.friend_requests enable row level security;
 revoke all on public.friend_requests from public, anon, authenticated;
 
@@ -647,7 +665,12 @@ begin
       from (select x.user_id, row_number() over (order by x.final_points desc, x.user_id) as rn from public.league_members x where x.league_id = g.id) r
       where m.league_id = g.id and m.user_id = r.user_id;
     select count(*) into n from public.league_members m where m.league_id = g.id;
-    update public.players p set tier = least(5, p.tier + 1)
+    -- Trofeos del top 3 (con la liga en la que estaban), antes de subir y bajar.
+    insert into public.league_awards (user_id, week, tier, rank, points)
+      select m.user_id, p_week, g.tier, m.final_rank, m.final_points from public.league_members m
+      where m.league_id = g.id and m.final_rank <= 3 and m.final_points > 0
+      on conflict (user_id, week) do nothing;
+    update public.players p set tier = least(9, p.tier + 1)
       from public.league_members m
       where m.league_id = g.id and m.user_id = p.user_id and m.final_rank <= cfg.promote and m.final_points > 0;
     update public.players p set tier = greatest(0, p.tier - 1)
@@ -761,6 +784,16 @@ begin
   end if;
 end $$;
 
+-- Mis trofeos de liga (semana, liga, puesto y puntos), del más reciente al más antiguo.
+create or replace function public.league_awards()
+returns table (week date, tier smallint, rank smallint, points int)
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'auth' using errcode = '28000'; end if;
+  return query select a.week, a.tier, a.rank, a.points from public.league_awards a where a.user_id = uid order by a.week desc;
+end $$;
+
 -- Reportar el nombre o la puntuación de alguien de mi grupo de esta semana. Como mucho 20 al día.
 create or replace function public.league_report(p_ref text, p_kind text)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -782,10 +815,10 @@ end $$;
 revoke all on function public.player_ensure(uuid), public.week_points(uuid, date), public.league_close(date) from public, anon, authenticated;
 revoke all on function public.league_me(), public.league_set(text, boolean), public.league_join(), public.league_standings(),
   public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text),
-  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean) from public, anon;
+  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean), public.league_awards() from public, anon;
 grant execute on function public.league_me(), public.league_set(text, boolean), public.league_join(), public.league_standings(),
   public.friend_add(text), public.friend_remove(text), public.friend_list(), public.league_report(text, text),
-  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean) to authenticated;
+  public.user_set(text), public.friend_request(text), public.friend_requests(), public.friend_answer(text, boolean), public.league_awards() to authenticated;
 
 -- Cierre semanal: los lunes a las 00:15 UTC (ya es lunes en Madrid, en invierno y en verano) se cierra la semana anterior.
 -- Con el mismo nombre, volver a ejecutar este archivo actualiza la tarea en lugar de duplicarla.
