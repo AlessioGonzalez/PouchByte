@@ -1,0 +1,39 @@
+# Cabeceras de Cloudflare Pages (pages.yml copia este archivo a _site). GitHub Pages lo ignora.
+
+# Todo: HTTPS siempre, sin adivinar tipos y sin cámara, micrófono, ubicación ni pagos.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Las páginas no se pueden meter en un marco de otra web (sandbox.html sí: la app lo abre en un iframe propio).
+/
+  X-Frame-Options: DENY
+/index.html
+  X-Frame-Options: DENY
+/terminos.html
+  X-Frame-Options: DENY
+/privacidad.html
+  X-Frame-Options: DENY
+/aviso-legal.html
+  X-Frame-Options: DENY
+/condiciones-centros.html
+  X-Frame-Options: DENY
+
+# Código de la app, estilos, textos, temario y service worker: siempre se comprueba si hay versión nueva
+# (con ETag: si no ha cambiado, no se vuelve a descargar).
+/sw.js
+  Cache-Control: no-cache
+/assets/js/*
+  Cache-Control: no-cache
+/assets/css/*
+  Cache-Control: no-cache
+/content/*
+  Cache-Control: no-cache
+
+# Lo que lleva la versión en el nombre (Pyodide, CodeMirror, supabase-js) y las fuentes no cambia nunca.
+/assets/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
