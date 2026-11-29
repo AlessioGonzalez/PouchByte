@@ -1,4 +1,5 @@
 /* Java · English */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('java', 'en', {
   tag: 'Object-oriented and strongly typed, from Android to servers.',
   days: [
@@ -114,10 +115,10 @@
           code: `double subtotal = 47.50;\nboolean isMember = true;\nboolean freeShipping = subtotal >= 50 || isMember;\n\nint minutes = 135;\nSystem.out.println("Free shipping: " + freeShipping);              // Free shipping: true\nSystem.out.println(minutes / 60 + " h " + minutes % 60 + " min"); // 2 h 15 min` },
       ],
       x: [
-        out(`System.out.println(10 % 4);`, ['2', '2.5', '0', '4'], '`%` gives the remainder: 4 goes into 10 twice with 2 left over.'),
+        out(`System.out.println(10 % 4);`, ['2', '2.5', '0', '4'], '`%` gives the remainder: 4 goes into 10 twice with `2` left over.'),
         out(`int x = 5;\nx += 3;\nSystem.out.println(x);`, ['8', '5', '53', '3'], '`x += 3` is the same as `x = x + 3`.'),
         mc('Which operator means logical "or" in Java?', ['||', '&&', '!', 'or'], '`||` is OR, `&&` is AND and `!` is NOT. Java does not use the word `or`.'),
-        out(`System.out.println(2 + 3 * 4);`, ['14', '20', '24', '9'], 'Multiplication comes first: 3 × 4 = 12 and then 2 + 12 = 14.'),
+        out(`System.out.println(2 + 3 * 4);`, ['14', '20', '24', '9'], 'Multiplication comes first: 3 × 4 = 12 and then 2 + 12 = `14`.'),
         out(`System.out.println((double) 7 / 2);`, ['3.5', '3', '3.0', '4'], 'The cast turns the 7 into 7.0 before dividing, so the division is decimal.'),
         typ('Add 1 to the visits with the increment operator', `int visits = 41;\nvisits___;`, ['++', '+= 1', '+=1'], '`visits++` adds 1 to the variable; it is the short form of `visits = visits + 1`.'),
         out(`int c = 0;\nSystem.out.println(c != 0 && 10 / c > 1);`, ['false', 'true', 'ArithmeticException', '0'], 'Short circuit: `c != 0` is false, so `&&` never evaluates the division by zero.'),
@@ -193,11 +194,11 @@
         fill(`___ (int i = 0; i < 5; i++) {\n    System.out.println(i);\n}`, ['for', 'foreach', 'loop', 'while'], 'The loop with a start, a condition and a step is `for`.'),
         out(`for (int i = 1; i <= 3; i++) {\n    System.out.println(i * 2);\n}`, ['2\n4\n6', '1\n2\n3', '2\n4\n6\n8', '0\n2\n4'], '`i` is 1, 2 and 3; each time the double is printed on its own line.'),
         out(`int n = 3;\nwhile (n > 0) {\n    System.out.print(n);\n    n--;\n}`, ['321', '3210', '123', '33'], '3, 2 and 1 are printed. When `n` reaches 0 the condition fails and the loop ends.'),
-        out(`int[] nums = {4, 8, 15};\nint sum = 0;\nfor (int n : nums) {\n    sum += n;\n}\nSystem.out.println(sum);`, ['27', '3', '4815', '15'], 'The for-each goes through each number and adds them up: 4 + 8 + 15 = 27.'),
+        out(`int[] nums = {4, 8, 15};\nint sum = 0;\nfor (int n : nums) {\n    sum += n;\n}\nSystem.out.println(sum);`, ['27', '3', '4815', '15'], 'The for-each goes through each number and adds them up: 4 + 8 + 15 = `27`.'),
         out(`int i = 0;\ndo {\n    i++;\n} while (i < 0);\nSystem.out.println(i);`, ['1', '0', '-1', 'Infinite loop'], '`do-while` runs the block once before checking the condition.'),
         out(`for (int i = 0; i < 5; i++) {\n    if (i == 3) break;\n    System.out.print(i);\n}`, ['012', '0123', '01234', '3'], 'On reaching 3, `break` leaves the loop before printing.'),
         typ('Skip the negative numbers and carry on with the next one', `for (int n : nums) {\n    if (n < 0) ___;\n    sum += n;\n}`, 'continue', '`continue` ends the current pass and moves to the next item; `break` would leave the loop.'),
-        out(`int total = 0;\nfor (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 3; j++) {\n        if (j == i) continue;\n        total += i * j;\n    }\n}\nSystem.out.println(total);`, ['22', '36', '14', '18'], 'All products i × j are added except when i and j are equal: 36 in total minus 1 + 4 + 9 = 22.'),
+        out(`int total = 0;\nfor (int i = 1; i <= 3; i++) {\n    for (int j = 1; j <= 3; j++) {\n        if (j == i) continue;\n        total += i * j;\n    }\n}\nSystem.out.println(total);`, ['22', '36', '14', '18'], 'All products i × j are added except when i and j are equal: 36 in total minus 1 + 4 + 9 = `22`.'),
       ],
     },
     // ───────────── Day 6 ─────────────
@@ -272,7 +273,7 @@
         out(`int[] a = {3, 1, 2};\nArrays.sort(a);\nSystem.out.println(Arrays.toString(a));`, ['[1, 2, 3]', '[3, 1, 2]', '123', '[I@1b6d3586'], '`Arrays.toString` gives readable text; printing the array directly would show its reference.'),
         out(`int[][] m = {{1, 2}, {3, 4}};\nSystem.out.println(m[1][0]);`, ['3', '2', '4', '1'], 'Row 1 (the second) and column 0 (the first).'),
         out(`int[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 9;\nSystem.out.println(a[0]);`, ['9', '1', '0'], '`b = a` does not copy the array: both variables point to the same one, so the change is visible from `a`.'),
-        out(`int[] v = {4, 7, 1, 9};\nint[] c = Arrays.copyOf(v, 3);\nArrays.sort(c);\nSystem.out.println(c[c.length - 1] + v[3]);`, ['16', '18', '10', '79'], '`copyOf(v, 3)` copies {4, 7, 1}; sorted it becomes {1, 4, 7}. The last one is 7, and 7 + 9 = 16. `v` does not change.'),
+        out(`int[] v = {4, 7, 1, 9};\nint[] c = Arrays.copyOf(v, 3);\nArrays.sort(c);\nSystem.out.println(c[c.length - 1] + v[3]);`, ['16', '18', '10', '79'], '`copyOf(v, 3)` copies {4, 7, 1}; sorted it becomes {1, 4, 7}. The last one is 7, and 7 + 9 = `16`. `v` does not change.'),
       ],
     },
     // ───────────── Day 8 ─────────────
@@ -308,7 +309,7 @@
         out(`List<String> l = List.of("x", "y");\nSystem.out.println(l.contains("y"));`, ['true', 'false', '1'], '`contains` tells you whether the item is in the list.'),
         mc('Why does `List<int>` not compile?', ['Generics need object types: you have to use List<Integer>', 'int has not been imported', 'List does not accept numbers', 'You must write List[int]'], '`Integer` is the wrapper class for `int` and Java converts between them automatically.'),
         out(`List<String> l = new ArrayList<>(List.of("a", "b", "c"));\nl.remove(1);\nSystem.out.println(l);`, ['[a, c]', '[b, c]', '[a, b]'], '`remove(1)` removes the item at index 1, the "b".'),
-        out(`List<Integer> l = new ArrayList<>();\nl.add(5);\nl.add(0, 9);\nSystem.out.println(l.get(0) + l.get(1));`, ['14', '95', '9', '5'], '`add(0, 9)` inserts 9 at the start: [9, 5]. They are `Integer`, so they are added: 14.'),
+        out(`List<Integer> l = new ArrayList<>();\nl.add(5);\nl.add(0, 9);\nSystem.out.println(l.get(0) + l.get(1));`, ['14', '95', '9', '5'], '`add(0, 9)` inserts 9 at the start: [9, 5]. They are `Integer`, so they are added: `14`.'),
         out(`List<Integer> l = new ArrayList<>(List.of(10, 20, 30));\nl.remove(Integer.valueOf(10));\nl.remove(0);\nl.add(5);\nSystem.out.println(l + " " + l.size());`, ['[30, 5] 2', '[20, 5] 2', '[10, 30, 5] 3', '[30, 5] 3'], 'First the value 10 is removed ([20, 30]), then index 0 ([30]) and 5 is added: [30, 5], with 2 items.'),
       ],
     },
@@ -420,11 +421,11 @@
         fill(`public static ___ add(int a, int b) {\n    return a + b;\n}`, ['int', 'void', 'return', 'function'], 'The method returns the sum of two integers, so its return type is `int`.'),
         mc('What does `void` mean in a method header?', ['That it returns no value', 'That it takes no parameters', 'That it is private', 'That it is static'], '`void` means the method has no return value.'),
         typ('Complete the method so it returns the double', `static int twice(int n) {\n    ___ n * 2;\n}`, 'return', '`return` gives back the value and ends the method.'),
-        out(`static int square(int n) {\n    return n * n;\n}\n\nSystem.out.println(square(square(2)));`, ['16', '8', '4', '2'], 'First `square(2)` gives 4 and then `square(4)` gives 16.'),
+        out(`static int square(int n) {\n    return n * n;\n}\n\nSystem.out.println(square(square(2)));`, ['16', '8', '4', '2'], 'First `square(2)` gives 4 and then `square(4)` gives `16`.'),
         mc('`int max(int a, int b)` and `double max(double a, double b)` in the same class are...', ['Method overloading', 'A compile error', 'Inheritance', 'Overriding'], 'Same name with different parameters: Java picks which one to use from the argument types.'),
         out(`static void change(int x) { x = 99; }\n\nint n = 1;\nchange(n);\nSystem.out.println(n);`, ['1', '99', '0', 'Error'], 'Java passes primitives by value: the method changes a copy.'),
         out(`static void doubleFirst(int[] a) { a[0] *= 2; }\n\nint[] v = {5, 1};\ndoubleFirst(v);\nSystem.out.println(v[0]);`, ['10', '5', '0', 'Error'], 'The reference to the array is copied, so the method changes the same array that `main` sees.'),
-        out(`static int sum(int... nums) {\n    int t = 0;\n    for (int n : nums) t += n;\n    return t;\n}\nstatic int fact(int n) {\n    return n <= 1 ? 1 : n * fact(n - 1);\n}\n\nSystem.out.println(sum(1, 2, 3) + fact(4));`, ['30', '10', '33', '624'], '`sum(1, 2, 3)` gives 6 and `fact(4)` gives 4 × 3 × 2 × 1 = 24. Both are `int`, so they are added: 30.'),
+        out(`static int sum(int... nums) {\n    int t = 0;\n    for (int n : nums) t += n;\n    return t;\n}\nstatic int fact(int n) {\n    return n <= 1 ? 1 : n * fact(n - 1);\n}\n\nSystem.out.println(sum(1, 2, 3) + fact(4));`, ['30', '10', '33', '624'], '`sum(1, 2, 3)` gives 6 and `fact(4)` gives 4 × 3 × 2 × 1 = 24. Both are `int`, so they are added: `30`.'),
       ],
     },
     // ───────────── Day 12 ─────────────
@@ -496,7 +497,7 @@
         fill(`public class Car {\n    private String brand;\n\n    public ___(String brand) {\n        this.brand = brand;\n    }\n}`, ['Car', 'constructor', 'void Car', 'new'], 'The constructor has the same name as the class and no return type.'),
         ord('Create a Car object of the brand Seat', ['Car', 'c', '=', 'new', 'Car', '(', '"Seat"', ')', ';'], ['create', 'make'], '`new` creates the object and calls the constructor with the arguments.'),
         mc('Inside a method, what is `this`?', ['A reference to the current object', 'The parent class', 'A static method', 'The current package'], '`this.brand` is the object’s attribute; plain `brand` would be the parameter.'),
-        out(`class Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}\n\nPoint p = new Point(2, 3);\nSystem.out.println(p.x + p.y);`, ['5', '23', '2', 'Error'], 'The constructor stores 2 and 3 in the attributes; they are `int`, so they are added: 5.'),
+        out(`class Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}\n\nPoint p = new Point(2, 3);\nSystem.out.println(p.x + p.y);`, ['5', '23', '2', 'Error'], 'The constructor stores 2 and 3 in the attributes; they are `int`, so they are added: `5`.'),
         out(`class C { int v = 1; }\n\nC a = new C();\nC b = a;\nb.v = 7;\nSystem.out.println(a.v);`, ['7', '1', '0', 'Error'], '`a` and `b` point to the same object: changing it through one is visible through the other.'),
         mc('What happens when this code runs?', ['NullPointerException is thrown', 'It prints null', 'It prints an empty string', 'It does not compile'], 'The variable points to no object, so its methods cannot be called. It compiles, but fails at run time.', `Car c = null;\nSystem.out.println(c.getBrand());`),
         out(`class Counter {\n    int value;\n    Counter() { this(10); }\n    Counter(int start) { value = start; }\n    void add() { value++; }\n}\n\nCounter a = new Counter();\nCounter b = new Counter(3);\nCounter c = a;\nc.add();\nb.add();\nSystem.out.println(a.value + " " + b.value);`, ['11 4', '10 4', '11 3', '10 3'], 'The empty constructor calls `this(10)`. `c` points to the same object as `a`, so `a` reaches 11; `b` goes from 3 to 4.'),
@@ -534,7 +535,7 @@
         mc('What does it mean for an attribute to be `static`?', ['It belongs to the class and every instance shares it', 'Its value cannot change', 'It is only visible inside the class', 'It is deleted when the method ends'], 'It exists once, in the class, not once per object.'),
         out(`class Ticket {\n    static int issued = 0;\n    Ticket() { issued++; }\n}\n\nnew Ticket();\nnew Ticket();\nnew Ticket();\nSystem.out.println(Ticket.issued);`, ['3', '1', '0', 'Error'], 'The three objects share the same `static` counter, and each constructor increments it.'),
         mc('Why is it a good idea to validate inside a setter?', ['To prevent invalid states, such as a negative age', 'To make the code faster', 'Because Java requires it', 'So the attribute can be inherited'], 'The class protects its own rules, whoever uses it.'),
-        out(`class Thermostat {\n    private int degrees = 20;\n    private static final int MAX = 30;\n    void raise(int n) {\n        if (degrees + n <= MAX) degrees += n;\n    }\n    int getDegrees() { return degrees; }\n}\n\nThermostat t = new Thermostat();\nt.raise(5);\nt.raise(8);\nt.raise(5);\nSystem.out.println(t.getDegrees());`, ['30', '38', '25', '33'], '20 + 5 = 25. Raising by 8 would give 33, above the maximum, so it is ignored. 25 + 5 = 30 is allowed.'),
+        out(`class Thermostat {\n    private int degrees = 20;\n    private static final int MAX = 30;\n    void raise(int n) {\n        if (degrees + n <= MAX) degrees += n;\n    }\n    int getDegrees() { return degrees; }\n}\n\nThermostat t = new Thermostat();\nt.raise(5);\nt.raise(8);\nt.raise(5);\nSystem.out.println(t.getDegrees());`, ['30', '38', '25', '33'], '20 + 5 = 25. Raising by 8 would give 33, above the maximum, so it is ignored. 25 + 5 = `30` is allowed.'),
       ],
     },
     // ───────────── Day 15 ─────────────
@@ -566,7 +567,7 @@
       x: [
         fill(`class Dog ___ Animal {\n}`, ['extends', 'implements', 'inherits', ':'], 'In Java you inherit from a class with `extends`. The colon is C++ and C#.'),
         mc('How many classes can a Java class inherit from directly?', ['Only one', 'Two', 'As many as it likes', 'None'], 'Java has no multiple inheritance of classes; that is what interfaces are for.'),
-        out(`class A { String hi() { return "A"; } }\nclass B extends A { }\n\nSystem.out.println(new B().hi());`, ['A', 'B', 'null', 'Error'], 'B does not define `hi`, so it uses the one it inherits from A.'),
+        out(`class A { String hi() { return "A"; } }\nclass B extends A { }\n\nSystem.out.println(new B().hi());`, ['A', 'B', 'null', 'Error'], 'B does not define `hi`, so it uses the one it inherits from `A`.'),
         mc('What does `super(name)` do inside a constructor?', ['It calls the parent class constructor', 'It creates a copy of the object', 'It calls the same constructor again', 'It deletes the parent object'], 'It must be the first statement of the child constructor.'),
         out(`class A { A() { System.out.print("A"); } }\nclass B extends A { B() { System.out.print("B"); } }\n\nnew B();`, ['AB', 'BA', 'B', 'A'], 'Before the child constructor runs, the parent part is built.'),
         mc('What is `@Override` for?', ['It marks the method as overriding a parent one, and the compiler checks it', 'It creates a new method', 'It makes the method static', 'It stops the method being inherited'], 'If the signature matches no parent method, the code does not compile.'),
@@ -609,7 +610,7 @@
         mc('If `Shape` is abstract, what happens with `Shape s = new Shape();`?', ['It does not compile: an abstract class cannot be instantiated', 'It creates an empty shape', 'It throws an exception at run time', 'It creates an object of the first subclass'], 'You can only create objects of its concrete subclasses.'),
         mc('What can an abstract class have that an interface cannot?', ['Instance attributes and constructors', 'Public methods', 'Constants', 'Default methods'], 'Interfaces do not hold per-object state.'),
         out(`interface Greeting {\n    default String hello() { return "hello"; }\n}\nclass G implements Greeting { }\n\nSystem.out.println(new G().hello());`, ['hello', 'null', 'Compile error', 'G'], '`default` methods give an implementation the class inherits without writing anything.'),
-        out(`interface Shape { double area(); }\n\nclass Square implements Shape {\n    double side;\n    Square(double side) { this.side = side; }\n    public double area() { return side * side; }\n}\nclass Rectangle implements Shape {\n    double b, h;\n    Rectangle(double b, double h) { this.b = b; this.h = h; }\n    public double area() { return b * h; }\n}\n\ndouble total = 0;\nfor (Shape s : List.of(new Square(3), new Rectangle(2, 5))) {\n    total += s.area();\n}\nSystem.out.println(total);`, ['19.0', '19', '14.0', 'Error'], 'Each object uses its own `area()`: 3 × 3 = 9 and 2 × 5 = 10. They are `double`, so 19.0 is printed.'),
+        out(`interface Shape { double area(); }\n\nclass Square implements Shape {\n    double side;\n    Square(double side) { this.side = side; }\n    public double area() { return side * side; }\n}\nclass Rectangle implements Shape {\n    double b, h;\n    Rectangle(double b, double h) { this.b = b; this.h = h; }\n    public double area() { return b * h; }\n}\n\ndouble total = 0;\nfor (Shape s : List.of(new Square(3), new Rectangle(2, 5))) {\n    total += s.area();\n}\nSystem.out.println(total);`, ['19.0', '19', '14.0', 'Error'], 'Each object uses its own `area()`: 3 × 3 = 9 and 2 × 5 = 10. They are `double`, so `19.0` is printed.'),
       ],
     },
     // ───────────── Day 17 ─────────────
@@ -722,7 +723,7 @@
         out(`LocalDate d = LocalDate.of(2024, 5, 9);\nSystem.out.println(d.getMonthValue());`, ['5', '9', 'MAY', '2024'], '`getMonthValue()` gives the month number; `getMonth()` would give MAY.'),
         fill(`DateTimeFormatter f = DateTimeFormatter.___("dd/MM/yyyy");`, ['ofPattern', 'format', 'pattern', 'of'], '`ofPattern` creates a formatter from a pattern.'),
         out(`LocalDate d = LocalDate.of(2024, 3, 1);\nd.plusDays(5);\nSystem.out.println(d);`, ['2024-03-01', '2024-03-06', '2024-03-05', 'Error'], 'Dates are immutable: `plusDays` returns another date that is not stored here.'),
-        out(`long n = ChronoUnit.DAYS.between(\n    LocalDate.of(2024, 1, 1),\n    LocalDate.of(2024, 1, 11));\nSystem.out.println(n);`, ['10', '11', '1', 'Error'], 'From 1 to 11 January there are 10 days: the first counts and the last does not.'),
+        out(`long n = ChronoUnit.DAYS.between(\n    LocalDate.of(2024, 1, 1),\n    LocalDate.of(2024, 1, 11));\nSystem.out.println(n);`, ['10', '11', '1', 'Error'], 'From 1 to 11 January there are `10` days: the first counts and the last does not.'),
         out(`LocalDate d = LocalDate.of(2024, 1, 31);\nSystem.out.println(d.plusMonths(1));`, ['2024-02-29', '2024-02-31', '2024-03-02', '2024-03-01'], '31 February does not exist, so it is adjusted to the last day of the month. 2024 is a leap year: 29.'),
         out(`LocalDate start = LocalDate.of(2025, 12, 30);\nLocalDate end = start.plusDays(5);\nDateTimeFormatter f = DateTimeFormatter.ofPattern("dd/MM/yyyy");\nSystem.out.println(end.format(f) + " " + end.getYear());`, ['04/01/2026 2026', '35/12/2025 2025', '04/01/2026 2025', '01/04/2026 2026'], 'Five days after 30 December is 4 January of the next year. The pattern puts the day first.'),
       ],
@@ -833,7 +834,7 @@
         out(`Predicate<String> isLong = s -> s.length() > 4;\nSystem.out.println(isLong.test("Java") + " " + isLong.test("Python"));`, ['false true', 'true true', 'true false', 'false false'], '"Java" has 4 letters (not more than 4) and "Python" has 6.'),
         fill(`List.of("a", "b").forEach(System.out___println);`, ['::', '.', '->', ':'], '`System.out::println` is a reference to the `println` method of the `System.out` object.'),
         mc('Which interface takes nothing and returns a value?', ['Supplier<T>', 'Consumer<T>', 'Predicate<T>', 'Function<T, R>'], '`Supplier` has the `get()` method. `Consumer` does exactly the opposite: it takes and returns nothing.'),
-        out(`BiFunction<Integer, Integer, Integer> power = (b, e) -> (int) Math.pow(b, e);\nSystem.out.println(power.apply(2, 5));`, ['32', '10', '25', '7'], '`BiFunction` takes two arguments: 2 to the power of 5 is 32.'),
+        out(`BiFunction<Integer, Integer, Integer> power = (b, e) -> (int) Math.pow(b, e);\nSystem.out.println(power.apply(2, 5));`, ['32', '10', '25', '7'], '`BiFunction` takes two arguments: 2 to the power of 5 is `32`.'),
         mc('Why does `int total = 0; list.forEach(x -> total += x);` not compile?', ['Lambdas can only use effectively final local variables', 'forEach does not accept lambdas', 'total should be a long', 'A return is missing'], 'To add up, use a stream: `list.stream().mapToInt(Integer::intValue).sum()`.'),
         out(`Function<Integer, Integer> add3 = x -> x + 3;\nFunction<Integer, Integer> twice = x -> x * 2;\nSystem.out.println(add3.andThen(twice).apply(4) + " " + add3.compose(twice).apply(4));`, ['14 11', '11 14', '14 14', '25'], '`andThen` adds first and doubles after: (4 + 3) * 2 = 14. `compose` doubles first: 4 * 2 + 3 = 11.'),
       ],
@@ -867,7 +868,7 @@
       x: [
         mc('What does `filter` do in a stream?', ['Keeps the items that meet a condition', 'Transforms each item', 'Sorts the items', 'Adds up the items'], 'To transform you use `map`.'),
         out(`List<Integer> r = List.of(1, 2, 3, 4).stream()\n    .map(n -> n * n)\n    .toList();\nSystem.out.println(r);`, ['[1, 4, 9, 16]', '[1, 2, 3, 4]', '[2, 4, 6, 8]', '30'], '`map` squares each number and `toList` collects the result.'),
-        out(`long n = Stream.of("ana", "luis", "eva", "leo")\n    .filter(s -> s.length() == 3)\n    .count();\nSystem.out.println(n);`, ['3', '4', '1', '2'], 'Only "luis" has more than 3 letters.'),
+        out(`long n = Stream.of("ana", "luis", "eva", "leo")\n    .filter(s -> s.length() == 3)\n    .count();\nSystem.out.println(n);`, ['3', '4', '1', '2'], 'Only "luis" has more than `3` letters.'),
         fill(`int total = List.of(5, 10, 15).stream()\n    .mapToInt(Integer::intValue)\n    .___();`, ['sum', 'total', 'add', 'reduce'], '`mapToInt` gives an `IntStream`, which has `sum()`. `reduce` would work too, but it needs arguments.'),
         out(`String s = Stream.of("a", "b", "c").collect(Collectors.joining("-"));\nSystem.out.println(s);`, ['a-b-c', 'abc', '[a, b, c]', 'a-b-c-'], '`joining` puts the separator only between items, not at the end.'),
         mc('What happens to a stream that only has intermediate operations, with no terminal one?', ['Nothing runs: intermediate operations are lazy', 'It runs anyway', 'It throws an exception', 'It returns null'], 'The work starts when the terminal operation arrives.'),
@@ -940,7 +941,7 @@
       ],
       x: [
         mc('What is an enum?', ['A type with a fixed set of values', 'A list that can grow', 'A kind of number', 'An interface'], 'The compiler only accepts the declared values.'),
-        out(`enum Color { RED, GREEN, BLUE }\nSystem.out.println(Color.BLUE.ordinal());`, ['2', '3', '1', 'BLUE'], '`ordinal()` starts at 0: RED is 0, GREEN 1 and BLUE 2.'),
+        out(`enum Color { RED, GREEN, BLUE }\nSystem.out.println(Color.BLUE.ordinal());`, ['2', '3', '1', 'BLUE'], '`ordinal()` starts at 0: RED is 0, GREEN 1 and BLUE `2`.'),
         out(`enum Color { RED, GREEN, BLUE }\nSystem.out.println(Color.values().length + " " + Color.valueOf("GREEN"));`, ['3 GREEN', '2 GREEN', '3 1', 'Error'], '`values()` has 3 items and `valueOf` turns the text into the enum value, which prints as its name.'),
         fill(`String type = switch (day) {\n    case SATURDAY, SUNDAY ___ "weekend";\n    default -> "weekday";\n};`, ['->', ':', '=>', '='], 'The modern switch uses arrows `->`. `=>` is JavaScript.'),
         out(`int month = 2;\nint days = switch (month) {\n    case 2 -> 28;\n    case 4, 6, 9, 11 -> 30;\n    default -> 31;\n};\nSystem.out.println(days);`, ['28', '30', '31', 'Error'], 'Month 2 goes into the first branch, and with arrows there is no fall-through to the others.'),
@@ -983,7 +984,7 @@
         mc('What is `synchronized` for?', ['So only one thread at a time runs that method or block', 'To make the code faster', 'To create a new thread', 'To synchronise the system clock'], 'The other threads wait until the first one leaves.'),
         ord('Create a pool with 4 threads', ['ExecutorService', 'pool', '=', 'Executors', '.', 'newFixedThreadPool', '(', '4', ')', ';'], ['new', 'Thread'], 'Pools are created with the factory methods of `Executors`.'),
         mc('What does `future.get()` do?', ['Waits for the task to finish and returns its result', 'Cancels the task', 'Starts the task', 'Always returns null'], 'If the task threw an exception, `get()` rethrows it wrapped in an `ExecutionException`.'),
-        out(`ExecutorService pool = Executors.newFixedThreadPool(3);\nList<Future<Integer>> futures = new ArrayList<>();\nfor (int i = 1; i <= 3; i++) {\n    int n = i;\n    futures.add(pool.submit(() -> n * n));\n}\nint total = 0;\nfor (Future<Integer> f : futures) total += f.get();\npool.shutdown();\nSystem.out.println(total);`, ['14', '6', '36', '9'], 'The tasks work out 1, 4 and 9 in parallel, but `get()` waits for each one: 1 + 4 + 9 = 14. `int n = i` is needed because the lambda can only use effectively final variables.'),
+        out(`ExecutorService pool = Executors.newFixedThreadPool(3);\nList<Future<Integer>> futures = new ArrayList<>();\nfor (int i = 1; i <= 3; i++) {\n    int n = i;\n    futures.add(pool.submit(() -> n * n));\n}\nint total = 0;\nfor (Future<Integer> f : futures) total += f.get();\npool.shutdown();\nSystem.out.println(total);`, ['14', '6', '36', '9'], 'The tasks work out 1, 4 and 9 in parallel, but `get()` waits for each one: 1 + 4 + 9 = `14`. `int n = i` is needed because the lambda can only use effectively final variables.'),
       ],
     },
     // ───────────── Day 27 ─────────────

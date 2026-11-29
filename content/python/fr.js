@@ -1,4 +1,5 @@
 /* Python · Français */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('python', 'fr', {
   tag: 'De ton premier print() à une boutique avec base de données, API et tests : quatre semaines, avec un projet à la fin de chacune.',
   days: [
@@ -33,7 +34,7 @@
       x: [
         mc('Quelle fonction affiche du texte à l’écran en Python ?', ['print()', 'echo()', 'console.log()', 'printf()'], '`print()` écrit sur la sortie standard. `console.log()` appartient à JavaScript.'),
         mc('Comment écrit-on un commentaire en Python ?', ['# commentaire', '// commentaire', '/* commentaire */', '-- commentaire'], 'Tout ce qui suit `#` sur une ligne est un commentaire.'),
-        out(`print(2 ** 3)`, ['8', '6', '9', '23'], '`**` est l’opérateur de puissance : 2 puissance 3 vaut 8.'),
+        out(`print(2 ** 3)`, ['8', '6', '9', '23'], '`**` est l’opérateur de puissance : 2 puissance 3 vaut `8`.'),
         mc('Qu’est-ce qui délimite les blocs de code en Python ?', ['L’indentation', 'Les accolades { }', 'Les mots begin et end', 'Les points-virgules'], 'Python utilise l’indentation ; si elle n’est pas alignée, il lève `IndentationError`.'),
         out(`print(type("7"))`, ["<class 'str'>", "<class 'int'>", "<class 'float'>"], 'Les guillemets transforment le 7 en texte, un `str`.'),
         ord('Écris le code qui affiche Bonjour, le monde', ['print', '(', '"Bonjour, le monde"', ')'], ['echo', '{'], 'On appelle `print` avec le texte entre guillemets à l’intérieur des parenthèses.'),
@@ -117,11 +118,11 @@
       ],
       x: [
         out(`print(7 // 2)`, ['3', '3.5', '4', '1'], '`//` est la division entière : elle supprime les décimales.'),
-        out(`print(10 % 3)`, ['1', '3', '0', '3.33'], '`%` renvoie le reste : 3 va trois fois dans 10 et il reste 1.'),
+        out(`print(10 % 3)`, ['1', '3', '0', '3.33'], '`%` renvoie le reste : 3 va trois fois dans 10 et il reste `1`.'),
         out(`print(6 / 2)`, ['3.0', '3', '2', 'Erreur'], 'La division avec `/` renvoie toujours un `float`, même si le résultat tombe juste.'),
         mc('Quel opérateur vérifie si deux valeurs sont égales ?', ['==', '=', '===', 'equals'], '`=` affecte une valeur ; `==` compare. `===` n’existe pas en Python.'),
         out(`print(5 > 3 and 2 > 4)`, ['False', 'True', 'None', 'Erreur'], '`and` n’est vrai que si les deux conditions le sont, et 2 > 4 est faux.'),
-        out(`x = 10\nx += 5\nx *= 2\nprint(x)`, ['30', '25', '20', '15'], 'D’abord 10 + 5 = 15, puis 15 * 2 = 30.'),
+        out(`x = 10\nx += 5\nx *= 2\nprint(x)`, ['30', '25', '20', '15'], 'D’abord 10 + 5 = 15, puis 15 * 2 = `30`.'),
         fill(`n = 17\nest_pair = n ___ 2 == 0\nprint(est_pair)  # False`, ['%', '//', '/', '**'], 'Un nombre est pair quand le reste de sa division par 2 vaut 0, et le reste se calcule avec `%`.', 'Complète le code pour vérifier si n est pair'),
         out(`print(2 + 3 * 4 ** 2 // 10, not 3 == 3 or 1 < 2)`, ['6 True', '8 True', '6 False', '20 True'], '4 ** 2 = 16, 3 * 16 = 48, 48 // 10 = 4 et 2 + 4 = 6. `not 3 == 3` vaut False, mais `or 1 < 2` donne True.'),
       ],
@@ -236,9 +237,9 @@
         out(`n = 0\nwhile n < 3:\n    n += 1\nprint(n)`, ['3', '2', '4', '0'], 'La boucle se répète tant que `n < 3`. Quand `n` vaut 3, la condition échoue et 3 est affiché.'),
         mc('Que fait `break` dans une boucle ?', ['Il quitte la boucle immédiatement', 'Il passe au tour suivant', 'Il termine tout le programme', 'Il relance la boucle'], '`break` arrête la boucle. Pour sauter seulement le tour en cours, utilise `continue`.'),
         out(`for c in "salut":\n    if c == "l":\n        continue\n    print(c, end="")`, ['saut', 'salut', 'sa', 'l'], '`continue` saute le "l". `end=""` évite le saut de ligne, donc tout s’affiche collé.'),
-        out(`total = 0\nfor n in range(1, 5):\n    total += n\nprint(total)`, ['10', '15', '4', '5'], 'On additionne 1 + 2 + 3 + 4 = 10 ; `range(1, 5)` n’inclut pas 5.'),
+        out(`total = 0\nfor n in range(1, 5):\n    total += n\nprint(total)`, ['10', '15', '4', '5'], 'On additionne 1 + 2 + 3 + 4 = `10` ; `range(1, 5)` n’inclut pas 5.'),
         typ('Parcours la position et le nom en même temps', `noms = ["Ana", "Luis"]\nfor i, nom in ___(noms):\n    print(i, nom)`, 'enumerate', '`enumerate()` renvoie des paires (indice, élément) à chaque tour.'),
-        out(`total = 0\nfor i in range(1, 4):\n    for j in range(i):\n        total += j\nprint(total)`, ['4', '6', '10', '3'], 'Avec i = 1 on ajoute 0 ; avec i = 2, 0 + 1 ; avec i = 3, 0 + 1 + 2. Au total 0 + 1 + 3 = 4.'),
+        out(`total = 0\nfor i in range(1, 4):\n    for j in range(i):\n        total += j\nprint(total)`, ['4', '6', '10', '3'], 'Avec i = 1 on ajoute 0 ; avec i = 2, 0 + 1 ; avec i = 3, 0 + 1 + 2. Au total 0 + 1 + 3 = `4`.'),
       ],
     },
     // ───────────── Jour 7 ─────────────
@@ -428,12 +429,12 @@
       ],
       x: [
         fill(`___ saluer(nom):\n    return "Bonjour " + nom`, ['def', 'function', 'fun', 'func'], 'En Python, les fonctions se définissent avec `def`.'),
-        out(`def double(n):\n    return n * 2\n\nprint(double(4))`, ['8', '44', 'n * 2', 'None'], 'La fonction renvoie 4 * 2, soit 8.'),
+        out(`def double(n):\n    return n * 2\n\nprint(double(4))`, ['8', '44', 'n * 2', 'None'], 'La fonction renvoie 4 * 2, soit `8`.'),
         typ('Complète la fonction pour qu’elle renvoie l’aire du triangle', `def aire(base, hauteur):\n    ___ base * hauteur / 2`, 'return', '`return` renvoie le résultat à celui qui a appelé la fonction.'),
         out(`def f(a, b=10):\n    return a + b\n\nprint(f(5))`, ['15', '5', 'Erreur', '510'], 'Comme on ne passe pas `b`, il prend sa valeur par défaut, 10.'),
         out(`def f():\n    print("salut")\n\nr = f()\nprint(r)`, ['salut\nNone', 'salut', 'None', 'Erreur'], '`f()` affiche "salut" mais n’a pas de `return`, donc elle renvoie `None`.'),
         out(`def somme(*nums):\n    return sum(nums)\n\nprint(somme(1, 2, 3))`, ['6', '(1, 2, 3)', '123', 'Erreur'], '`*nums` regroupe les arguments dans un tuple et `sum()` les additionne.'),
-        out(`def f(a, b=2, c=3):\n    return a * b + c\n\nprint(f(1, c=10))`, ['12', '13', '5', 'Erreur'], '`b` garde sa valeur par défaut (2) et `c` vaut 10 : 1 * 2 + 10 = 12.'),
+        out(`def f(a, b=2, c=3):\n    return a * b + c\n\nprint(f(1, c=10))`, ['12', '13', '5', 'Erreur'], '`b` garde sa valeur par défaut (2) et `c` vaut 10 : 1 * 2 + 10 = `12`.'),
         out(`def bilan(*notes, minimum=5):\n    admis = 0\n    for n in notes:\n        if n >= minimum:\n            admis += 1\n    return admis, len(notes)\n\na, t = bilan(4, 7, 5, 9, minimum=6)\nprint(f"{a}/{t}")`, ['2/4', '3/4', '2/5', '3/5'], '`*notes` récupère (4, 7, 5, 9) et `minimum` vaut 6 : seuls 7 et 9 passent. La fonction renvoie un tuple qui est déballé.'),
       ],
     },
@@ -544,7 +545,7 @@
           code: `from carnet import chercher, ajouter\n\nclients = []\nwhile True:\n    option = input("1 Chercher · 2 Ajouter · 3 Fidèles · 0 Quitter : ")\n    if option == "0":\n        break\n    elif option == "1":\n        c = chercher(clients, input("Nom : "))\n        print(c if c else "Absent du carnet")\n    elif option == "2":\n        ok = ajouter(clients, input("Nom : "), input("Téléphone : "))\n        print("Enregistré" if ok else "Existe déjà")\n    elif option == "3":\n        print([c["nom"] for c in clients if c["achats"] >= 5])` },
       ],
       x: [
-        out(`c = {"nom": "Aiko", "achats": 7}\nprint(c["achats"] + 1)`, ['8', '71', '7', 'Error'], '`c["achats"]` est l’entier 7 ; en ajoutant 1, on obtient 8.'),
+        out(`c = {"nom": "Aiko", "achats": 7}\nprint(c["achats"] + 1)`, ['8', '71', '7', 'Error'], '`c["achats"]` est l’entier 7 ; en ajoutant 1, on obtient `8`.'),
         out(`clients = [{"n": "Ana"}, {"n": "Leo"}]\nprint(clients[1]["n"])`, ['Leo', 'Ana', '{"n": "Leo"}', 'Error'], '`clients[1]` est le deuxième dictionnaire et `["n"]` lit son nom.'),
         fill(`clients.___({"nom": "Eva", "achats": 0})`, ['append', 'add', 'insert', 'push'], '`append()` ajoute un élément à la fin d’une liste. `add()` appartient aux sets et `push()` n’existe pas en Python.'),
         out(`def total_achats(clients):\n    return sum(c["achats"] for c in clients)\n\nprint(total_achats([{"achats": 2}, {"achats": 5}]))`, ['7', '25', '[2, 5]', 'Error'], 'L’expression parcourt les clients, prend leurs achats et `sum()` les additionne : 2 + 5.'),
@@ -589,10 +590,10 @@
         mc('Quelle erreur produit `"5" + 5` ?', ['TypeError', 'ValueError', 'NameError', 'Aucune'], 'On ne peut pas additionner un `str` et un `int` ; convertis l’un des deux d’abord.'),
         mc('Quelle erreur produit `int("salut")` ?', ['ValueError', 'TypeError', 'NameError', 'SyntaxError'], 'Le type est bon (un texte), mais sa valeur ne peut pas devenir un nombre.'),
         fill(`___:\n    x = 1 / 0\nexcept ZeroDivisionError:\n    print("erreur")`, ['try', 'do', 'catch', 'test'], 'Le bloc qui peut échouer va dans `try`.'),
-        out(`try:\n    n = int("abc")\nexcept ValueError:\n    n = -1\nprint(n)`, ['-1', 'abc', '0', 'Erreur'], 'La conversion échoue, `ValueError` est capturée et -1 est affecté.'),
+        out(`try:\n    n = int("abc")\nexcept ValueError:\n    n = -1\nprint(n)`, ['-1', 'abc', '0', 'Erreur'], 'La conversion échoue, `ValueError` est capturée et `-1` est affecté.'),
         out(`try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print("erreur")\nfinally:\n    print("fin")`, ['erreur\nfin', 'fin', 'erreur', 'inf\nfin'], 'Diviser par zéro lève `ZeroDivisionError`, qui est capturée. `finally` s’exécute toujours.'),
         fill(`def diviser(a, b):\n    if b == 0:\n        ___ ValueError("b ne peut pas valoir 0")\n    return a / b`, ['raise', 'throw', 'except', 'error'], 'En Python, les exceptions se lèvent avec `raise`. `throw` appartient à Java et JavaScript.'),
-        out(`def convertir(valeurs):\n    total = 0\n    for v in valeurs:\n        try:\n            total += int(v)\n        except ValueError:\n            total -= 1\n        finally:\n            total += 10\n    return total\n\nprint(convertir(["5", "a", "2"]))`, ['36', '6', '26', '37'], '"5" ajoute 5, "a" retire 1 et "2" ajoute 2, et `finally` ajoute 10 à chaque tour : 5 - 1 + 2 + 30 = 36.'),
+        out(`def convertir(valeurs):\n    total = 0\n    for v in valeurs:\n        try:\n            total += int(v)\n        except ValueError:\n            total -= 1\n        finally:\n            total += 10\n    return total\n\nprint(convertir(["5", "a", "2"]))`, ['36', '6', '26', '37'], '"5" ajoute 5, "a" retire 1 et "2" ajoute 2, et `finally` ajoute 10 à chaque tour : 5 - 1 + 2 + 30 = `36`.'),
       ],
     },
     // ───────────── Jour 16 ─────────────
@@ -664,7 +665,7 @@
         fill(`from datetime ___ datetime\nprint(datetime.now())`, ['import', 'include', 'use', 'from'], '`from module import nom` importe un nom précis du module.'),
         out(`from datetime import date\nd = date(2024, 5, 9)\nprint(d.year)`, ['2024', '5', '9', '2024-05-09'], '`year` est l’attribut qui contient l’année.'),
         out(`from datetime import date\nd = date(2024, 5, 9)\nprint(d.strftime("%d/%m/%Y"))`, ['09/05/2024', '2024/05/09', '9/5/2024', '05/09/2024'], '`%d` est le jour sur deux chiffres, `%m` le mois et `%Y` l’année sur quatre.'),
-        out(`from datetime import date\na = date(2024, 1, 1)\nb = date(2024, 1, 31)\nprint((b - a).days)`, ['30', '31', '1', 'Erreur'], 'Soustraire deux dates donne un `timedelta` ; du 1er au 31, il y a 30 jours.'),
+        out(`from datetime import date\na = date(2024, 1, 1)\nb = date(2024, 1, 31)\nprint((b - a).days)`, ['30', '31', '1', 'Erreur'], 'Soustraire deux dates donne un `timedelta` ; du 1er au 31, il y a `30` jours.'),
         out(`from datetime import date, timedelta\nd = date(2024, 2, 28) + timedelta(days=1)\nprint(d)`, ['2024-02-29', '2024-03-01', '2024-02-28', 'Erreur'], '2024 est bissextile, donc le 28 février est suivi du 29.'),
         mc('Que fait `datetime.strptime("10/03/2024", "%d/%m/%Y")` ?', ['Il transforme le texte en objet datetime', 'Il transforme une date en texte', 'Il renvoie la date du jour', 'Il calcule l’écart en jours'], 'strptime vient de « string parse time » : du texte vers la date. `strftime` fait l’inverse.'),
         typ('Ajoute deux semaines à la date', `from datetime import date, timedelta\nnouvelle = date(2025, 1, 1) + timedelta(___=2)`, 'weeks', '`timedelta` accepte `days`, `weeks`, `hours`, `minutes` et `seconds`.'),
@@ -742,13 +743,13 @@
       ],
       x: [
         mc('Qu’est-ce qu’une fonction d’ordre supérieur ?', ['Une fonction qui reçoit ou renvoie d’autres fonctions', 'Une fonction définie dans une classe', 'Une fonction avec plus de trois paramètres', 'Une fonction qui s’exécute plus vite'], '`map`, `filter` et `sorted(key=...)` en sont des exemples : ils reçoivent une fonction en argument.'),
-        out(`carre = lambda x: x ** 2\nprint(carre(3))`, ['9', '6', '27', '8'], '`**` est la puissance : 3 au carré vaut 9.'),
+        out(`carre = lambda x: x ** 2\nprint(carre(3))`, ['9', '6', '27', '8'], '`**` est la puissance : 3 au carré vaut `9`.'),
         fill(`double = ___ x: x * 2\nprint(double(5))  # 10`, ['lambda', 'def', 'fn', 'func'], 'Les fonctions anonymes d’une ligne se créent avec `lambda`.'),
         out(`print(list(map(lambda n: n + 1, [1, 2, 3])))`, ['[2, 3, 4]', '[1, 2, 3]', '6', '<map object>'], '`map` applique la fonction à chaque élément et `list()` affiche le résultat.'),
         out(`print(list(filter(lambda n: n > 2, [1, 2, 3, 4])))`, ['[3, 4]', '[1, 2]', '[False, False, True, True]', '2'], '`filter` garde les éléments pour lesquels la fonction renvoie `True`.'),
         out(`def multiplicateur(n):\n    def f(x):\n        return x * n\n    return f\n\ntriple = multiplicateur(3)\nprint(triple(5))`, ['15', '8', '3', 'Erreur'], '`f` est une closure : elle se souvient de la valeur de `n` même si `multiplicateur` est déjà terminée.'),
         out(`def crier(f):\n    def enveloppe():\n        return f().upper()\n    return enveloppe\n\n@crier\ndef salutation():\n    return "bonjour"\n\nprint(salutation())`, ['BONJOUR', 'bonjour', 'enveloppe', 'Erreur'], '`@crier` remplace `salutation` par `enveloppe`, qui met le résultat en majuscules.'),
-        out(`from functools import reduce\nnums = [3, 8, 1, 6]\nr = reduce(lambda a, b: a + b, map(lambda n: n * 10, filter(lambda n: n > 2, nums)))\nprint(r)`, ['170', '180', '17', '[30, 80, 60]'], '`filter` garde 3, 8 et 6 ; `map` les multiplie par 10 et `reduce` les additionne : 30 + 80 + 60 = 170.'),
+        out(`from functools import reduce\nnums = [3, 8, 1, 6]\nr = reduce(lambda a, b: a + b, map(lambda n: n * 10, filter(lambda n: n > 2, nums)))\nprint(r)`, ['170', '180', '17', '[30, 80, 60]'], '`filter` garde 3, 8 et 6 ; `map` les multiplie par 10 et `reduce` les additionne : 30 + 80 + 60 = `170`.'),
       ],
     },
     // ───────────── Jour 20 ─────────────
@@ -815,7 +816,7 @@
       ],
       x: [
         mc('Que fait `with open("ventes.csv") as f:` à la fin du bloc ?', ['Il ferme le fichier, même s’il y a eu une erreur', 'Il supprime le fichier', 'Il enregistre une copie du fichier', 'Rien : il faut le fermer soi-même avec close()'], '`with` ferme le fichier en sortant du bloc, même si une exception est levée à l’intérieur.'),
-        out(`try:\n    montant = float("abc")\nexcept ValueError:\n    montant = 0\nprint(montant)`, ['0', 'abc', 'ValueError', '0.0'], '`float("abc")` lève `ValueError` ; le `except` l’attrape et affecte l’entier 0.'),
+        out(`try:\n    montant = float("abc")\nexcept ValueError:\n    montant = 0\nprint(montant)`, ['0', 'abc', 'ValueError', '0.0'], '`float("abc")` lève `ValueError` ; le `except` l’attrape et affecte l’entier `0`.'),
         fill(`from datetime import datetime\nd = datetime.___("2026-03-15", "%Y-%m-%d")\nprint(d.month)  # 3`, ['strptime', 'strftime', 'parse', 'fromtext'], '`strptime` lit un texte et le transforme en date (p comme parse). `strftime` fait l’inverse.'),
         out(`from datetime import datetime\nd = datetime(2026, 4, 9)\nprint(d.strftime("%Y-%m"))`, ['2026-04', '2026-4', '04-2026', '2026-04-09'], '`%m` écrit toujours le mois sur deux chiffres, et le format ne demande que l’année et le mois.'),
         out(`totaux = {}\nfor p in ["graines", "foin", "graines"]:\n    totaux[p] = totaux.get(p, 0) + 1\nprint(totaux)`, ["{'graines': 2, 'foin': 1}", "{'graines': 1, 'foin': 1}", "{'foin': 1, 'graines': 2}", 'KeyError'], '`get(p, 0)` donne 0 la première fois, donc pas de `KeyError`. Le dictionnaire garde les clés dans l’ordre où elles apparaissent.'),
@@ -858,7 +859,7 @@
         out(`class A:\n    def salut(self):\n        return "A"\n\nclass B(A):\n    def salut(self):\n        return "B" + super().salut()\n\nprint(B().salut())`, ['BA', 'B', 'A', 'AB'], 'B renvoie "B" et y ajoute ce que renvoie la méthode du parent, "A".'),
         out(`class Compteur:\n    total = 0\n\n    def __init__(self):\n        Compteur.total += 1\n\nCompteur()\nCompteur()\nprint(Compteur.total)`, ['2', '0', '1', 'Erreur'], '`total` est un attribut de classe, partagé par toutes les instances, et deux ont été créées.'),
         mc('Quelle méthode définit le texte affiché par `print(objet)` ?', ['__str__', '__print__', 'toString', '__text__'], '`__str__` renvoie la représentation lisible de l’objet.'),
-        out(`class Compte:\n    def __init__(self, solde=0):\n        self.solde = solde\n\n    def deposer(self, x):\n        self.solde += x\n        return self\n\nc = Compte(10).deposer(5).deposer(20)\nprint(c.solde)`, ['35', '10', '25', 'Erreur'], 'Chaque `deposer` renvoie `self`, donc les appels s’enchaînent sur le même objet : 10 + 5 + 20 = 35.'),
+        out(`class Compte:\n    def __init__(self, solde=0):\n        self.solde = solde\n\n    def deposer(self, x):\n        self.solde += x\n        return self\n\nc = Compte(10).deposer(5).deposer(20)\nprint(c.solde)`, ['35', '10', '25', 'Erreur'], 'Chaque `deposer` renvoie `self`, donc les appels s’enchaînent sur le même objet : 10 + 5 + 20 = `35`.'),
       ],
     },
     // ───────────── Jour 23 ─────────────
