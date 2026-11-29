@@ -97,3 +97,17 @@ test('los disfraces no repiten nombre en ningún idioma', () => {
     assert.deepEqual(dup, [], `${l}: nombres repetidos`);
   }
 });
+
+test('dos personas casi nunca reciben el mismo ejercicio generado (para que no se copien)', () => {
+  const k = e => e.t + '|' + e.c + '|' + e.q + '|' + JSON.stringify(e.a || e.o?.[0]);
+  for (const c of COURSES) for (const day of [1, 10, 30]) {
+    const rnd = seeded(day * 7 + c.length);
+    let hit = 0;
+    for (let i = 0; i < 600; i++) {
+      const a = new Set(G.generate(c, day, 6, rnd).map(k));
+      if (G.generate(c, day, 6, rnd).some(e => a.has(k(e)))) hit++;
+    }
+    // Hoy sale entre un 1 % y un 3 %; más de un 6 % es que alguna familia ha perdido variedad.
+    assert.ok(hit / 600 < 0.06, `${c} día ${day}: el ${(hit / 6).toFixed(1)} % de las parejas comparte un ejercicio`);
+  }
+});

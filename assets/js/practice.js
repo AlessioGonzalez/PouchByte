@@ -77,9 +77,16 @@
   for (const c in UNLOCK_ID) { UNLOCK[c] = {}; for (const f in UNLOCK_ID[c]) UNLOCK[c][f] = ORDER[c].indexOf(UNLOCK_ID[c][f]) + 1; }
 
   const TEXTS = ['Kibi', 'Nibble', 'bits', 'byte', 'OK', 'Kibi 2.0', 'debug', 'code', 'A1', 'x = 5', 'loop', 'Game over', 'Level up!',
-    'v1.0.3', '3 + 4', 'Error 404', 'Hi, Kibi', 'Score: 100', 'ON', 'OFF', 'Ready', 'Bot-7', 'Unit 42', '#1', '50%', 'start', 'stop', 'pause'];
-  const WORDS = ['kibi', 'nibble', 'pixel', 'robot', 'laser', 'radio', 'metal', 'piano', 'delta', 'orbit'];
-  const VARS = ['x', 'y', 'total', 'score', 'level', 'count', 'points', 'speed'];
+    'v1.0.3', '3 + 4', 'Error 404', 'Hi, Kibi', 'Score: 100', 'ON', 'OFF', 'Ready', 'Bot-7', 'Unit 42', '#1', '50%', 'start', 'stop', 'pause',
+    'Hello', 'Bye!', 'Go, Kibi!', 'Seeds: 12', 'Day 7', 'Ping', 'Pong', 'Turbo', 'Save', 'Load', 'Retry', 'Done!', 'Level 3', 'XP +5', 'Kibi says hi',
+    'Ready? Go!', 'Lap 2', 'Coins: 30', 'Map A', 'Zone 51', 'Mode: easy', 'Mode: hard', 'Tick', 'Tock', 'Nibble 4', 'Byte 8', 'Hex FF', 'Port 80',
+    'Run!', 'Jump', 'Dash', 'Boss', 'Win', 'Lose', 'Draw', 'Next', 'Back', 'Menu', 'Exit', 'Hi there', 'Night mode', 'Sun', 'Moon', 'Star 5',
+    'Seed 99', 'Team B', 'Room 12', 'Hall C', 'Wave 3', 'Round 9', 'Gate 7', 'Box 21', 'Note: hi', 'Tip: save', 'Kibi v3', 'Fix 1', 'Test 2'];
+  const WORDS = ['kibi', 'nibble', 'pixel', 'robot', 'laser', 'radio', 'metal', 'piano', 'delta', 'orbit', 'seeds', 'cloud', 'stone', 'tiger', 'lemon',
+    'mango', 'river', 'comet', 'eagle', 'frost', 'grape', 'honey', 'jelly', 'koala', 'lunar', 'magic', 'night', 'ocean', 'panda', 'quest', 'rocket',
+    'solar', 'tower', 'ultra', 'vivid', 'water', 'zebra', 'apple', 'bread', 'candy'];
+  const VARS = ['x', 'y', 'total', 'score', 'level', 'count', 'points', 'speed', 'coins', 'stars', 'steps', 'hits', 'bonus', 'seeds', 'lives', 'gems',
+    'width', 'height', 'price', 'age', 'turns', 'laps'];
 
   /* ---------- utilidades ---------- */
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -120,7 +127,8 @@
     const F = {
       // Escribir la instrucción que muestra un texto.
       print() {
-        const s = pick(TEXTS);
+        // Un texto de la lista o una palabra con un número: muchas combinaciones, para que no coincida entre personas.
+        const s = rnd() < 0.5 ? pick(TEXTS) : `${pick(WORDS)} ${ri(2, 99)}`;
         const a = {
           python: [`print("${s}")`, `print('${s}')`],
           javascript: [`console.log("${s}");`, `console.log('${s}');`],
@@ -161,7 +169,7 @@
       },
       // Repetir texto con * (solo Python).
       strmul() {
-        const [w, n] = [pick(['ja', 'ok', 'na', 'bit', 'go']), ri(2, 4)], r = w.repeat(n);
+        const [w, n] = [pick(['ja', 'ok', 'na', 'bit', 'go', 'yo', 'hey', 'la', 'beep', 'pi', 'ha', 'zz', 'ab', 'xo', 'up', 'no', 'si', 'bo', 'ki', 'mu', 'ta', 'ze', 'ro', 'do', 're', 'mi', 'fa', 'lo', 'pa', 'tu']), ri(2, 8)], r = w.repeat(n);
         return out(Lg.show(`"${w}" * ${n}`), [r, `${w}${n}`, `${w} * ${n}`, w.repeat(n + 1)], t('gen.e.strmul', { r }));
       },
       // + entre texto y números.
@@ -267,7 +275,7 @@
       },
       // Bucles: sumas, cuentas y saltos de 2.
       loop() {
-        const n = ri(3, [7, 10, 12][tier]), step = pick(tier ? [1, 2, 3] : [1, 2]);
+        const n = ri(3, [12, 16, 20][tier]), step = pick(tier ? [1, 2, 3] : [1, 2]);
         let r = 0; for (let i = 1; i <= n; i += step) r += i;
         const body = {
           python: step === 1 ? `total = 0\nfor i in range(1, ${n + 1}):\n    total += i\nprint(total)` : `total = 0\nfor i in range(1, ${n + 1}, ${step}):\n    total += i\nprint(total)`,
@@ -280,7 +288,7 @@
       },
       // Escribir la cabecera de un bucle que se repite n veces.
       loopw() {
-        const n = ri(3, 12);
+        const n = ri(3, 40);
         const a = {
           python: [`for i in range(${n}):`],
           javascript: [`for (let i = 0; i < ${n}; i++) {`],
@@ -339,7 +347,7 @@
       },
       // Bucle con un if dentro: cuenta solo las vueltas que cumplen la condición.
       loopif() {
-        const n = ri(5, [9, 12, 15][tier]), m = pick([2, 3]);
+        const n = ri(5, [14, 18, 24][tier]), m = pick([2, 3, 4, 5]);
         let r = 0; for (let i = 1; i <= n; i++) if (i % m === 0) r++;
         const body = {
           python: `count = 0\nfor i in range(1, ${n + 1}):\n    if i % ${m} == 0:\n        count += 1\nprint(count)`,
@@ -351,7 +359,8 @@
       },
       // Escribir la línea que devuelve un resultado.
       retw() {
-        const [x, y] = pick([['a', 'b'], ['w', 'h'], ['x', 'y']]);
+        const [x, y] = pick([['a', 'b'], ['w', 'h'], ['x', 'y'], ['p', 'q'], ['n', 'm'], ['left', 'right'], ['first', 'second'], ['base', 'extra'], ['price', 'tax'],
+          ['old', 'gain'], ['top', 'bottom'], ['red', 'blue'], ['day', 'night'], ['cost', 'fee'], ['hp', 'heal'], ['k1', 'k2'], ['seeds', 'more'], ['xp', 'bonus']]);
         const a = [course === 'python' ? `return ${x} + ${y}` : `return ${x} + ${y};`];
         const re = new RegExp(`^return\\(?(${x}\\+${y}|${y}\\+${x})\\)?;?$`);
         return write(t('gen.ret', { a: x, b: y }), a, t('gen.e.ret', { code: a[0] }), re);
@@ -423,7 +432,7 @@
       },
       // Excepciones: qué se muestra cuando la función lanza un error y cuando no.
       exc() {
-        const x = rnd() < 0.5 ? -ri(1, 9) : ri(1, 9), bad = x < 0, r = bad ? 'error' : String(x * 2);
+        const x = rnd() < 0.5 ? -ri(1, 30) : ri(1, 30), bad = x < 0, r = bad ? 'error' : String(x * 2);
         const code = {
           python: `def check(x):\n    if x < 0:\n        raise ValueError("neg")\n    return x * 2\n\ntry:\n    print(check(${x}))\nexcept ValueError:\n    print("error")`,
           javascript: `function check(x) {\n  if (x < 0) throw new Error("neg");\n  return x * 2;\n}\ntry {\n  console.log(check(${x}));\n} catch (e) {\n  console.log("error");\n}`,
@@ -445,7 +454,9 @@
       },
       // Herencia: la clase hija sustituye un método y hereda el otro.
       inh() {
-        const [P, C, s1, s2] = pick([['Animal', 'Dog', 'hmm', 'woof'], ['Robot', 'Kibi', 'beep', 'nibble'], ['Shape', 'Square', 'shape', 'square']]);
+        const [P, C, s1, s2] = pick([['Animal', 'Dog', 'hmm', 'woof'], ['Robot', 'Kibi', 'beep', 'nibble'], ['Shape', 'Square', 'shape', 'square'], ['Animal', 'Cat', 'hmm', 'meow'],
+          ['Animal', 'Cow', 'hmm', 'moo'], ['Vehicle', 'Car', 'go', 'vroom'], ['Vehicle', 'Bike', 'go', 'ring'], ['Bird', 'Duck', 'tweet', 'quack'], ['Pet', 'Hamster', 'hi', 'squeak'],
+          ['Device', 'Phone', 'on', 'ring'], ['Toy', 'Drum', 'tap', 'boom'], ['Clock', 'Alarm', 'tick', 'beep'], ['Instrument', 'Guitar', 'sound', 'strum']]);
         const own = rnd() < 0.6, m = own ? 'sound' : 'kind', r = own ? s2 : 'base';
         const code = {
           python: `class ${P}:\n    def sound(self):\n        return "${s1}"\n\n    def kind(self):\n        return "base"\n\nclass ${C}(${P}):\n    def sound(self):\n        return "${s2}"\n\nx = ${C}()\nprint(x.${m}())`,
@@ -463,7 +474,7 @@
       },
       // C++: cambiar una variable a través de un puntero.
       ptr() {
-        const [a, m] = [ri(2, 9), ri(2, 4)], r = a * m;
+        const [a, m] = [ri(2, 30), ri(2, 6)], r = a * m;
         const code = `int x = ${a};\nint* p = &x;\n*p = *p * ${m};\nstd::cout << x << "\\n";`;
         return out(code, numOpts(r, [a, m]), t('gen.e.ptr', { r }));
       },

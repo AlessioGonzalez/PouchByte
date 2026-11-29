@@ -141,7 +141,7 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  await expect(page.locator('.wtile')).toHaveCount(59); // 53 de logros y niveles + los 6 de la tienda de hoy
+  await expect(page.locator('.wtile')).toHaveCount(67); // 61 de logros y niveles + los 6 de la tienda de hoy
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
   await page.locator('[data-outfit="book"]').click();
   await expect(page.locator('[data-outfit="book"]')).toHaveAttribute('aria-pressed', 'true');
