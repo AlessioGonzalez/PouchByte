@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-Nibble incluye estos componentes, que conservan sus propias licencias. La licencia de Nibble (ver `LICENSE`) no se aplica a ellos.
+NibbleBytes incluye estos componentes, que conservan sus propias licencias. La licencia de NibbleBytes (ver `LICENSE`) no se aplica a ellos.
 
 | Componente | Archivo | Licencia |
 |---|---|---|

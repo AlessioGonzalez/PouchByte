@@ -1,6 +1,6 @@
 {
-  "name": "Nibble",
-  "short_name": "Nibble",
+  "name": "NibbleBytes",
+  "short_name": "NibbleBytes",
   "description": "Aprende Python, Java, JavaScript y C++ byte a byte.",
   "start_url": "./",
   "scope": "./",
