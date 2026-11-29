@@ -105,6 +105,33 @@ begin
   end;
 end $$;
 
+-- 4b. Los límites por hora no se saltan con una fecha antigua: la fecha (y el estado de la sugerencia) los pone el servidor.
+--     Con B, que aún no tiene filas: si contara la fecha del navegador, ninguna de estas filas sería "de la última hora".
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$
+begin
+  insert into public.level_results (course, locale, mode, day, level, sections, correct, mistakes, xp, seconds, created_at)
+    select 'python', 'es', 'practice', 1, 3, 8, 8, 0, 5, 60, '2000-01-01' from generate_series(1, 130);
+  assert (select count(*) from public.level_results) = 120, 'level_results_guard: una fecha antigua se salta el límite de 120 por hora';
+  assert (select count(*) from public.level_results where created_at < now() - interval '1 hour') = 0, 'level_results_guard: la fecha no la ha puesto el servidor';
+  for i in 1..5 loop
+    insert into public.suggestions (kind, message, created_at, status) values ('idea', 'Sugerencia con fecha antigua ' || i, '2000-01-01', 'done');
+  end loop;
+  begin
+    insert into public.suggestions (kind, message, created_at) values ('idea', 'La sexta, también con fecha antigua', '2000-01-01');
+    raise exception 'suggestions: una fecha antigua se salta el límite de 5 por hora';
+  exception when raise_exception then
+    if sqlerrm not like 'suggestions: límite%' then raise; end if;
+  end;
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.suggestions where user_id = '00000000-0000-4000-8000-00000000000b' and (status <> 'new' or created_at < now() - interval '1 hour')) = 0,
+    'suggestions: la fecha o el estado no los ha puesto el servidor';
+end $$;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+
 -- 5. Sin sesión (anon) no se puede guardar progreso.
 reset role;
 set local role anon;
@@ -136,6 +163,17 @@ begin
   assert not has_schema_privilege('anon', 'analytics', 'usage'), 'analytics: anon puede usar el esquema';
   assert not has_schema_privilege('authenticated', 'analytics', 'usage'), 'analytics: authenticated puede usar el esquema';
   perform * from analytics.retention; perform * from analytics.funnel; perform * from analytics.accuracy;
+end $$;
+
+-- 6b. events: con 10 000 eventos en el último día, los nuevos se descartan sin error (tope contra el llenado de la base).
+alter table public.events disable trigger events_guard;
+insert into public.events (type, created_at) select 'start', now() - interval '2 hours' from generate_series(1, 10000);
+alter table public.events enable trigger events_guard;
+set local role anon;
+insert into public.events (type) values ('trial');
+reset role;
+do $$ begin
+  assert (select count(*) from public.events where type = 'trial') = 0, 'events_guard: el tope de 10 000 eventos al día no se aplica';
 end $$;
 
 -- 6. run_quota: el navegador no puede gastar cuota ni ver la de otros; el servidor sí gasta hasta el límite.

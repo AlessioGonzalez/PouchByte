@@ -58,6 +58,8 @@ export async function handle(req, deps) {
   const user = token ? await deps.getUser(token) : null;
   if (!user) return json(401, { error: 'auth' }, cors);
 
+  // Un cuerpo enorme se rechaza por su cabecera, antes de leerlo en memoria.
+  if (+req.headers.get('content-length') > MAX_CODE * 2) return json(413, { error: 'size' }, cors);
   const raw = await req.text();
   if (bytes(raw) > MAX_CODE * 2) return json(413, { error: 'size' }, cors);
   let body;

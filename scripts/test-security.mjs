@@ -85,6 +85,17 @@ test('todos los scripts de la web son JavaScript válido', () => {
   assert.doesNotThrow(() => new Function(read('sw.js')), 'sw.js tiene un error de sintaxis');
 });
 
+test('el despliegue publica todo lo que precarga el service worker (si falta uno, no se instala)', () => {
+  const cp = read('.github/workflows/pages.yml').match(/cp -r ([^\n]+) _site\//);
+  assert.ok(cp, 'no se encuentra la copia a _site en pages.yml');
+  const published = cp[1].split(/\s+/);
+  const core = read('sw.js').match(/const CORE = \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1)).filter(f => f !== './');
+  for (const f of core) {
+    assert.ok(published.includes(f) || published.includes(f.split('/')[0]), `pages.yml no publica ${f}`);
+    assert.doesNotThrow(() => read(f), `sw.js precarga ${f}, que no existe`);
+  }
+});
+
 test('la caché del service worker lleva la misma versión que la app', () => {
   const v = f => (read(f).match(/const VERSION = '([^']+)'/) || [])[1];
   assert.ok(v('assets/js/app.js'), 'falta VERSION en app.js');

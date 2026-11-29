@@ -231,9 +231,11 @@
       const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: this.takeCaptcha() });
       if (error) throw error;
     },
+    // Al cambiarla se cierran las sesiones de los demás dispositivos: si alguien había entrado, deja de estar dentro.
     async updatePassword(password) {
       const { error } = await this.client.auth.updateUser({ password });
       if (error) throw error;
+      await this.client.auth.signOut({ scope: 'others' }).catch(() => {});
     },
     // scope 'global' cierra la sesión en todos los dispositivos (invalida todas las sesiones de la cuenta).
     async signOut(scope = 'local') {

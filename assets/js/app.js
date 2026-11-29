@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.14.0';
+const VERSION = '4.14.1';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -656,12 +656,20 @@ function pyWorker() {
   pyBoot.catch(() => { w.terminate(); if (pyW === w) pyW = null; });
   return pyBoot;
 }
+// El resultado lo puede falsear el propio código del alumno (postMessage desde el Worker o el iframe) y el servidor es
+// otro sistema: solo pasan textos, un nombre de error con letras y números enteros. Así nada de ahí llega al HTML sin escapar.
+const cleanRun = r => {
+  r = r && typeof r === 'object' ? r : {};
+  const type = r.type == null ? null : /^[A-Za-z_]w{0,59}$/.test(r.type) ? r.type : 'Error';
+  return { out: String(r.out ?? ''), err: String(r.err ?? ''), type, line: Number.isInteger(r.line) && r.line > 0 ? r.line : null, cut: r.cut === true,
+    remaining: Number.isInteger(r.remaining) ? r.remaining : undefined };
+};
 async function pyRun(code, input) {
   await pyWorker();
   const w = pyW, id = ++pySeq;
   return new Promise(ok => {
     const timer = setTimeout(() => { w.terminate(); if (pyW === w) { pyW = null; pyWorker().catch(() => {}); } ok({ type: 'Timeout', out: '', err: '' }); }, RUN_MS);
-    w.onmessage = e => { if (e.data.id === id) { clearTimeout(timer); ok(e.data); } };
+    w.onmessage = e => { if (e.data && e.data.id === id) { clearTimeout(timer); ok(cleanRun(e.data)); } };
     w.postMessage({ id, code, input });
   });
 }
@@ -690,7 +698,7 @@ async function jsRun(code, input) {
   const f = jsF, id = ++pySeq;
   return new Promise(ok => {
     const done = r => { clearTimeout(timer); removeEventListener('message', onMsg); ok(r); };
-    const onMsg = e => { if (e.source === f.contentWindow && e.data && e.data.id === id) done(e.data); };
+    const onMsg = e => { if (e.source === f.contentWindow && e.data && e.data.id === id) done(cleanRun(e.data)); };
     const timer = setTimeout(() => { f.remove(); if (jsF === f) jsF = null; done({ type: 'Timeout', out: '', err: '' }); }, RUN_MS);
     addEventListener('message', onMsg);
     f.contentWindow.postMessage({ id, code, input }, '*');
@@ -718,7 +726,7 @@ async function runCode(check) {
   const ex = labEx(); if (runBusy || !cm || !ex) return;
   setRunBusy(true); flushDraft();
   const code = cm.get(), py = S.course === 'python', server = S.course === 'java' || S.course === 'cpp';
-  const run = py ? pyRun : server ? (c, input) => Store.runRemote(S.course, c, input) : jsRun;
+  const run = py ? pyRun : server ? async (c, input) => cleanRun(await Store.runRemote(S.course, c, input)) : jsRun;
   if (py) {
     let first = true; try { first = !localStorage.getItem('nibble.py'); } catch (e) { /* */ }
     setOut(`<p class="runstate busy">${t(first && !pyW ? 'run.first' : 'run.loading', { mb: PY_MB })}</p>`);

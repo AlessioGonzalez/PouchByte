@@ -129,9 +129,11 @@ create policy "level_results: borrar las propias"
 --   - menos de 2 segundos por sección;
 --   - más aciertos que secciones, o más XP de la que da ese modo (práctica 5, reto 25, extra 10, prueba 20).
 -- security definer: cuenta las filas del usuario sin depender de RLS; nadie puede llamarla directamente.
+-- La fecha la pone el servidor: con una fecha antigua, la fila no contaría para el límite por hora.
 create or replace function public.level_results_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  new.created_at := now();
   if new.seconds < 2 * new.sections
      or new.correct > new.sections
      or new.xp > case new.mode when 'practice' then 5 when 'reto' then 25 when 'extra' then 10 else 20 end
@@ -188,9 +190,12 @@ create policy "suggestions: enviar las propias"
 -- Como mucho 5 sugerencias por usuario y hora. La función es security definer porque el usuario
 -- no puede leer la tabla (RLS) y el recuento le daría siempre 0; nadie puede llamarla directamente.
 create index if not exists suggestions_user_time on public.suggestions (user_id, created_at desc);
+-- La fecha y el estado los pone el servidor: con una fecha antigua, la sugerencia no contaría para el límite.
 create or replace function public.suggestions_rate_limit()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  new.created_at := now();
+  new.status := 'new';
   if (select count(*) from public.suggestions s
       where s.user_id = new.user_id and s.created_at > now() - interval '1 hour') >= 5 then
     raise exception 'suggestions: límite de 5 por hora' using hint = 'rate_limit';
@@ -230,13 +235,16 @@ create policy "events: enviar"
   with check (true);
 -- Sin política de lectura: desde la app no se puede leer ningún evento.
 
--- La fecha la pone el servidor. Como mucho 600 eventos por minuto entre todos (el resto se descarta
--- sin error) y, de vez en cuando, se borran los eventos de hace más de 24 meses.
+-- La fecha la pone el servidor. Como mucho 600 eventos por minuto y 10 000 al día entre todos (el resto se descarta
+-- sin error) y, de vez en cuando, se borran los eventos de hace más de 24 meses. Cualquiera puede enviarlos sin cuenta:
+-- sin el tope diario, un envío continuo llenaría la base de datos del plan gratuito (500 MB) en una semana.
+-- 10 000 al día dan para unas 1000 personas activas; si la app crece, sube el número.
 create or replace function public.events_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   new.created_at := now();
-  if (select count(*) from public.events e where e.created_at > now() - interval '1 minute') >= 600 then
+  if (select count(*) from public.events e where e.created_at > now() - interval '1 minute') >= 600
+     or (select count(*) from public.events e where e.created_at > now() - interval '1 day') >= 10000 then
     return null;
   end if;
   if random() < 0.01 then

@@ -57,6 +57,9 @@ test('entrada no válida o demasiado larga', async () => {
   assert.equal((await handle(req({ lang: 'python', code: 'x' }), deps())).status, 400);
   assert.equal((await handle(req('{no es json'), deps())).status, 400);
   assert.equal((await handle(req({ lang: 'cpp', code: 'x'.repeat(21 * 1024) }), deps())).status, 413);
+  // Por la cabecera Content-Length, sin llegar a leer el cuerpo.
+  const big = { method: 'POST', headers: new Headers({ authorization: 'Bearer ok', origin: ORIGIN, 'content-length': String(50 * 1024 * 1024) }), text: () => { throw new Error('ha leído el cuerpo'); } };
+  assert.equal((await handle(big, deps())).status, 413);
 });
 
 test('ejecución correcta: salida, cuota restante y Judge0 sin red con límites', async () => {
