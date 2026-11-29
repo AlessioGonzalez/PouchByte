@@ -13,7 +13,12 @@
     if (localStorage.getItem('nibble.motion') === 'reduce') de.dataset.motion = 'reduce';
     var dark = th === 'dark' || (th !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && dark) meta.content = '#0F1014';
+    if (meta && dark) meta.content = '#0B0B0D';
+    // 3. Precarga del archivo de textos del idioma (el mismo que elegirá app.js): llega a la vez que el resto.
+    var loc = localStorage.getItem('sintaxis.locale'), nav = (navigator.language || 'es').slice(0, 2).toLowerCase(), ok = ['es', 'en', 'fr', 'it'];
+    if (ok.indexOf(loc) < 0) loc = ok.indexOf(nav) < 0 ? 'es' : nav;
+    var pre = document.createElement('link'); pre.rel = 'preload'; pre.as = 'script'; pre.href = 'assets/js/i18n/' + loc + '.js';
+    document.head.appendChild(pre);
   } catch (e) { /* sin almacenamiento */ }
   var framed = false;
   try { framed = window.top !== window.self && window.top.location.origin !== location.origin; } catch (e) { framed = true; }
