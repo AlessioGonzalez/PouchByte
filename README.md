@@ -28,7 +28,7 @@ node scripts/validate.mjs         # contenido de los 4 cursos (y ejecuta las sol
 node scripts/build-vendor.mjs     # regenera CodeMirror y copia Pyodide a assets/vendor/
 ```
 
-En Supabase: `supabase/test-rls.sql` (seguridad por filas, límites y medición). Copias de seguridad y qué hacer ante un incidente: [docs/INCIDENTES.md](docs/INCIDENTES.md).
+Base de datos: `npm run test:db` ejecuta `supabase/schema.sql` y `supabase/test-rls.sql` en PGlite (un Postgres sin servidor, también en el CI); en Supabase, `test-rls.sql` también se puede ejecutar en el SQL Editor (seguridad por filas, límites y medición). Copias de seguridad y qué hacer ante un incidente: [docs/INCIDENTES.md](docs/INCIDENTES.md).
 
 ## Licencia
 
