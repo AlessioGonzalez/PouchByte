@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.27.0';
+const VERSION = '4.28.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -583,7 +583,7 @@ function todayHTML() {
 }
 const railHTML = () => (WIDE.matches ? todayHTML() : '');
 function renderChrome() {
-  $('#brand').innerHTML = `${kibi('idle', 36)}<span class="lbl">NibbleBytes</span>`;
+  $('#brand').innerHTML = `${kibi('idle', 36)}<span class="lbl">PouchByte</span>`;
   $('#sidenav').innerHTML = sideCourseHTML() + navHTML();
   $('#bottomnav').innerHTML = navHTML(true);
   $('#topbar').innerHTML = topbarHTML();
@@ -2006,7 +2006,7 @@ function renderLanding() {
   const login = Store.configured && !Store.user;
   const startBtn = `<button class="btn primary big" data-land="start">${t('land.start')}</button>`;
   const bits = [1, 1, 1, 1, 0, 0, 0, 0].map((b, i) => `<span class="lbbit ${b ? 'on' : ''}" style="--i:${i}"><b>${b}</b><small>${t('level.bit', { n: i + 1 })}</small></span>`).join('');
-  $('#landing').innerHTML = `<header class="lnav"><div class="lbrand">${kibi('idle', 38)}<b>NibbleBytes</b></div><span class="grow"></span>${langPick()}
+  $('#landing').innerHTML = `<header class="lnav"><div class="lbrand">${kibi('idle', 38)}<b>PouchByte</b></div><span class="grow"></span>${langPick()}
     ${login ? `<button class="btn small ghost" data-land="signin">${t('land.signin')}</button>` : ''}</header>
    <main>
    <section class="lhero"><div class="lcopy">
@@ -2096,7 +2096,7 @@ const GOOGLE_G = '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="t
 function renderAuth() {
   const a = $('#auth');
   const reset = authMode === 'reset';
-  a.innerHTML = `<div class="authcard"><div class="brand">${kibi('idle', 44, 'float')}<span>NibbleBytes</span></div>
+  a.innerHTML = `<div class="authcard"><div class="brand">${kibi('idle', 44, 'float')}<span>PouchByte</span></div>
     <h1>${reset ? t('auth.forgot') : authMode === 'signup' ? t('auth.signupTitle') : t('auth.title')}</h1><p class="sub">${t('auth.sub')}</p>
     ${!reset && Store.cfg.google !== false && (!Store.providers || Store.providers.google) ? `<button class="btn gbtn block" type="button" data-act="google">${GOOGLE_G}${t('auth.google')}</button><p class="or"><span>${t('auth.or')}</span></p>` : ''}
     <form id="authForm" style="display:flex;flex-direction:column;gap:14px">

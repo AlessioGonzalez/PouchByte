@@ -262,7 +262,7 @@
     },
     /* Descargar mis datos: el progreso y, con cuenta, el historial de niveles, las sugerencias propias y el perfil de liga. */
     async exportData(state) {
-      const out = { app: 'NibbleBytes', exported_at: new Date().toISOString(), progress: state };
+      const out = { app: 'PouchByte', exported_at: new Date().toISOString(), progress: state };
       if (!this.user || !this.client) return out;
       out.account = { email: this.user.email, created_at: this.user.created_at, terms: this.user.user_metadata || {} };
       const rows = [];
