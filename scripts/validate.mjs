@@ -39,6 +39,18 @@ const missing = [];
 let exercises = 0;
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
 
+// Texto en español colado en otro idioma: signos y palabras que no existen en inglés, francés ni italiano.
+// Se mira solo el texto para el alumno: ni el código ni lo que va entre comillas o entre acentos graves.
+const ES_ONLY = /[¿¡ñ]|\b(también|porque|después|función|número|aquí|entonces)\b/i;
+const CODE_KEYS = /\.(c|code|start|sol|o|a|in|out|fix|lines|tests)(\.|$)/;
+function untranslated(o, p = '', out = []) {
+  if (typeof o === 'string') {
+    const m = !CODE_KEYS.test(p) && o.replace(/`[^`]*`|"[^"]*"/g, '').match(ES_ONLY);
+    if (m) out.push([p, m[0]]);
+  } else if (o && typeof o === 'object') for (const k in o) untranslated(o[k], p + '.' + k, out);
+  return out;
+}
+
 // Programas de Python: la solución debe pasar sus propias pruebas (como en el botón Comprobar).
 const pyLabs = [], jsLabs = [];
 for (const course of courses) {
@@ -50,6 +62,7 @@ for (const course of courses) {
     const data = ctx.Sintaxis.content[course]?.[loc];
     if (!data) { err(`${course}/${loc}`, 'el archivo no llama a Sintaxis.addCourse con ese curso e idioma'); continue; }
     if (typeof data.tag !== 'string' || !data.tag) err(`${course}/${loc}`, 'falta tag');
+    if (loc !== 'es') for (const [p, w] of untranslated(data)) err(`${course}/${loc}${p}`, `texto en español sin traducir ("${w}")`);
     if (!Array.isArray(data.days) || !data.days.length) { err(`${course}/${loc}`, 'no tiene días'); continue; }
     if (data.days.length > 30) err(`${course}/${loc}`, `tiene ${data.days.length} días; el máximo es 30`);
     else if (data.days.length < 30) {

@@ -49,9 +49,10 @@ jobs:
       - name: Ejecutar las soluciones de los programas
         run: node scripts/check-code.mjs --require-all
 
-      # Racha de secciones, contadores por dispositivo, unión de copias y borrado del progreso.
+      # Racha de secciones, contadores por dispositivo, unión de copias, borrado del progreso, Kibi y seguridad
+      # (la lista de archivos está en package.json, "test"; solo usan Node, sin dependencias).
       - name: Probar la lógica del progreso
-        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs scripts/test-backup.mjs
+        run: npm test
 
       # Pruebas de interfaz con Playwright (10 recorridos a 375 y 1280 px; los marcados @motores también en Firefox y WebKit), antes de poner la configuración
       # de Supabase: la app se prueba en modo local.
