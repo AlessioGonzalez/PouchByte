@@ -1,4 +1,5 @@
 /* Java · English */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('java', 'en', {
   tag: 'Object-oriented and strongly typed, from Android to servers.',
   days: [

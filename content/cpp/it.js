@@ -1,4 +1,5 @@
 /* C++ · Italiano */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('cpp', 'it', {
   tag: 'Prestazioni e controllo diretto della memoria.',
   days: [

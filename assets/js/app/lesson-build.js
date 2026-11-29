@@ -42,7 +42,7 @@ const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch
 const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x ^= x + Math.imul(x ^ (x >>> 7), 61 | x); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 // Pone m programas (ejercicios que se ejecutan) en secciones repartidas, sin tocar la primera.
 function addPrograms(list, d, m) {
-  const progs = window.NibblePractice && NibblePractice.programs ? NibblePractice.programs(CUR.course, d + 1, m, Math.random, t) : [];
+  const progs = window.NibblePractice && window.NibblePractice.programs ? window.NibblePractice.programs(CUR.course, d + 1, m, Math.random, t) : [];
   if (!progs.length) return list;
   // Hace hueco quitando secciones del final, pero nunca un "caza el bug" ni una revisión.
   const out = list.slice();
@@ -53,7 +53,7 @@ function addPrograms(list, d, m) {
 }
 // Pone un "caza el bug" y, si both, una revisión en lugar de secciones de elegir generadas (las de escribir se quedan).
 function addSpecial(list, d, both) {
-  if (!window.NibblePractice || !NibblePractice.special) return list;
+  if (!window.NibblePractice || !window.NibblePractice.special) return list;
   const out = list.slice();
   const put = (ex, from) => {
     if (!ex) return;
@@ -62,8 +62,8 @@ function addSpecial(list, d, both) {
     const tries = [(x, j) => j >= from && free(x) && x.t !== 'type', x => free(x) && x.t !== 'type', (x, j) => j >= from && free(x), free];
     for (const f of tries) { const i = out.findIndex(f); if (i >= 0) { out[i] = ex; return; } }
   };
-  put(NibblePractice.special(CUR.course, d + 1, 'bug', Math.random, t), 2);
-  if (both) put(NibblePractice.special(CUR.course, d + 1, 'review', Math.random, t), 4);
+  put(window.NibblePractice.special(CUR.course, d + 1, 'bug', Math.random, t), 2);
+  if (both) put(window.NibblePractice.special(CUR.course, d + 1, 'review', Math.random, t), 4);
   return out;
 }
 // Cada nivel va de lo más fácil a lo más difícil: elegir, luego ordenar y escribir, luego depurar y revisar, y al final
@@ -99,22 +99,22 @@ function buildLevel(d, k, replay) {
   return easyFirst(shuffle(addPrograms(addSpecial(mixSections(list, n, k % 2 === 1), d, n >= 8), d, n >= 8 ? 3 : 2)));
 }
 // Un ejercicio generado del tema que se enseña ese día (null si el día no tiene generador).
-const topicEx = d => (window.NibblePractice && NibblePractice.topic ? NibblePractice.topic(CUR.course, d + 1, Math.random, t) : null);
+const topicEx = d => (window.NibblePractice && window.NibblePractice.topic ? window.NibblePractice.topic(CUR.course, d + 1, Math.random, t) : null);
 // Ejercicios nuevos del generador; los temas con menos aciertos salen más a menudo.
 const fresh = (d, count) => (window.NibblePractice ? window.NibblePractice.generate(CUR.course, d + 1, count, Math.random, t, P.weak(S, CUR.course).map(w => w.day)) : []);
 // Fallos pendientes de repaso (del temario) de los días ya vistos, sin el ejercicio propio del nivel.
 function dueExercises(d, skip) {
   // 'curso:día:índice' es un ejercicio del temario; 'curso:día:g:familia', uno generado: vuelve uno nuevo de esa familia.
   return P.pending(S, CUR.course).map(ref => { const [c, id, i, fam] = ref.split(':'), dd = dayPos(c, id); if (dd < 0 || dd > d) return null;
-    if (i === 'g') return window.NibblePractice && NibblePractice.family ? NibblePractice.family(c, fam, Math.random, t) : null;
+    if (i === 'g') return window.NibblePractice && window.NibblePractice.family ? window.NibblePractice.family(c, fam, Math.random, t) : null;
     return CUR.data.days[dd] ? CUR.data.days[dd].x[+i] : null; })
     .filter(x => x && x !== skip);
 }
 // Referencia de repaso: la del temario o, en uno generado, 'curso:día:g:familia' (el repaso trae otro de esa familia).
-const reviewRef = ex => ex.ref || (ex.fam && window.NibblePractice && NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${NibblePractice.UNLOCK_ID[L.course][ex.fam]}:g:${ex.fam}` : null);
+const reviewRef = ex => ex.ref || (ex.fam && window.NibblePractice && window.NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${window.NibblePractice.UNLOCK_ID[L.course][ex.fam]}:g:${ex.fam}` : null);
 // Tema de un ejercicio: el día del temario en que se enseña ('curso:día', día de 1 a 30).
 const conceptOf = ex => ex.ref ? `${L.course}:${ex.ref.split(':')[1]}`
-  : ex.fam && window.NibblePractice && NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${NibblePractice.UNLOCK_ID[L.course][ex.fam]}` : null;
+  : ex.fam && window.NibblePractice && window.NibblePractice.UNLOCK_ID[L.course][ex.fam] ? `${L.course}:${window.NibblePractice.UNLOCK_ID[L.course][ex.fam]}` : null;
 function startNode(key) {
   const [c, id, kk] = key.split(':'), d = dayPos(c, id), k = +kk, replay = !!S.done[key];
   startLesson({ mode: k === RETO ? 'reto' : 'practice', d, k, key, replay, ex: buildLevel(d, k, replay) });
@@ -146,7 +146,7 @@ function startRepaso() {
 /* Reto diario (bloque 19): el mismo ejercicio para todos los de la misma semana del curso (practice.js, daily()),
    con XP y semillas una vez al día. La tarjeta desaparece cuando ya se ha hecho hoy. */
 const DAILY_XP = 15, DAILY_SEEDS = 10;
-const dailyEx = () => (window.NibblePractice ? NibblePractice.daily(S.course, today(), currentDay(S.course) + 1, t) : null);
+const dailyEx = () => (window.NibblePractice ? window.NibblePractice.daily(S.course, today(), currentDay(S.course) + 1, t) : null);
 function dailyCardHTML() {
   if (S.dch[today()] || !window.NibblePractice) return '';
   return `<button class="task dcard" data-act="daily"><span class="tico">${I.target}</span><span><b>${t('daily.title')}</b><small>${t('daily.desc', { xp: DAILY_XP, s: DAILY_SEEDS })}</small></span>${I.right}</button>`;

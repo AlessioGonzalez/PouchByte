@@ -1,4 +1,5 @@
 /* JavaScript · English */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('javascript', 'en', {
   tag: 'From your first console.log to a web shop with data, tests and Node.js: four weeks, with a project at the end of each one.',
   days: [

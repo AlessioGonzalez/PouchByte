@@ -1,4 +1,5 @@
 /* C++ · English */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('cpp', 'en', {
   tag: 'Performance and direct control of memory.',
   days: [

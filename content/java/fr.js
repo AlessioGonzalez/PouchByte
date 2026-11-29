@@ -1,4 +1,5 @@
 /* Java · Français */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('java', 'fr', {
   tag: 'Orienté objet et fortement typé, d’Android aux serveurs.',
   days: [

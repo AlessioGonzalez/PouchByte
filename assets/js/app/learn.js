@@ -22,7 +22,7 @@ function renderMap() {
   if (S.stats.lessons === 0) h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(`<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}`)}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
   if (!WIDE.matches) h += todayHTML();
   // Un curso con semanas (NibbleWeeks) se agrupa por semana; el resto, en tres bloques de 10 días.
-  const weeks = window.NibbleWeeks && NibbleWeeks[c];
+  const weeks = window.NibbleWeeks && window.NibbleWeeks[c];
   const groups = weeks ? weeks.map((b, i) => [i ? weeks[i - 1] : 0, b, t('phase.week', { n: i + 1 })]) : [0, 1, 2].map(p => [p * 10, p * 10 + 10, t('phase.' + p)]);
   for (const [a, b, name] of groups) {
     let full = 0; for (let d = a; d < b; d++) if (dayDone(c, d) === PER_DAY) full++;

@@ -79,10 +79,10 @@ function codeBlock(code, lang, blank) {
   const lines = html.split('\n').map(l => `<span class="line">${l.replace('\u0001', blank || '___') || ' '}</span>`).join('');
   return `<pre class="code"><code>${lines}</code></pre>`;
 }
-const joinTokens = ts => { let s = ''; ts.forEach((x, i) => { const p = ts[i - 1]; if (i > 0 && !/^[().;:,\]]/.test(x) && !/[(.\[]$/.test(p)) s += ' '; s += x; }); return s; };
+const joinTokens = ts => { let s = ''; ts.forEach((x, i) => { const p = ts[i - 1]; if (i > 0 && !/^[().;:,\]]/.test(x) && !/[([.]$/.test(p)) s += ' '; s += x; }); return s; };
 // Los teclados de iOS y Android cambian comillas, guiones y puntos ("puntuación inteligente"): se deshace antes de comparar.
 const plain = s => s.replace(/[“”„‟″«»]/g, '"').replace(/[‘’‚‛′]/g, "'")
-  .replace(/—/g, '--').replace(/–/g, '-').replace(/…/g, '...').replace(/[  ]/g, ' ');
+  .replace(/—/g, '--').replace(/–/g, '-').replace(/…/g, '...').replace(/[\u00A0\u202F]/g, ' ');
 const norm = s => plain(s).trim().replace(/\s+/g, ' ').replace(/;$/, '');
 // Por qué una respuesta escrita casi correcta no vale: mayúsculas, comillas, dos puntos o paréntesis. '' si no se sabe.
 function whyWrong(answers, v) {

@@ -1,6 +1,8 @@
 // Recorridos principales de Nibble en el navegador (móvil 375 px y escritorio 1280 px), sin Supabase.
 // La app se abre con ?e2e=1: cada sección de la lección deja su solución en #lesson[data-sol].
 import { test, expect } from '@playwright/test';
+// El código dentro de page.evaluate se ejecuta en la página, con sus globales del navegador.
+/* global window, document, getComputedStyle, addEventListener, removeEventListener, innerWidth */
 import { readFileSync } from 'node:fs';
 
 const exact = w => new RegExp('^' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');

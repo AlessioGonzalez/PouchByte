@@ -20,7 +20,7 @@
     var pre = document.createElement('link'); pre.rel = 'preload'; pre.as = 'script'; pre.href = 'assets/js/i18n/' + loc + '.js';
     document.head.appendChild(pre);
   } catch (e) { /* sin almacenamiento */ }
-  var framed = false;
+  var framed;
   try { framed = window.top !== window.self && window.top.location.origin !== location.origin; } catch (e) { framed = true; }
   if (framed) {
     de.style.display = 'none';

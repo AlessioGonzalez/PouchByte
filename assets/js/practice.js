@@ -91,7 +91,6 @@
   const PEOPLE = ['ana', 'leo', 'kibi', 'mia', 'sam', 'eva', 'max', 'lia', 'noa', 'teo', 'ivy', 'zoe', 'gus', 'ada', 'bo'];
   const PKGS = ['requests', 'flask', 'numpy', 'pandas', 'pytest', 'rich', 'httpx', 'django', 'pillow', 'click'];
   const ROUTES = ['/hello', '/stats', '/users', '/shop', '/seeds', '/about', '/ping', '/score'];
-  const WORDS_MOVE = ['kibi', 'pixel', 'seeds', 'radio', 'cloud', 'mango', 'nibble', 'robot', 'byte'];
   // Texto con letras, números y guiones para las expresiones regulares.
   function mixed(ri, pick) {
     const parts = [];
