@@ -153,7 +153,9 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  await expect(page.locator('.wtile')).toHaveCount(83); // 77 de logros y niveles + los 6 de la tienda de hoy
+  // Armario: 94 de logros, niveles, rachas y secretos; tienda: 6 destacados de hoy y el resto en el catálogo.
+  await expect(page.locator('.wslot .wtile')).toHaveCount(94);
+  await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
   await page.locator('[data-wtab="sign"]').click();
   await page.locator('[data-outfit="book"]').click();
@@ -263,13 +265,17 @@ test('10. @motores JavaScript en el editor: Comprobar y un bucle infinito cortad
   await expect(out.locator('.stdout')).toHaveText('otra vez');
 });
 
-test('11. Java sin cuenta: Ejecutar explica que hacen falta conexión y cuenta, sin llamar al servidor', async ({ page }) => {
+test('11. Java en obras: avisa antes de entrar y Ejecutar lo explica sin llamar al servidor', async ({ page }) => {
   const calls = [];
   page.on('request', r => { if (r.url().includes('/functions/v1/')) calls.push(r.url()); });
   await start(page);
   await page.goto('/?e2e=1#courses');
+  await expect(page.locator('.ccard.wip')).toHaveCount(2);
   await page.locator('[data-course="java"][data-open]').click();
+  await expect(page.locator('#modal .wipmodal')).toBeVisible();
+  await page.locator('#modal [data-wipok]').click();
   await expect(page.locator('.hero .eyebrow')).toContainText('Java');
+  await expect(page.locator('.wipbanner')).toBeVisible();
   await page.goto('/?e2e=1#day-1-code-0');
   await expect(page.locator('#editor .cm-content')).toBeVisible();
   await expect(page.locator('#outpanel .note')).toBeVisible();
@@ -540,4 +546,30 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await page.locator('#delYes').click();
   await expect(page.locator('#auth')).toBeVisible();
   expect(await page.evaluate(() => window.__del)).toEqual([['delete-account', { confirm: true }]]);
+});
+
+test('22. Tienda con catálogo completo y piezas secretas de Kibi', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
+  await page.goto('/?e2e=1#kibi');
+  // Además de los 6 destacados del día, el catálogo tiene el resto (disfraces y accesorios) y se compra igual.
+  await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
+  const cat = page.locator('.cattile');
+  expect(await cat.count()).toBeGreaterThan(20);
+  const id = await cat.first().getAttribute('data-outfit');
+  await cat.first().click();
+  await page.locator('#modal [data-act="buy"]').click();
+  await expect(page.locator(`.cattile[data-outfit="${id}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-outfit="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+  // Secretos: sin descubrir salen como «???»; tocar a Kibi 5 veces y escribir 1987 los desbloquean.
+  await page.locator('[data-wtab="sign"]').click();
+  await expect(page.locator('.wslot:not([hidden]) .wtile.secret[data-outfit="mic"] b')).toHaveText('???');
+  for (let i = 0; i < 5; i++) await page.locator('.stage [data-act="poke"]').click();
+  await page.locator('body').press('1'); await page.locator('body').press('9'); await page.locator('body').press('8'); await page.locator('body').press('7');
+  await expect(page.locator('[data-outfit="mic"]')).not.toHaveClass(/locked/);
+  await expect(page.locator('[data-outfit="cupcake"]')).not.toHaveClass(/locked/);
+  // El Kibi de las obras: tres toques dan el chaleco y el cono.
+  await page.goto('/?e2e=1#courses');
+  for (let i = 0; i < 3; i++) await page.locator('.ccard.wip [data-act="wip-poke"]').first().click();
+  expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_wip)).toBe(true);
 });

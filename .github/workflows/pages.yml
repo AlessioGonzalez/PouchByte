@@ -75,9 +75,10 @@ jobs:
           # Opcional: clave pública (site key) de Cloudflare Turnstile para el CAPTCHA de registro y acceso.
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         # La CSP deja conectar solo con este proyecto de Supabase (no con cualquier *.supabase.co).
+        # Solo el origen (https://xxxx.supabase.co): si la variable trae una ruta como /rest/v1/, el login fallaría.
         run: |
           node -e "const fs = require('fs'), o = new URL(process.env.SUPABASE_URL).origin, f = 'index.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('https://*.supabase.co wss://*.supabase.co', o + ' ' + o.replace(/^https:/, 'wss:')))"
-          node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false', captchaSiteKey: process.env.TURNSTILE_SITE_KEY || '' }) + ';\n')"
+          node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: new URL(process.env.SUPABASE_URL).origin, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false', captchaSiteKey: process.env.TURNSTILE_SITE_KEY || '' }) + ';\n')"
 
       # Sin Supabase, las sugerencias se envían como incidencias (issues) de este repositorio.
       - name: Enlace de sugerencias
