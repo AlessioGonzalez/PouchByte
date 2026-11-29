@@ -136,7 +136,7 @@ begin
   new.created_at := now();
   if new.seconds < 2 * new.sections
      or new.correct > new.sections
-     or new.xp > case new.mode when 'practice' then 5 when 'reto' then 25 when 'extra' then 10 else 20 end
+     or new.xp > (case new.mode when 'practice' then 5 when 'reto' then 25 when 'extra' then 10 else 20 end)
      or (select count(*) from public.level_results r
          where r.user_id = new.user_id and r.created_at > now() - interval '1 hour') >= 120 then
     return null;
