@@ -1212,10 +1212,10 @@ h2{font-weight:650;letter-spacing:-.02em}
 .searchbtn{border:1px solid var(--card-border);box-shadow:var(--shadow-card)}
 
 /* Cabecera del mapa: un bloque del color del curso con el registro de 8 bits */
-.hero{background:var(--lang);color:var(--lang-ink);border:0;box-shadow:0 2px 0 var(--lang-dark),0 12px 32px -16px color-mix(in srgb, var(--lang) 70%, transparent)}
+.hero{background:var(--lang-btn);color:var(--lang-ink);border:0;box-shadow:0 2px 0 var(--lang-dark),0 12px 32px -16px color-mix(in srgb, var(--lang) 70%, transparent)}
 .hero h1{color:var(--lang-ink)}
-.hero .eyebrow,.hero .lead,.hero .row small{color:color-mix(in srgb, var(--lang-ink) 80%, transparent)}
-.hero .btn.primary{background:var(--lang-ink);color:var(--lang-dark);box-shadow:0 3px 0 color-mix(in srgb, var(--lang-ink) 55%, var(--lang-dark))}
+.hero .eyebrow,.hero .lead,.hero .row small{color:color-mix(in srgb, var(--lang-ink) 92%, transparent)}
+.hero .btn.primary{background:var(--lang-ink);color:color-mix(in srgb, var(--lang) 50%, var(--lang-dark));box-shadow:0 3px 0 color-mix(in srgb, var(--lang-ink) 55%, var(--lang-dark))}
 .hero .btn.primary:active:not(:disabled){box-shadow:none}
 .hero .meter.course{background:color-mix(in srgb, var(--lang-ink) 22%, transparent)}
 .hero .meter.course i{background:var(--lang-ink)}
@@ -1327,3 +1327,11 @@ h2{font-weight:650;letter-spacing:-.02em}
 .gate-terms a{color:var(--lang-text);font-weight:600}
 .gate .note{margin:0;font-size:.8125rem}
 .delin{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:600 1rem var(--f-mono);letter-spacing:.06em}
+
+/* Revisión: los botones de acierto y fallo cambian de color sin transición (del azul al rojo pasaba por morado),
+   y en el móvil los botones del editor quedan siempre a la vista, encima de la barra de pestañas. */
+.btn.good,.btn.danger{transition:transform .08s var(--ease),box-shadow .08s var(--ease)}
+@media (max-width:980px){
+  .codeview .code-actions{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:6;margin-inline:-16px;padding:10px 16px;background:color-mix(in srgb, var(--bg) 94%, transparent);border-top:1px solid var(--line)}
+  body:has(.cm-editor.cm-focused) .codeview .code-actions{bottom:0}
+}
