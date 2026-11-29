@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.31.1';
+const VERSION = '4.32.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -140,136 +140,10 @@ const I = {
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 
-/* ---------- Kibi, la mascota: un hámster que aprende código a mordiscos ---------- */
-const KB = { fur: '#EBA45E', line: '#B86F32', cream: '#FCE8CC', pink: '#F3A99C', ink: '#2B1A10', nose: '#8E4A35' };
-// Silueta de Kibi: la ropa se recorta a ella (clipPath con id propio en cada dibujo), así su forma no cambia.
-const KB_BODY = 'M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z';
-let kibiSeq = 0;
-function kibi(mood = 'idle', size = 64, extra = '', fit) {
-  const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '', cid = 'kbc' + (++kibiSeq);
-  const hood = on('body') && HOODS[o.body], hc = hood && (hood.col || clothColors(on('body')));
-  let face;
-  if (mood === 'happy') face = `<path d="M26 41q4-6 8 0M46 41q4-6 8 0" stroke="${KB.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-    <path d="M34 50q6 9 12 0z" fill="${KB.nose}"/><path d="M37.5 53.5q2.5 2.5 5 0" stroke="${KB.pink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-  else if (mood === 'sad') face = `<path d="M25 35l8 3M55 35l-8 3" stroke="${KB.line}" stroke-width="2.4" stroke-linecap="round"/>
-    <circle class="eye" cx="30" cy="42" r="3.6" fill="${KB.ink}"/><circle class="eye" cx="50" cy="42" r="3.6" fill="${KB.ink}"/>
-    <path d="M36 55q4-4 8 0" stroke="${KB.nose}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="tear" d="M55 46q2.5 4 0 5.5q-2.5-1.5 0-5.5z" fill="#7CC4F2"/>`;
-  else face = `<g class="eye"><circle cx="30" cy="40" r="4.4" fill="${KB.ink}"/><circle cx="31.5" cy="38.5" r="1.4" fill="#fff"/></g>
-    <g class="eye"><circle cx="50" cy="40" r="4.4" fill="${KB.ink}"/><circle cx="51.5" cy="38.5" r="1.4" fill="#fff"/></g>
-    <path d="M36.5 50.5q3.5 3 3.5 0q0 3 3.5 0" stroke="${KB.nose}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="38.4" y="51.6" width="3.2" height="3.2" rx=".8" fill="#fff"/>`;
-  return `<svg class="kibi ${mood} ${extra}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
-    <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".12"/>${BACK.has(o.neck) ? KIT[o.neck] : ''}
-    <g class="ears">${hood ? hood.ears(hc[0], hc[1]) : `<circle cx="21" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="21" cy="21" r="4.8" fill="${KB.pink}"/>
-    <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/>`}</g>
-    <g class="body"><ellipse cx="28" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="52" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>
-    <path d="M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/>
-    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">
-    <path d="M0 53.5Q22 49 31 53.5Q40 59 49 53.5Q58 49 80 53.5" stroke="#000" stroke-opacity=".14" stroke-width="2.2" fill="none"/>${on('body')}${CLOTH(cid, on('body'))}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
-    ${hood ? HOOD(cid, on('body'), hood) : `<path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`}
-    <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
-    <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}${on('body') ? SLEEVES(on('body')) : ''}
-    <g class="card">${on('sign') || `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
-    <path d="M36 62l-3 2.5 3 2.5M44 62l3 2.5-3 2.5M41.5 61l-3 7" stroke="var(--lang-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>
-    <ellipse cx="29" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="51" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>${on('face')}${on('head')}</g></svg>`;
-}
-
-// Ropa con volumen: cuello, sombra en los bordes y un brillo (recortados a Kibi), y mangas finas del color de la prenda.
-// Colores de una prenda: el primer relleno y el primer trazo de su dibujo.
-const clothCache = new Map();
-function clothColors(svg) {
-  if (!clothCache.has(svg)) clothCache.set(svg, [(svg.match(/fill="(#[0-9A-Fa-f]{3,8})"/) || [])[1], (svg.match(/stroke="(#[0-9A-Fa-f]{3,8})"/) || [])[1] || KB.line]);
-  return clothCache.get(svg);
-}
-const CLOTH = (id, svg) => `<path d="M31 55.5Q40 61 49 55.5" stroke="${clothColors(svg)[1]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <radialGradient id="${id}s" cx="40" cy="58" r="36" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
-  <path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="url(#${id}s)"/><path d="M15 61q6-3.5 12-2.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-// Manga: un brazo corto que sale del costado; la pata (que se dibuja después) asoma por el puño.
-function SLEEVES(svg) {
-  const [f, s] = clothColors(svg); if (!f) return '';
-  const arm = (x, a, cuff) => `<g transform="rotate(${a} ${x + 4.6} 62.5)"><rect x="${x}" y="59.3" width="9.2" height="6.4" rx="3.2" fill="${f}" stroke="${s}" stroke-width="1.1"/><path d="M${cuff} 60.3v4.4" stroke="${s}" stroke-width=".9" opacity=".7"/></g>`;
-  return arm(18.6, -28, 25.8) + arm(52.2, 28, 54.2);
-}
-/* Disfraces de animal: capucha del color del traje (deja la cara al aire) y orejas o antenas a juego.
-   La capucha se recorta a la silueta de Kibi y sus orejas ocupan el mismo sitio que las de Kibi: su forma no cambia. */
-const EAR = (x, f, s, inner) => `<circle cx="${x}" cy="21" r="9" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="21" r="4.8" fill="${inner}"/>`;
-const HOODS = {
-  tiger: { ears: (f, s) => EAR(21, f, s, '#FCE8CC') + EAR(59, f, s, '#FCE8CC'), pat: '<path d="M33 17l2 6M40 15v7M47 17l-2 6M12 34l6 2M68 34l-6 2" stroke="#2B2F3A" stroke-width="2" stroke-linecap="round"/>' },
-  bee: { ears: (f, s) => EAR(21, f, s, '#1E2129') + EAR(59, f, s, '#1E2129'), pat: '<path d="M10 33Q40 21 70 33" stroke="#1E2129" stroke-width="3.2" fill="none"/>',
-    top: '<path d="M34 16Q31 6 26.5 3.5M46 16Q49 6 53.5 3.5" stroke="#1E2129" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="26.5" cy="3.5" r="2.6" fill="#1E2129"/><circle cx="53.5" cy="3.5" r="2.6" fill="#1E2129"/>' },
-  frog: { ears: (f, s) => [21, 59].map(x => `<circle cx="${x}" cy="19" r="8.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="18" r="4.6" fill="#fff" stroke="${s}" stroke-width=".8"/><circle cx="${x + .6}" cy="18.6" r="2.3" fill="#14161C"/>`).join('') },
-};
-const LG_HOOD_TOP = {
-  lg_seed: '<path d="M37 9q3-9 6 0-3 2.5-6 0z" fill="#C08A52" stroke="#7A5530" stroke-width="1.2"/>',
-  lg_sprout: '<path d="M40 15V7" stroke="#3F8A2A" stroke-width="1.6"/><path d="M40 9q-2-7-10-8 2 8 10 8zM40 8q2-7 10-8-2 8-10 8z" fill="#8EDB6A" stroke="#3F8A2A" stroke-width="1"/>',
-  lg_wheat: [[31, -18], [49, 18]].map(([x, a]) => `<g transform="rotate(${a} ${x} 15)"><path d="M${x} 15V1" stroke="#A9822A" stroke-width="1.2"/>${[3, 6.5, 10].map(y => `<ellipse cx="${x - 1.8}" cy="${y}" rx="1.4" ry="2.4" fill="#E8C25A" stroke="#A9822A" stroke-width=".6" transform="rotate(-25 ${x - 1.8} ${y})"/><ellipse cx="${x + 1.8}" cy="${y}" rx="1.4" ry="2.4" fill="#E8C25A" stroke="#A9822A" stroke-width=".6" transform="rotate(25 ${x + 1.8} ${y})"/>`).join('')}</g>`).join(''),
-  lg_hazel: '<path d="M27 15l3-6 3 5 3-7 4 6 4-6 3 7 3-5 3 6" fill="#8DBA5A" stroke="#4E7A2E" stroke-width="1.1" stroke-linejoin="round"/>',
-  lg_acorn: '<path d="M40 8V1.5" stroke="#3E2A14" stroke-width="2.6" stroke-linecap="round"/>',
-  lg_amber: '<path d="M35 8l2.5-4h5l2.5 4-5 6z" fill="#FFB866" stroke="#A8520E" stroke-width="1"/>',
-  lg_moon: '<path d="M47 1a7 7 0 1 0 5 12.5 5.6 5.6 0 1 1-5-12.5z" fill="#F7E7A1" stroke="#C9B45A" stroke-width=".8"/>',
-  lg_star: '<path d="M40-2l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L40 12.3l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="#FFF1A8" stroke="#C99A10" stroke-width="1"/>',
-};
-const sunPetals = [...Array(9)].map((_, i) => { const a = Math.PI * (1 + i / 8), x = (40 + 23.5 * Math.cos(a)).toFixed(1), y = (45.5 + 18 * Math.sin(a)).toFixed(1), d = (a * 180 / Math.PI + 90).toFixed(0); return `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="6" fill="#FFD95A" stroke="#C9921E" stroke-width=".8" transform="rotate(${d} ${x} ${y})"/>`; }).join('');
-Object.assign(HOODS, {
-  lg_seed: { ears: (f, s) => EAR(21, f, s, '#E6C08F') + EAR(59, f, s, '#E6C08F'), pat: '<path d="M30 10q-3 12 0 22M50 10q3 12 0 22" stroke="#E6C08F" stroke-width="2" fill="none" opacity=".8"/>', top: LG_HOOD_TOP.lg_seed },
-  lg_sprout: { ears: (f, s) => EAR(21, f, s, '#A6E08A') + EAR(59, f, s, '#A6E08A'), top: LG_HOOD_TOP.lg_sprout },
-  lg_wheat: { ears: (f, s) => EAR(21, f, s, '#F7E3A1') + EAR(59, f, s, '#F7E3A1'), top: LG_HOOD_TOP.lg_wheat },
-  lg_hazel: { col: ['#8DBA5A', '#4E7A2E'], ears: (f, s) => EAR(21, f, s, '#C9E3A6') + EAR(59, f, s, '#C9E3A6'), pat: '<path d="M18 22q11 6 22 0 11 6 22 0" stroke="#4E7A2E" stroke-width="1" fill="none" opacity=".6"/>', top: LG_HOOD_TOP.lg_hazel },
-  lg_acorn: { col: ['#6E4A28', '#3E2A14'], ears: (f, s) => EAR(21, f, s, '#9C6B3C') + EAR(59, f, s, '#9C6B3C'), pat: '<path d="M10 22l20 20M20 12l30 30M34 8l30 30M50 8l20 20M70 22 50 42M60 12 30 42M46 8 16 38M30 8 10 28" stroke="#4E3219" stroke-width="1" opacity=".55"/>', top: LG_HOOD_TOP.lg_acorn },
-  lg_sun: { col: ['#F6C343', '#C9921E'], ears: (f, s) => EAR(21, f, s, '#FFE08A') + EAR(59, f, s, '#FFE08A'), pat: sunPetals },
-  lg_honey: { ears: (f, s) => EAR(21, f, s, '#FFE08A') + EAR(59, f, s, '#FFE08A'), pat: '<path d="M24 31q.6 5 1.6 6.5 1 1.3 2-.4.8-2.4 1.4-6.1M47 31q.6 5 1.6 6.5 1 1.3 2-.4.8-2.4 1.4-6.1" fill="#FFD27A"/><path d="M14 22l3-1.7 3 1.7v3.4l-3 1.7-3-1.7zM60 22l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z" fill="none" stroke="#FFD27A" stroke-width="1"/>' },
-  lg_amber: { ears: (f, s) => EAR(21, f, s, '#FFC27A') + EAR(59, f, s, '#FFC27A'), pat: '<path d="M14 30l12-14 14 6 14-6 12 14" stroke="#FFC27A" stroke-width="1.2" fill="none" opacity=".8"/>', top: LG_HOOD_TOP.lg_amber },
-  lg_moon: { ears: (f, s) => EAR(21, f, s, '#8FA3E8') + EAR(59, f, s, '#8FA3E8'), pat: '<g fill="#F7E7A1"><circle cx="24" cy="20" r=".9"/><circle cx="56" cy="22" r="1.1"/><circle cx="16" cy="34" r=".8"/><circle cx="64" cy="36" r=".9"/></g>', top: LG_HOOD_TOP.lg_moon },
-  lg_star: { ears: (f, s) => EAR(21, f, s, '#FFF7C2') + EAR(59, f, s, '#FFF7C2'), pat: '<path d="M22 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM58 24l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFF7C2"/>', top: LG_HOOD_TOP.lg_star },
-});
-function HOOD(cid, svg, h) {
-  const [f, s] = h.col || clothColors(svg), face = 'M19 45.5a21 15.5 0 1 0 42 0a21 15.5 0 1 0-42 0z';
-  return `<radialGradient id="${cid}h" cx="40" cy="42" r="34" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
-    <g clip-path="url(#${cid})"><path fill-rule="evenodd" fill="${f}" d="M0 0H80V57H0z${face}"/>${h.pat || ''}<path fill-rule="evenodd" fill="url(#${cid}h)" d="M0 0H80V57H0z${face}"/></g>
-    <path d="${face}" fill="none" stroke="${s}" stroke-width="1.4"/><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>${h.top || ''}`;
-}
-
-/* Disfraces de Kibi: piezas que se dibujan encima, sin cambiar su forma, su cara ni sus colores.
-   [id, hueco, logro que lo desbloquea (null: libre desde el principio)]. La capa va detrás de Kibi. */
-const OUTFITS = [
-  ['cap', 'head', null], ['party', 'head', 'first'], ['flower', 'head', 'perfect'], ['beanie', 'head', 'streak3'], ['grad', 'head', 'week'],
-  ['headphones', 'head', 'poly'], ['wizard', 'head', 'xp1000'], ['crown', 'head', 'course'],
-  ['glasses', 'face', null], ['hearts', 'face', 'extra'], ['shades', 'face', 'run50'],
-  ['scarf', 'neck', 'half'], ['chain', 'neck', 'run10'], ['cape', 'neck', 'reto'],
-  // Disfraces de nivel: llegan al completar N niveles en total (todos los cursos).
-  ['bow', 'head', 'lv:3'], ['nerd', 'face', 'lv:5'], ['sprout', 'head', 'lv:8'], ['pearls', 'neck', 'lv:10'], ['chef', 'head', 'lv:12'],
-  ['monocle', 'face', 'lv:15'], ['bandana', 'neck', 'lv:18'], ['cowboy', 'head', 'lv:20'], ['helmet', 'head', 'lv:25'], ['goggles', 'face', 'lv:30'],
-  ['pirate', 'head', 'lv:35'], ['stripes', 'neck', 'lv:40'], ['mask', 'face', 'lv:45'], ['viking', 'head', 'lv:50'], ['lei', 'neck', 'lv:55'],
-  ['propeller', 'head', 'lv:60'], ['antenna', 'head', 'lv:70'], ['halo', 'head', 'lv:80'], ['tophat', 'head', 'lv:90'], ['visor', 'face', 'lv:100'],
-  ['santa', 'head', 'lv:110'], ['bunny', 'head', 'lv:120'], ['cloak', 'neck', 'lv:130'], ['astro', 'head', 'lv:140'], ['stars', 'face', 'lv:150'],
-  ['wings', 'neck', 'lv:160'], ['unicorn', 'head', 'lv:180'], ['jetpack', 'neck', 'lv:200'], ['dragon', 'head', 'lv:240'],
-  // Más disfraces de nivel, y carteles (lo que Kibi lleva en las patas en lugar del cartel </>).
-  ['book', 'sign', null], ['coffee', 'sign', 'lv:4'], ['strawhat', 'head', 'lv:6'], ['heartsign', 'sign', 'lv:7'], ['sweatband', 'head', 'lv:9'],
-  ['clownnose', 'face', 'lv:14'], ['flag', 'sign', 'lv:16'], ['laptop', 'sign', 'lv:22'], ['collar', 'neck', 'lv:24'], ['gamepad', 'sign', 'lv:28'],
-  // Exclusivos de la tienda: 'shop:precio' en semillas. Cada día se ofrecen SHOP_DAILY (tienda rotatoria).
-  ['seedbag', 'sign', 'shop:40'], ['pizza', 'sign', 'shop:60'], ['nightcap', 'head', 'shop:70'], ['icecream', 'sign', 'shop:75'], ['ladybug', 'sign', 'shop:85'],
-  ['roundshades', 'face', 'shop:90'], ['sunflower', 'sign', 'shop:100'], ['flowercrown', 'head', 'shop:110'], ['antlers', 'head', 'shop:140'], ['trophy', 'sign', 'shop:200'],
-  ['guitar', 'sign', 'shop:260'],
-  // Ropa: va por debajo del cartel y de las patas, recortada a la silueta de Kibi.
-  ['tshirt', 'body', null], ['sailor', 'body', 'lv:2'], ['hoodie', 'body', 'lv:11'], ['overalls', 'body', 'lv:17'], ['raincoat', 'body', 'lv:27'],
-  ['labcoat', 'body', 'lv:33'], ['jersey', 'body', 'lv:42'], ['xmas', 'body', 'lv:65'],
-['argyle', 'body', 'lv:36'], ['polo', 'body', 'lv:38'], ['tracksuit', 'body', 'lv:44'], ['gi', 'body', 'lv:48'], ['chefcoat', 'body', 'lv:52'],
-  ['scrubs', 'body', 'lv:58'], ['firefighter', 'body', 'lv:75'], ['hawaiian', 'body', 'lv:85'], ['denim', 'body', 'lv:95'], ['leather', 'body', 'lv:105'], ['scuba', 'body', 'lv:115'], ['puffer', 'body', 'lv:125'], ['ninja', 'body', 'lv:135'], ['gown', 'body', 'lv:170'], ['sheriff', 'body', 'lv:190'], ['mechanic', 'body', 'lv:220'], ['pumpkin', 'body', 'shop:90'], ['bee', 'body', 'shop:120'], ['frog', 'body', 'shop:130'], ['tiger', 'body', 'shop:150'], ['rainbow', 'body', 'shop:160'], ['robe', 'body', 'shop:210'], ['robot', 'body', 'shop:240'], ['knight', 'body', 'shop:270'],
-  ['pajamas', 'body', 'shop:85'], ['dress', 'body', 'shop:95'], ['tux', 'body', 'shop:230'], ['hero', 'body', 'shop:280'], ['spacesuit', 'body', 'shop:300'],
-  ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
-  ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
-  ['lollipop', 'sign', 'shop:55'], ['magnifier', 'sign', 'shop:90'], ['earmuffs', 'head', 'shop:95'], ['palette', 'sign', 'shop:110'], ['camera', 'sign', 'shop:140'],
-  ['detective', 'head', 'shop:170'], ['varsity', 'body', 'shop:175'], ['kimono', 'body', 'shop:190'],
-  // Racha: 'st:N' (mejor racha de N días).
-  ['flametee', 'body', 'st:5'], ['torch', 'sign', 'st:10'], ['firescarf', 'neck', 'st:20'], ['flamecrown', 'head', 'st:30'], ['blazeglasses', 'face', 'st:50'],
-  ['pharaoh', 'head', 'lv:260'], ['armor', 'body', 'lv:280'], ['galaxy', 'body', 'lv:300'], ['crystal', 'sign', 'lv:320'],
-  // Secretos ('egg_…'): no salen en la lista de logros; se descubren jugando (ver eggUnlock).
-  ['hivis', 'body', 'egg_wip'], ['cone', 'sign', 'egg_wip'], ['guardcap', 'head', 'egg_night'], ['guard', 'body', 'egg_night'], ['flashlight', 'sign', 'egg_night'],
-  ['clock6', 'sign', 'egg_six'], ['mic', 'sign', 'egg_honk'], ['cupcake', 'sign', 'egg_87'],
-  // Ligas: 'lgt:N' (quedar entre los 3 primeros de una semana en la liga N).
-  ...['lg_seed', 'lg_sprout', 'lg_wheat', 'lg_hazel', 'lg_acorn', 'lg_sun', 'lg_honey', 'lg_amber', 'lg_moon', 'lg_star'].map((k, i) => [k, 'body', 'lgt:' + i]),
-];
-const LGC = OUTFITS.filter(r => r[2] && r[2].startsWith('lgt:')).map(r => r[0]);
-const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack', 'balloon']);
+/* ---------- Kibi: sus dibujos, su ropa y los trofeos están en kibi.js (sin estado); aquí, lo que lleva puesto ---------- */
+const KBX = window.NibbleKibi;
+const { OUTFITS, LGC } = KBX;
+const kibi = (mood = 'idle', size = 64, extra = '', fit) => KBX.draw(mood, size, extra, fit || wearing());
 const isShop = r => !!r[2] && r[2].startsWith('shop:');
 const SHOP_PRICES = Object.fromEntries(OUTFITS.filter(isShop).map(r => [r[0], +r[2].slice(5)]));
 const seedsLeft = () => Math.max(0, P.balance(S, SHOP_PRICES));
@@ -294,167 +168,6 @@ function wearing() {
   const o = (S && S.outfit) || {};
   return Object.fromEntries(SLOTS.map(sl => [sl, OUTFITS.some(([k, h]) => k === o[sl] && h === sl) && outfitOpen(o[sl]) ? o[sl] : null]));
 }
-const DARK = '#2B2F3A', GOLD = '#F2C230', GOLD_D = '#B8860B', RED = '#D9534F', RED_D = '#A23431';
-const KIT = {
-  argyle: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#7FA35C" stroke="#4E6B35" stroke-width="1.4"/><path d="M14 58l4 5-4 5-4-5zM66 58l4 5-4 5-4-5zM22 66l4 5-4 5-4-5zM58 66l4 5-4 5-4-5z" fill="#A9C77F"/>`,
-  polo: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E94B6A" stroke="#A82A47" stroke-width="1.4"/><path d="M31 55.5l4 4 3-2.5M49 55.5l-4 4-3-2.5" fill="#fff" stroke="#A82A47" stroke-width="1"/>`,
-  tracksuit: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2E4FA3" stroke="#1C3170" stroke-width="1.4"/><path d="M19 56v26M61 56v26" stroke="#fff" stroke-width="1.6"/>`,
-  gi: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FFFFFF" stroke="#BDB6AA" stroke-width="1.4"/><path d="M31 55.5 44 70M49 55.5 38 66" stroke="#BDB6AA" stroke-width="1.6"/><path d="M0 70.5h80" stroke="#1E2129" stroke-width="2.6"/>`,
-  chefcoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FAFAFA" stroke="#BDB6AA" stroke-width="1.4"/><circle cx="24" cy="61" r="1.1" fill="#9AA1AE"/><circle cx="24" cy="66" r="1.1" fill="#9AA1AE"/><circle cx="56" cy="61" r="1.1" fill="#9AA1AE"/><circle cx="56" cy="66" r="1.1" fill="#9AA1AE"/>`,
-  scrubs: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5FB3A1" stroke="#3C7F71" stroke-width="1.4"/><path d="M34 56 40 63 46 56" fill="none" stroke="#3C7F71" stroke-width="1.3"/><rect x="15" y="62" width="7" height="5" rx="1" fill="none" stroke="#3C7F71" stroke-width="1.1"/>`,
-  firefighter: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#D9822B" stroke="#9A5512" stroke-width="1.4"/><path d="M0 63h80M0 69h80" stroke="#F2E85C" stroke-width="2"/><path d="M0 63h80M0 69h80" stroke="#BFC5CC" stroke-width=".8"/>`,
-  hawaiian: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2DB3C9" stroke="#1B7F8F" stroke-width="1.4"/><g transform="translate(16 61)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(63 63)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(22 70)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#FFC83D" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g><g transform="translate(58 71)"><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(0)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(72)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(144)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(216)"/><ellipse rx="1.1" ry="2" cy="-1.8" fill="#F06EAA" transform="rotate(288)"/><circle r=".9" fill="#FFE27A"/></g>`,
-  denim: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#4A78B8" stroke="#2C4F80" stroke-width="1.4"/><path d="M14 62h10M56 62h10" stroke="#F2C230" stroke-width=".9" stroke-dasharray="1.5 1"/><path d="M31 55.5l4 5M49 55.5l-4 5" stroke="#2C4F80" stroke-width="1.2"/>`,
-  leather: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2B2B30" stroke="#111114" stroke-width="1.4"/><path d="M47 56 54 74" stroke="#BFC5CC" stroke-width="1.2" stroke-dasharray="1 .8"/><path d="M31 55.5l5 6M49 55.5l-5 6" stroke="#4A4A52" stroke-width="1.3"/>`,
-  scuba: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M14 56v26M66 56v26" stroke="#2DB3C9" stroke-width="2.2"/>`,
-  puffer: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E0445A" stroke="#A82A3D" stroke-width="1.4"/><path d="M0 61h80M0 66h80M0 71h80" stroke="#A82A3D" stroke-width="1"/>`,
-  ninja: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2B2F3A" stroke="#14161C" stroke-width="1.4"/><path d="M0 69h80" stroke="#C8323C" stroke-width="2.4"/>`,
-  gown: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M30 55.5 33 82M50 55.5 47 82" stroke="#F2C230" stroke-width="3"/>`,
-  sheriff: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#B07A45" stroke="#7A4E25" stroke-width="1.4"/><path d="M57 59l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#F2C230" stroke="#B8860B" stroke-width=".6"/>`,
-  mechanic: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E8792B" stroke="#A24E12" stroke-width="1.4"/><rect x="14" y="59" width="9" height="4.5" rx="1" fill="#fff"/><path d="M15.5 61.3h6" stroke="#A24E12" stroke-width=".8"/><rect x="57" y="64" width="7" height="6" rx="1" fill="none" stroke="#A24E12" stroke-width="1.1"/>`,
-  pumpkin: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F08A24" stroke="#A85A0E" stroke-width="1.4"/><path d="M20 56q-3 13 0 26M60 56q3 13 0 26" stroke="#A85A0E" stroke-width="1.2" fill="none"/><path d="M33 55.5q7 3 14 0" stroke="#4E8A3A" stroke-width="2.2" fill="none"/>`,
-  bee: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F6C343" stroke="#B8962A" stroke-width="1.4"/><path d="M0 62h80M0 69h80" stroke="#1E2129" stroke-width="3"/>`,
-  frog: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5DB44A" stroke="#3A7F2C" stroke-width="1.4"/><circle cx="15" cy="61" r="1.8" fill="#8ED27A"/><circle cx="21" cy="69" r="1.8" fill="#8ED27A"/><circle cx="63" cy="60" r="1.8" fill="#8ED27A"/><circle cx="58" cy="70" r="1.8" fill="#8ED27A"/><circle cx="66" cy="67" r="1.8" fill="#8ED27A"/>`,
-  tiger: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F08A24" stroke="#A85A0E" stroke-width="1.4"/><path d="M12 60l6 2-6 2M12 67l6 2-6 2M68 60l-6 2 6 2M68 67l-6 2 6 2" stroke="#2B2F3A" stroke-width="1.6" fill="none"/>`,
-  rainbow: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#E0445A" stroke="#A82A3D" stroke-width="1.4"/><path d="M0 60h80" stroke="#F08A24" stroke-width="2.6"/><path d="M0 63.5h80" stroke="#F6C343" stroke-width="2.6"/><path d="M0 67h80" stroke="#5DB44A" stroke-width="2.6"/><path d="M0 70.5h80" stroke="#2F7DD1" stroke-width="2.6"/><path d="M0 74h80" stroke="#7C5CC4" stroke-width="2.6"/>`,
-  robe: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#5B3FA0" stroke="#3A2670" stroke-width="1.4"/><path d="M16 61l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM62 67l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#FFE27A"/><path d="M60 59a3 3 0 1 0 3 4 2.3 2.3 0 1 1-3-4z" fill="#FFE27A"/>`,
-  robot: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#AEB8C4" stroke="#6B7684" stroke-width="1.4"/><rect x="13" y="59" width="9" height="6" rx="1" fill="#3A3F4B"/><circle cx="15.5" cy="62" r="1" fill="#7FE0B8"/><circle cx="19.5" cy="62" r="1" fill="#7FE0B8"/><circle cx="60" cy="60" r="0.9" fill="#6B7684"/><circle cx="64" cy="60" r="0.9" fill="#6B7684"/><circle cx="60" cy="70" r="0.9" fill="#6B7684"/><circle cx="64" cy="70" r="0.9" fill="#6B7684"/>`,
-  knight: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#C9D1DA" stroke="#7A8694" stroke-width="1.4"/><path d="M0 63h80M0 70h80" stroke="#7A8694" stroke-width="1.1"/><circle cx="15" cy="60" r="0.9" fill="#7A8694"/><circle cx="65" cy="60" r="0.9" fill="#7A8694"/><circle cx="15" cy="67" r="0.9" fill="#7A8694"/><circle cx="65" cy="67" r="0.9" fill="#7A8694"/>`,
-  tshirt: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4"/><path d="M14 66h6M60 66h6" stroke="#1F5A99" stroke-width="1.2" stroke-linecap="round"/>`,
-  sailor: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#fff" stroke="#1F3A6B" stroke-width="1.4"/><path d="M0 61.5h80M0 66.5h80M0 71.5h80" stroke="#1F3A6B" stroke-width="2.2"/>`,
-  hoodie: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#7C5CC4" stroke="#4B3590" stroke-width="1.4"/><path d="M34 57v6M46 57v6" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M14 71.5h52" stroke="#4B3590" stroke-width="1.3"/>`,
-  overalls: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F2D06B" stroke="#B8962A" stroke-width="1.4"/><path d="M0 82V64h80v18z" fill="#3B6FB6"/><path d="M27 55 31 64M53 55 49 64" stroke="#3B6FB6" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="64.5" r="1.4" fill="#F2C230"/><circle cx="49" cy="64.5" r="1.4" fill="#F2C230"/><path d="M14 69h7v4h-7z" fill="none" stroke="#24508C" stroke-width="1.1"/>`,
-  raincoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F6C343" stroke="#B8962A" stroke-width="1.4"/><path d="M18 62h4M18 67h4M58 62h4M58 67h4" stroke="#8A5A33" stroke-width="1.8" stroke-linecap="round"/>`,
-  labcoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FAFAFA" stroke="#B9B2A6" stroke-width="1.4"/><path d="M31 55.5 35 64M49 55.5 45 64" stroke="#B9B2A6" stroke-width="1.3"/><rect x="55.5" y="62" width="7" height="6" rx="1" fill="none" stroke="#B9B2A6" stroke-width="1.2"/><path d="M57.5 60v4" stroke="#2F7DD1" stroke-width="1.4" stroke-linecap="round"/>`,
-  jersey: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2E9D6A" stroke="#1C6B47" stroke-width="1.4"/><path d="M0 59h80" stroke="#fff" stroke-width="1.4" opacity=".7"/><text x="55" y="70" font-size="7" font-weight="700" fill="#fff" font-family="sans-serif">10</text>`,
-  xmas: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#C8323C" stroke="#8E1F27" stroke-width="1.4"/><path d="M0 66l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="17" cy="71" r="1.2" fill="#fff"/><circle cx="63" cy="71" r="1.2" fill="#fff"/>`,
-  pajamas: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#8FB5F2" stroke="#4E74B8" stroke-width="1.4"/><path d="M16 61.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM62 64.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM22 69l.6 1.2 1.4.2-1 .9.2 1.4-1.2-.6-1.2.6.2-1.4-1-.9 1.4-.2z" fill="#FFE27A"/>`,
-  dress: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4"/>${[[16, 61], [22, 69], [60, 61], [64, 69], [55, 73], [25, 74], [14, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}`,
-  tux: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M32.5 56 40 74 47.5 56Q40 60.5 32.5 56z" fill="#fff"/><path d="M40 57.5l-3-2v4zM40 57.5l3-2v4z" fill="#0E0F12"/><path d="M27 55.5 36 70M53 55.5 44 70" stroke="#3A3F4B" stroke-width="1.2"/>`,
-  hero: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#D9534F" stroke="#8E1F27" stroke-width="1.4"/><path d="M0 71h80" stroke="#F2C230" stroke-width="2.6"/><path d="M58 60l-3 4.5h3l-2 4.5 5-6h-3l2-3z" fill="#F2C230" stroke="#B8860B" stroke-width=".6"/>`,
-  spacesuit: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#ECEFF4" stroke="#8A9BB0" stroke-width="1.4"/><path d="M0 66h80" stroke="#8A9BB0" stroke-width="1.2"/><circle cx="60" cy="61" r="3" fill="#2F6FEB" stroke="#1F4FB0" stroke-width=".8"/><rect x="15" y="59" width="6" height="4" rx=".6" fill="#D9534F"/><path d="M15 61h6" stroke="#fff" stroke-width=".9"/>`,
-  book: `<path d="M29 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#2F7DD1" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M40 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M42.5 62.5h6M42.5 65h6M42.5 67.5h4" stroke="#fff" stroke-width=".9" opacity=".8"/>`,
-  coffee: `<path d="M36.5 58q1.4-1.4 0-2.8M40.5 58q1.4-1.4 0-2.8" stroke="#B9AFA6" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="32" y="59" width="14" height="12" rx="2.5" fill="#fff" stroke="#8A6A52" stroke-width="1.6"/><path d="M46 62h2.2a2.6 2.6 0 0 1 0 5.2H46" stroke="#8A6A52" stroke-width="1.6" fill="none"/><path d="M33.6 61.6h10.8" stroke="#6B4630" stroke-width="2.4"/>`,
-  heartsign: `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="#FDE2E7" stroke="#C2405A" stroke-width="1.6"/><path d="M40 68.6c-3-2.1-5-3.7-5-5.6a2.4 2.4 0 0 1 5-1 2.4 2.4 0 0 1 5 1c0 1.9-2 3.5-5 5.6z" fill="#E0445A"/>`,
-  flag: `<path d="M31 56.5v15.5" stroke="#6B5544" stroke-width="1.8" stroke-linecap="round"/><path d="M31.5 57h17l-3.2 4.2 3.2 4.2h-17z" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.3" stroke-linejoin="round"/>`,
-  laptop: `<rect x="30" y="57.5" width="20" height="11" rx="1.6" fill="#3A3F4B" stroke="#22252C" stroke-width="1.4"/><rect x="32" y="59.3" width="16" height="7.4" rx=".8" fill="#7FE0B8"/><path d="M33.5 61.5h5M33.5 63.5h8M33.5 65.5h3" stroke="#14532D" stroke-width=".9"/><path d="M27.5 68.5h25l-2 3h-21z" fill="#9AA1AE" stroke="#22252C" stroke-width="1.3" stroke-linejoin="round"/>`,
-  gamepad: `<path d="M31 61.5q0-3 3-3h12q3 0 3 3l1.5 6q.6 3-2 3-1.5 0-3-2.5h-11q-1.5 2.5-3 2.5-2.6 0-2-3z" fill="#5B4FBF" stroke="#3B3286" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 61.5v4M33 63.5h4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="45" cy="62.5" r="1" fill="#F2C230"/><circle cx="47" cy="64.5" r="1" fill="#E0445A"/>`,
-  seedbag: `<path d="M33 62q-1 9 7 9.5 8-.5 7-9.5l-2-3h-10z" fill="#D9B47A" stroke="#9A7440" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 59.5h10" stroke="#9A7440" stroke-width="2" stroke-linecap="round"/><path d="M38 66q2-2.6 4 0-2 2.6-4 0z" fill="#5A3A22"/>`,
-  pizza: `<path d="M31 58.5h18L40 72z" fill="#F6C453" stroke="#C98A1E" stroke-width="1.4" stroke-linejoin="round"/><path d="M30.5 58.5h19" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="37.5" cy="62" r="1.6" fill="#D9534F"/><circle cx="42.5" cy="63.5" r="1.5" fill="#D9534F"/><circle cx="40" cy="67" r="1.2" fill="#D9534F"/>`,
-  icecream: `<path d="M35 63.5h10L40 73z" fill="#E8B46B" stroke="#B07A2E" stroke-width="1.3" stroke-linejoin="round"/><circle cx="37.5" cy="61.5" r="3.6" fill="#F7B6D2" stroke="#C9739B" stroke-width="1.2"/><circle cx="42.5" cy="61.5" r="3.6" fill="#B6E3C6" stroke="#5FA77A" stroke-width="1.2"/><circle cx="40" cy="58.3" r="3.2" fill="#FFF1C7" stroke="#C9A96B" stroke-width="1.2"/>`,
-  ladybug: `<ellipse cx="40" cy="65" rx="7" ry="6" fill="#D9534F" stroke="#8E1F27" stroke-width="1.4"/><path d="M40 59v12" stroke="#2B2F3A" stroke-width="1.2"/><circle cx="40" cy="59.6" r="2.6" fill="#2B2F3A"/><circle cx="36.5" cy="64" r="1.2" fill="#2B2F3A"/><circle cx="43.5" cy="64" r="1.2" fill="#2B2F3A"/><circle cx="37" cy="68" r="1" fill="#2B2F3A"/><circle cx="43" cy="68" r="1" fill="#2B2F3A"/>`,
-  sunflower: `<g transform="translate(40 63.5)">${[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map(a => `<ellipse rx="1.8" ry="3" cy="-4.8" fill="#F6C343" stroke="#C99A1E" stroke-width=".7" transform="rotate(${a})"/>`).join('')}<circle r="3.4" fill="#7A4A1E"/></g>`,
-  trophy: `<path d="M34.5 57.5h11v4.5a5.5 5.5 0 0 1-11 0z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.4"/><path d="M34.5 59H32a2.5 2.5 0 0 0 2.6 3.6M45.5 59H48a2.5 2.5 0 0 1-2.6 3.6" stroke="${GOLD_D}" stroke-width="1.2" fill="none"/><path d="M38.5 67h3v2.5h-3z" fill="${GOLD_D}"/><rect x="35" y="69.5" width="10" height="2.6" rx=".8" fill="#6B5544"/>`,
-  strawhat: `<ellipse cx="40" cy="16" rx="22" ry="4.6" fill="#EBC873" stroke="#B48A2E" stroke-width="1.4"/><path d="M30 15.5q0-10 10-10t10 10z" fill="#F2D488" stroke="#B48A2E" stroke-width="1.4"/><path d="M30.2 13h19.6" stroke="#D9534F" stroke-width="2.2"/>`,
-  sweatband: `<path d="M18 22q22-11 44 0l-.8 4.6q-21.2-10.4-42.4 0z" fill="#fff" stroke="#BDB6AA" stroke-width="1.2"/><path d="M18.4 23.6q21.6-10.6 43.2 0" stroke="#E0445A" stroke-width="1.6" fill="none"/>`,
-  clownnose: `<circle cx="40" cy="46.5" r="3.6" fill="#E0332F" stroke="#A3201C" stroke-width="1"/><circle cx="38.8" cy="45.3" r="1" fill="#fff" opacity=".7"/>`,
-  collar: `<path d="M18 53Q40 64 62 53" stroke="#2F7DD1" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="55" cy="59" r="2.8" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.1"/><path d="M53.6 60.1h2.8" stroke="${GOLD_D}" stroke-width=".9"/>`,
-  nightcap: `<path d="M23.5 19Q26 4 42 3.5q14 0 19 11 3 6 6 8" fill="#5B7FD9" stroke="#3B5BA8" stroke-width="1.4" stroke-linejoin="round"/><path d="M22.5 18.5q17.5-5.5 35 0l.5 3.4q-18-5.5-36 0z" fill="#fff" stroke="#BDB6AA" stroke-width="1.1"/><circle cx="67.5" cy="23" r="3" fill="#fff" stroke="#BDB6AA" stroke-width="1.1"/>`,
-  roundshades: `<g fill="#2B2F3A" fill-opacity=".85" stroke="#C9A227" stroke-width="1.6"><circle cx="30" cy="40" r="6.4"/><circle cx="50" cy="40" r="6.4"/></g><path d="M36.4 39.5q3.6-2 7.2 0M23.6 38.5 17 36M56.4 38.5 63 36" stroke="#C9A227" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
-  flowercrown: `${[205, 225, 245, 265, 285, 305, 325].map((a, i) => { const r = a * Math.PI / 180, x = +(40 + 20 * Math.cos(r)).toFixed(1), y = +(30 + 20 * Math.sin(r)).toFixed(1); return `<circle cx="${x}" cy="${y}" r="2.7" fill="${['#F06EAA', '#FFC83D', '#8FD3F4'][i % 3]}" stroke="#fff" stroke-width=".9"/><circle cx="${x}" cy="${y}" r=".9" fill="#B8417A"/>`; }).join('')}`,
-  antlers: `<g stroke="#8A5A33" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M28 16 22 4M24.6 9.2 18 8.5M23.5 6.8l2.5-4"/><path d="M52 16l6-12M55.4 9.2l6.6-.7M56.5 6.8l-2.5-4"/></g>`,
-  guitar: `<path d="M44 63 60.5 47.5" stroke="#5E3B1F" stroke-width="2.6" stroke-linecap="round"/><rect x="58.6" y="42.6" width="5" height="4.4" rx="1" fill="#5E3B1F" transform="rotate(-43 61 45)"/><ellipse cx="38" cy="65.5" rx="8.5" ry="6.6" fill="#D98A3A" stroke="#8A5A33" stroke-width="1.4"/><circle cx="39" cy="65" r="2" fill="#5E3B1F"/><path d="M33 68.5h10" stroke="#8A5A33" stroke-width="1.2"/>`,
-  bowtie: `<path d="M40 56.2l-7.5-4.4v8.8zM40 56.2l7.5-4.4v8.8z" fill="#3D6FD9" stroke="#24479A" stroke-width="1.3" stroke-linejoin="round"/><rect x="37.8" y="54.2" width="4.4" height="4" rx="1.4" fill="#5A8BEA" stroke="#24479A" stroke-width="1.1"/>`,
-  mustache: `<path d="M40 49.6c-2.6-3-8.4-4-12.4-.4 3 .3 5 3 8.6 2.1 1.9-.5 3-1 3.8-1.7zm0 0c2.6-3 8.4-4 12.4-.4-3 .3-5 3-8.6 2.1-1.9-.5-3-1-3.8-1.7z" fill="#5A3A22" stroke="#3B2414" stroke-width="1" stroke-linejoin="round"/>`,
-  beret: `<g transform="rotate(-10 40 13)"><ellipse cx="40" cy="13" rx="17" ry="6.4" fill="#2B3A67" stroke="#18223F" stroke-width="1.5"/><path d="M40 6.6V3.4" stroke="#18223F" stroke-width="2" stroke-linecap="round"/></g>`,
-  pixel: `<g fill="#14161C"><rect x="18" y="34.5" width="44" height="3"/><rect x="21" y="37.5" width="16" height="3"/><rect x="43" y="37.5" width="16" height="3"/><rect x="23.5" y="40.5" width="11" height="3"/><rect x="45.5" y="40.5" width="11" height="3"/></g><g fill="#fff"><rect x="24" y="37.5" width="3" height="3"/><rect x="46" y="37.5" width="3" height="3"/></g>`,
-  laurel: `<g fill="#7FB24A" stroke="#4E7A2A" stroke-width=".8">${[195, 210, 225, 240, 255].map(a => { const r = a * Math.PI / 180, x = +(40 + 21 * Math.cos(r)).toFixed(1), y = +(29 + 21 * Math.sin(r)).toFixed(1); return `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="3.8" transform="rotate(${a + 90} ${x} ${y})"/><ellipse cx="${+(80 - x).toFixed(1)}" cy="${y}" rx="1.9" ry="3.8" transform="rotate(${-(a + 90)} ${+(80 - x).toFixed(1)} ${y})"/>`; }).join('')}</g>`,
-  medal: `<path d="M46.5 53.5 55.5 59M61 52.5 57.6 59" stroke="#C8323C" stroke-width="2.4" stroke-linecap="round"/><circle cx="57" cy="62.4" r="4.6" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.4"/><path d="M57 59.8l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#FFF3B0"/>`,
-  tiara: `<path d="M27 18.5 29 11l5 4 6-8 6 8 5-4 2 7.5z" fill="#E4ECF5" stroke="#8A9BB0" stroke-width="1.3" stroke-linejoin="round"/><circle cx="40" cy="11.6" r="2" fill="#6FC3F0" stroke="#3B8FC0" stroke-width=".8"/><circle cx="32" cy="15.2" r="1.2" fill="#F06EAA"/><circle cx="48" cy="15.2" r="1.2" fill="#F06EAA"/>`,
-  balloon: `<path d="M60 58Q66 44 69 30.5" stroke="#8A8F9C" stroke-width="1.1" fill="none"/><ellipse cx="70" cy="20" rx="8" ry="10" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4"/><path d="M68 30.6l2-1.6 2 1.6z" fill="#B8417A"/><ellipse cx="67" cy="16" rx="2" ry="3.2" fill="#fff" opacity=".45"/>`,
-  cap: `<path d="M26.5 18.5Q27 6 40 6t13.5 12.5z" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6" stroke-linejoin="round"/><path d="M51 17.5q8-1.5 13 2.5q-6 2-13.5.5z" fill="var(--lang-dark)"/><circle cx="40" cy="6.4" r="1.8" fill="var(--lang-dark)"/>`,
-  party: `<g transform="rotate(-12 40 17)"><path d="M31 17.5 40-3l9 20.5z" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4" stroke-linejoin="round"/><path d="M35.4 8h9.2M33.4 13h13.2" stroke="#FFD54A" stroke-width="2.4"/><circle cx="40" cy="-3.6" r="2.8" fill="#FFD54A"/></g>`,
-  flower: `<g transform="translate(60 12)">${[0, 72, 144, 216, 288].map(a => `<ellipse rx="2.6" ry="4.4" cy="-4" fill="#fff" stroke="#E2C9A0" stroke-width=".8" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#FFC83D"/></g>`,
-  beanie: `<path d="M24 19.5Q24 4 40 4t16 15.5z" fill="${RED}" stroke="${RED_D}" stroke-width="1.5"/><rect x="22.5" y="15" width="35" height="6.5" rx="3.2" fill="#E8716D" stroke="${RED_D}" stroke-width="1.5"/><circle cx="40" cy="3.4" r="3.8" fill="#FBEFE2" stroke="#D8C6B0"/>`,
-  grad: `<path d="M31 11v6.5q9 4 18 0V11" fill="${DARK}"/><path d="M20 10 40 3l20 7-20 7z" fill="#383D4A" stroke="#1E2129" stroke-width="1.3" stroke-linejoin="round"/><path d="M40 10l15 3v8" stroke="${GOLD}" stroke-width="1.4" fill="none"/><path d="M53.6 20.5h2.8l.6 4h-4z" fill="${GOLD}"/><circle cx="40" cy="10" r="1.4" fill="${GOLD}"/>`,
-  headphones: `<path d="M15 31Q15 6 40 6t25 25" stroke="${DARK}" stroke-width="3.4" fill="none" stroke-linecap="round"/><rect x="9" y="26" width="9" height="15" rx="4" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/><rect x="62" y="26" width="9" height="15" rx="4" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>`,
-  wizard: `<path d="M28 17.5 43-9l9 26.5z" fill="#6B4FBB" stroke="#47317F" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="40" cy="17.5" rx="17" ry="3.6" fill="#7D61CC" stroke="#47317F" stroke-width="1.5"/><path d="M41 3l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="#FFD54A"/><circle cx="36.5" cy="12" r="1.1" fill="#FFD54A"/>`,
-  crown: `<path d="M27.5 18 26 6l7.5 5.5L40 2l6.5 9.5L54 6l-1.5 12z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.5" stroke-linejoin="round"/><circle cx="40" cy="13" r="2" fill="#E0445A"/><circle cx="32" cy="14.5" r="1.4" fill="#5BA8E6"/><circle cx="48" cy="14.5" r="1.4" fill="#5BA8E6"/>`,
-  glasses: `<g fill="rgba(255,255,255,.18)" stroke="${DARK}" stroke-width="2"><circle cx="30" cy="40" r="7.2"/><circle cx="50" cy="40" r="7.2"/></g><path d="M37.2 39q2.8-2 5.6 0M22.8 39 16 36.5M57.2 39 64 36.5" stroke="${DARK}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-  hearts: `<g fill="#E0445A" fill-opacity=".5" stroke="#B52A40" stroke-width="1.6" stroke-linejoin="round"><path d="M30 46.5c-5-3.5-8-6-8-9.2a3.9 3.9 0 0 1 8-1.6 3.9 3.9 0 0 1 8 1.6c0 3.2-3 5.7-8 9.2z"/><path d="M50 46.5c-5-3.5-8-6-8-9.2a3.9 3.9 0 0 1 8-1.6 3.9 3.9 0 0 1 8 1.6c0 3.2-3 5.7-8 9.2z"/></g><path d="M38 38.5h4M22 37.5l-6-1.5M58 37.5l6-1.5" stroke="#B52A40" stroke-width="1.6" stroke-linecap="round"/>`,
-  shades: `<path d="M21 35h16v5h-2v2H24v-2h-3zM43 35h16v5h-3v2H45v-2h-2zM37 35h6v2.4h-6zM16 35h5v2.4h-5zM59 35h5v2.4h-5z" fill="#15171D"/><path d="M24 37h3v1.6h-3zM46 37h3v1.6h-3z" fill="#fff" opacity=".85"/>`,
-  scarf: `<path d="M15.5 52.5Q40 64 64.5 52.5l1.5 6Q40 71 14 58.5z" fill="${RED}" stroke="${RED_D}" stroke-width="1.4" stroke-linejoin="round"/><path d="M55 59.5l2 13h6.5L62 58z" fill="#E8716D" stroke="${RED_D}" stroke-width="1.4" stroke-linejoin="round"/>`,
-  chain: `<path d="M20 53.5Q40 66 60 53.5" stroke="#E0A100" stroke-width="2.6" fill="none" stroke-dasharray="2.6 1.4" stroke-linecap="round"/>`,
-  cape: `<path d="M24 26Q8 48 5 73.5h70Q72 48 56 26z" fill="#C8323C" stroke="#8E1F27" stroke-width="1.5" stroke-linejoin="round"/>`,
-  // Disfraces de nivel (dibujados igual: encima de Kibi, sin tocar su forma, cara ni colores).
-  bow: `<g transform="translate(60 12.5) rotate(15)"><path d="M0 0-7-4.5v9zM0 0l7-4.5v9z" fill="#E0445A" stroke="#A82A3D" stroke-width="1.2" stroke-linejoin="round"/><circle r="2" fill="#F06E80" stroke="#A82A3D"/></g>`,
-  sprout: `<path d="M40 15.5V6" stroke="#3F8F3A" stroke-width="2" stroke-linecap="round"/><path d="M40 8c-1-5-6-6-9-5 0 4 4 6 9 5zM40 6c1-5 6-6 9-5 0 4-4 6-9 5z" fill="#6CC04A" stroke="#3F8F3A" stroke-width="1.2" stroke-linejoin="round"/>`,
-  chef: `<g fill="#fff" stroke="#CFC8BC" stroke-width="1.3"><circle cx="32" cy="8" r="6"/><circle cx="48" cy="8" r="6"/><circle cx="40" cy="5" r="7"/><rect x="29" y="10" width="22" height="8" rx="2"/></g><path d="M34 12v5M40 12v5M46 12v5" stroke="#E4DED4" stroke-width="1.2"/>`,
-  cowboy: `<ellipse cx="40" cy="17" rx="22" ry="4" fill="#A0673A" stroke="#6E4423" stroke-width="1.4"/><path d="M30 17Q29 4 40 6q11-2 10 11z" fill="#B57A45" stroke="#6E4423" stroke-width="1.4" stroke-linejoin="round"/><path d="M30.5 13h19" stroke="#6E4423" stroke-width="3"/>`,
-  helmet: `<path d="M24 19Q24 5 40 5t16 14z" fill="#F5B700" stroke="#B88600" stroke-width="1.4"/><rect x="20" y="16.5" width="40" height="3.6" rx="1.8" fill="#F5B700" stroke="#B88600" stroke-width="1.2"/><rect x="38" y="5" width="4" height="12" rx="2" fill="#FFD34D"/>`,
-  pirate: `<path d="M18 17C24 5 56 5 62 17c-8-3-14 2-22 2s-14-5-22-2z" fill="#22252D" stroke="#0E0F12" stroke-width="1.2" stroke-linejoin="round"/><circle cx="40" cy="10.5" r="2.6" fill="#fff"/><path d="M36.5 14l7 2.4M43.5 14l-7 2.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
-  viking: `<path d="M26 13q-8-2-9-11 5 5 11 7zM54 13q8-2 9-11-5 5-11 7z" fill="#F3E9D2" stroke="#B8A98A" stroke-width="1.2" stroke-linejoin="round"/><path d="M25 19Q25 5 40 5t15 14z" fill="#A9B0BB" stroke="#6B7380" stroke-width="1.4"/><rect x="24" y="15" width="32" height="4.5" rx="2" fill="#8A919D"/><path d="M40 5v10" stroke="#8A919D" stroke-width="2.4"/>`,
-  propeller: `<path d="M27 18Q27 7 40 7t13 11z" fill="#3672B0" stroke="#244F7D" stroke-width="1.4"/><path d="M40 7v11M33 9.5 35 18M47 9.5 45 18" stroke="#FFD54A" stroke-width="2.2"/><path d="M40 7V3" stroke="#2B2F3A" stroke-width="1.6"/><ellipse cx="34.5" cy="2.6" rx="5.5" ry="1.7" fill="#E0445A"/><ellipse cx="45.5" cy="2.6" rx="5.5" ry="1.7" fill="#3DBE74"/><circle cx="40" cy="2.6" r="1.4" fill="#2B2F3A"/>`,
-  antenna: `<path d="M34 16 30 5M46 16l4-11" stroke="#2B2F3A" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="4" r="2.8" fill="#7CF2B0" stroke="#2E7A52"/><circle cx="50" cy="4" r="2.8" fill="#FF8F8F" stroke="#9A3B3B"/>`,
-  halo: `<ellipse cx="40" cy="4.5" rx="13" ry="3.6" fill="none" stroke="#FFD54A" stroke-width="2.8"/><ellipse cx="40" cy="4.5" rx="13" ry="3.6" fill="none" stroke="#FFF2B0" stroke-width="1"/>`,
-  tophat: `<rect x="31" y="-4" width="18" height="20" rx="1.5" fill="#1E2129" stroke="#0E0F12"/><rect x="31" y="10.5" width="18" height="3.6" fill="#C8323C"/><ellipse cx="40" cy="16.5" rx="16" ry="3" fill="#1E2129" stroke="#0E0F12"/>`,
-  santa: `<path d="M26 18Q30 3 46 5q9 2 13 13l-5 1q-3-7-9-8-12-1-13 7z" fill="#D9534F" stroke="#A23431" stroke-width="1.2" stroke-linejoin="round"/><rect x="24" y="15" width="32" height="6" rx="3" fill="#fff" stroke="#E4DED4"/><circle cx="58.5" cy="19" r="3.4" fill="#fff" stroke="#E4DED4"/>`,
-  bunny: `<g fill="#fff" stroke="#D8C6B0" stroke-width="1.2"><ellipse cx="33" cy="1" rx="4.5" ry="12" transform="rotate(-12 33 1)"/><ellipse cx="47" cy="1" rx="4.5" ry="12" transform="rotate(12 47 1)"/></g><ellipse cx="33" cy="1" rx="2" ry="8" transform="rotate(-12 33 1)" fill="#F3A9C4"/><ellipse cx="47" cy="1" rx="2" ry="8" transform="rotate(12 47 1)" fill="#F3A9C4"/><path d="M24 18q16-12 32 0" stroke="#E0445A" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-  astro: `<circle cx="40" cy="38" r="31" fill="rgba(170,215,255,.16)" stroke="#CFE6FF" stroke-width="2.2"/><path d="M20 24q6-10 18-12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/><path d="M15 58q25 12 50 0" stroke="#9FB3C8" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  unicorn: `<path d="M36 16 40-4l4 20z" fill="#F7D774" stroke="#C9A227" stroke-width="1.2" stroke-linejoin="round"/><path d="M37.2 11 42.6 9M38 6.5l3.8-1.3M38.8 2l2.4-.8" stroke="#C9A227" stroke-width="1"/><path d="M47 14q6-3 10 1-5 0-6 4z" fill="#F06EAA"/>`,
-  dragon: `<path d="M30 15q-6-6-3-14 3 7 7 11zM50 15q6-6 3-14-3 7-7 11z" fill="#8E5BD9" stroke="#5E3A99" stroke-width="1.2" stroke-linejoin="round"/>`,
-  nerd: `<g fill="rgba(255,255,255,.18)" stroke="#2B2F3A" stroke-width="2.4"><rect x="22" y="34" width="15" height="11.5" rx="2.5"/><rect x="43" y="34" width="15" height="11.5" rx="2.5"/></g><path d="M37 38.5h6" stroke="#2B2F3A" stroke-width="2.4"/><rect x="38.2" y="36.6" width="3.6" height="4" rx=".6" fill="#fff" stroke="#BDB6AA" stroke-width=".7"/>`,
-  monocle: `<circle cx="50" cy="40" r="6.6" fill="rgba(255,255,255,.18)" stroke="#C9A227" stroke-width="1.9"/><path d="M56.3 42q4 8 2 16" stroke="#C9A227" stroke-width="1.1" fill="none"/>`,
-  goggles: `<path d="M12 38.5h56" stroke="#6E4423" stroke-width="3.2"/><g fill="rgba(120,200,255,.38)" stroke="#8A6A43" stroke-width="2.6"><circle cx="30" cy="39.5" r="7"/><circle cx="50" cy="39.5" r="7"/></g><path d="M26 36.5q2-2 4-2M46 36.5q2-2 4-2" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/>`,
-  mask: `<path fill-rule="evenodd" d="M17 36q12-6 23-1 11-5 23 1-1 9-9 10-8 1-14-4-6 5-14 4-8-1-9-10zM25.5 40a4.5 3.8 0 1 0 9 0a4.5 3.8 0 1 0-9 0zM45.5 40a4.5 3.8 0 1 0 9 0a4.5 3.8 0 1 0-9 0z" fill="#22252D"/>`,
-  visor: `<path d="M18 34h44a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="rgba(80,230,255,.5)" stroke="#2BB3D6" stroke-width="1.4"/><path d="M20 36.5h14" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>`,
-  stars: `<g fill="#FFD54A" fill-opacity=".6" stroke="#C9A227" stroke-width="1.3" stroke-linejoin="round"><path transform="translate(30 40)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z"/><path transform="translate(50 40)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z"/></g><path d="M37.5 39h5" stroke="#C9A227" stroke-width="1.4"/>`,
-  pearls: `<circle cx="20.0" cy="53.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="24.0" cy="55.8" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="28.0" cy="57.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="32.0" cy="58.7" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="36.0" cy="59.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="40.0" cy="59.8" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="44.0" cy="59.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="48.0" cy="58.8" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="52.0" cy="57.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="56.0" cy="55.8" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/><circle cx="60.0" cy="53.5" r="1.7" fill="#FBF7EE" stroke="#CFC4B0" stroke-width=".6"/>`,
-  bandana: `<path d="M16 52Q40 62 64 52l1.5 5Q40 69 14.5 57z" fill="#2F7DD1" stroke="#1F5A99" stroke-width="1.3" stroke-linejoin="round"/><circle cx="19.0" cy="55.7" r=".9" fill="#fff"/><circle cx="27.4" cy="58.7" r=".9" fill="#fff"/><circle cx="35.8" cy="60.3" r=".9" fill="#fff"/><circle cx="44.2" cy="60.3" r=".9" fill="#fff"/><circle cx="52.6" cy="58.7" r=".9" fill="#fff"/><circle cx="61.0" cy="55.7" r=".9" fill="#fff"/>`,
-  stripes: `<path d="M15.5 52.5Q40 64 64.5 52.5l1.5 6Q40 71 14 58.5z" fill="#2E9E6A" stroke="#1E6E49" stroke-width="1.4" stroke-linejoin="round"/><path d="M55 59.5l2 13h6.5L62 58z" fill="#2E9E6A" stroke="#1E6E49" stroke-width="1.4" stroke-linejoin="round"/><path d="M56 63h6.6M56.6 67h6.6M57.1 70.6h6.2" stroke="#fff" stroke-width="1.5"/>`,
-  lei: `<circle cx="18.0" cy="52.5" r="2.9" fill="#F06EAA" stroke="#fff" stroke-width=".8"/><circle cx="24.3" cy="55.8" r="2.9" fill="#FFC83D" stroke="#fff" stroke-width=".8"/><circle cx="30.6" cy="58.0" r="2.9" fill="#FF8A3D" stroke="#fff" stroke-width=".8"/><circle cx="36.9" cy="59.1" r="2.9" fill="#F06EAA" stroke="#fff" stroke-width=".8"/><circle cx="43.1" cy="59.1" r="2.9" fill="#FFC83D" stroke="#fff" stroke-width=".8"/><circle cx="49.4" cy="58.0" r="2.9" fill="#FF8A3D" stroke="#fff" stroke-width=".8"/><circle cx="55.7" cy="55.8" r="2.9" fill="#F06EAA" stroke="#fff" stroke-width=".8"/><circle cx="62.0" cy="52.5" r="2.9" fill="#FFC83D" stroke="#fff" stroke-width=".8"/>`,
-  cloak: `<path d="M24 26Q8 48 5 73.5h70Q72 48 56 26z" fill="#6B4FBB" stroke="#47317F" stroke-width="1.5" stroke-linejoin="round"/><path transform="translate(9 62) scale(.45)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z" fill="#FFD54A"/><path transform="translate(71 56) scale(.35)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z" fill="#FFD54A"/>`,
-  wings: `<g fill="#fff" stroke="#CFC8BC" stroke-width="1.3" stroke-linejoin="round"><path d="M16 42C4 30-2 44 4 52c-4 4 0 10 8 8 4 4 10 0 10-4z"/><path transform="translate(80 0) scale(-1 1)" d="M16 42C4 30-2 44 4 52c-4 4 0 10 8 8 4 4 10 0 10-4z"/></g>`,
-  jetpack: `<g fill="#A9B0BB" stroke="#6B7380" stroke-width="1.3"><rect x="5" y="32" width="9" height="27" rx="4.5"/><rect x="66" y="32" width="9" height="27" rx="4.5"/></g><path d="M7 59.5q2.5 9 2.5 11 0-2 2.5-11zM68 59.5q2.5 9 2.5 11 0-2 2.5-11z" fill="#FF8A3D"/>`,
-};
-const BODY = 'M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z';
-const flame = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-9c4 3 5 6 3.5 9 1.5-.6 2-2 2-2 1.5 3.5-.5 7-5.5 7S-6 1.5-4.5-2c0 1.5.8 2.5 1.8 2.5C-3.5-2.5-2.5-6 0-9z" fill="#FF7A1A" stroke="#C2410C" stroke-width=".8"/><path d="M0-2c1.8 1.4 2.3 3 1.5 4.5-.8 1-2.2 1-3 0-.6-1.5.2-3 1.5-4.5z" fill="#FFD34D"/></g>`;
-Object.assign(KIT, {
-  // Obras (Java y C++) y secreto egg_wip
-  hivis: `<path d="M0 82V55.5Q22 51 31 55.5L34.5 82z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.4"/><path d="M80 82V55.5Q58 51 49 55.5L45.5 82z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.4"/><path d="M0 64h32M0 71h33M48 64h32M47 71h33" stroke="#E8EDF2" stroke-width="2.4"/>`,
-  cone: `<path d="M36.5 57.5h7l4 12h-15z" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.3" stroke-linejoin="round"/><path d="M35 62h10M33.8 66h12.4" stroke="#fff" stroke-width="2"/><rect x="29.5" y="69.2" width="21" height="3" rx="1" fill="#FF7A1A" stroke="#B8500A" stroke-width="1.2"/>`,
-  // Racha
-  flametee: `<path d="${BODY}" fill="#2B2F3A" stroke="#14161C" stroke-width="1.4"/>${flame(9, 81, 1.3)}${flame(18, 82, 1)}${flame(62, 82, 1)}${flame(71, 81, 1.3)}`,
-  torch: `<path d="M47.5 72.5 54 58.5" stroke="#8B5A2B" stroke-width="3.2" stroke-linecap="round"/><path d="M52 57.5l5 2.3 1-2.2-5-2.3z" fill="#6B7380"/>${flame(56, 56, .85)}`,
-  firescarf: `<path d="M15.5 52.5Q40 64 64.5 52.5l1.5 6Q40 71 14 58.5z" fill="#F97316" stroke="#9A3412" stroke-width="1.4" stroke-linejoin="round"/><path d="M55 59.5l2 13h6.5L62 58z" fill="#FB923C" stroke="#9A3412" stroke-width="1.4" stroke-linejoin="round"/><path d="M57 72.5l1.2 3 1.4-2.2 1.3 2.6 1.1-3.4" fill="#FFD34D" stroke="#9A3412" stroke-width=".8" stroke-linejoin="round"/>`,
-  flamecrown: `${flame(31.5, 15, .8)}${flame(40, 13, 1.05)}${flame(48.5, 15, .8)}<rect x="26" y="15" width="28" height="4.6" rx="2" fill="#7C2D12" stroke="#431407" stroke-width="1"/><circle cx="40" cy="17.3" r="1.3" fill="#FFD34D"/>`,
-  blazeglasses: `<path d="M21 35h16v5h-2v2H24v-2h-3zM43 35h16v5h-3v2H45v-2h-2z" fill="#F97316" stroke="#7C2D12" stroke-width="1"/><path d="M37 35h6v2.4h-6zM16 35h5v2.4h-5zM59 35h5v2.4h-5z" fill="#7C2D12"/><path d="M24 37h4v1.6h-4zM46 37h4v1.6h-4z" fill="#FFE08A"/>`,
-  // Tienda
-  lollipop: `<path d="M40 72.5V64" stroke="#F5F5F4" stroke-width="2" stroke-linecap="round"/><circle cx="40" cy="61" r="5" fill="#F06EAA" stroke="#B8417A" stroke-width="1.2"/><path d="M40 61m-3 0a3 3 0 1 1 3 3 1.7 1.7 0 1 1-1.7-1.7" stroke="#fff" stroke-width="1.1" fill="none"/>`,
-  magnifier: `<circle cx="38" cy="62" r="6" fill="rgba(180,220,255,.45)" stroke="#5A4632" stroke-width="2.2"/><path d="M42.5 66.5l6 6" stroke="#5A4632" stroke-width="3" stroke-linecap="round"/><path d="M35 59.5a3.5 3.5 0 0 1 3-1.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
-  earmuffs: `<path d="M21 16Q22 2 40 2t19 14" stroke="#6B7380" stroke-width="2.4" fill="none"/><circle cx="21" cy="21" r="7.5" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.4"/><circle cx="59" cy="21" r="7.5" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.4"/><circle cx="19.5" cy="19" r="2" fill="#fff" opacity=".5"/><circle cx="57.5" cy="19" r="2" fill="#fff" opacity=".5"/>`,
-  palette: `<path d="M30 64c0-5 5-8 10-8s11 3 11 8-4 6-7 5-3 3-6 3-8-3-8-8z" fill="#F3D9A4" stroke="#A8844A" stroke-width="1.3"/><circle cx="35" cy="62" r="1.6" fill="#E0445A"/><circle cx="39.5" cy="59.5" r="1.6" fill="#3F8FE3"/><circle cx="45" cy="60" r="1.6" fill="#3DBE74"/><circle cx="47.5" cy="64" r="1.6" fill="#F2C230"/><ellipse cx="38" cy="67" rx="2.2" ry="1.6" fill="#fff" stroke="#A8844A" stroke-width=".8"/>`,
-  camera: `<rect x="34" y="56.5" width="7" height="3.5" rx="1" fill="#2B2F3A"/><rect x="30" y="59" width="20" height="12.5" rx="2.5" fill="#2B2F3A" stroke="#14161C" stroke-width="1.3"/><circle cx="40" cy="65.2" r="4.2" fill="#5B6472" stroke="#9AA1AE" stroke-width="1.3"/><circle cx="40" cy="65.2" r="1.8" fill="#9DD6FF"/><circle cx="46.5" cy="61.5" r="1" fill="#F2C230"/>`,
-  detective: `<path d="M24 19Q24 5 40 5t16 14z" fill="#A47A4A" stroke="#6E4E2B" stroke-width="1.4"/><path d="M24 19q-6 0-8 3 8 1 10-1zM56 19q6 0 8 3-8 1-10-1z" fill="#8C6239" stroke="#6E4E2B" stroke-width="1.1"/><path d="M29 9l22 8M29 16l22-8" stroke="#6E4E2B" stroke-width=".9" opacity=".6"/><circle cx="40" cy="4.6" r="1.8" fill="#6E4E2B"/>`,
-  varsity: `<path d="${BODY}" fill="#1E3A8A" stroke="#14275E" stroke-width="1.4"/><path d="M0 60q4-2 8 0v22H0zM80 60q-4-2-8 0v22h8z" fill="#F5F5F4"/><path d="M31 55.5Q40 61 49 55.5" stroke="#F5F5F4" stroke-width="2.4" fill="none"/><path d="M0 78h80" stroke="#F5F5F4" stroke-width="2"/><path d="M18 62l1.2 2.5 2.7.3-2 1.8.6 2.7-2.5-1.4-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#F2C230"/>`,
-  kimono: `<path d="${BODY}" fill="#D94A5A" stroke="#9E2B3A" stroke-width="1.4"/><path d="M31 55.5 44 72M49 55.5 38 68" stroke="#FBEFE2" stroke-width="2.4"/><path d="M0 73h80" stroke="#2B2F3A" stroke-width="4"/><g fill="#F7C8D0"><circle cx="12" cy="62" r="1.6"/><circle cx="20" cy="67" r="1.2"/><circle cx="64" cy="61" r="1.6"/><circle cx="70" cy="67" r="1.2"/></g>`,
-  // Niveles altos
-  pharaoh: `<path d="M25 19Q25 5 40 5t15 14z" fill="#2F5DA8" stroke="#1E3A6E" stroke-width="1.3"/><path d="M27 10h26M25.5 14h29" stroke="#F2C230" stroke-width="2.2"/><path d="M38 5.5l2-3.5 2 3.5z" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/><rect x="24" y="17" width="32" height="3" rx="1.2" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/>`,
-  armor: `<path d="${BODY}" fill="#A9B0BB" stroke="#6B7380" stroke-width="1.4"/><path d="M0 63h80M0 70h80M0 77h80" stroke="#6B7380" stroke-width="1"/><g fill="#6B7380"><circle cx="10" cy="59" r=".9"/><circle cx="70" cy="59" r=".9"/><circle cx="16" cy="66.5" r=".9"/><circle cx="64" cy="66.5" r=".9"/></g>`,
-  galaxy: `<path d="${BODY}" fill="#1E1B4B" stroke="#0F0D2E" stroke-width="1.4"/><ellipse cx="18" cy="68" rx="12" ry="5" fill="#6D28D9" opacity=".55" transform="rotate(-15 18 68)"/><ellipse cx="62" cy="70" rx="12" ry="5" fill="#DB2777" opacity=".4" transform="rotate(12 62 70)"/><g fill="#fff"><circle cx="9" cy="62" r=".8"/><circle cx="24" cy="74" r=".6"/><circle cx="58" cy="62" r=".8"/><circle cx="71" cy="76" r=".7"/><circle cx="66" cy="66" r=".5"/><circle cx="14" cy="78" r=".5"/></g>`,
-  crystal: `<path d="M40 55.5l7 6-7 11-7-11z" fill="#A5F3FC" stroke="#0E7490" stroke-width="1.3" stroke-linejoin="round"/><path d="M33 61.5h14M40 55.5l-2.5 6 2.5 11 2.5-11z" stroke="#0E7490" stroke-width=".8" fill="none"/><path d="M36.5 59l2-1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
-  // Secretos del turno de noche
-  guardcap: `<path d="M26.5 18.5Q27 6 40 6t13.5 12.5z" fill="#1F2A44" stroke="#0B1222" stroke-width="1.5" stroke-linejoin="round"/><path d="M25 18.5h30l-1.5 3.2h-27z" fill="#0B1222"/><path d="M40 9.5l3.5 1.2v2.8c0 2-1.6 3.2-3.5 3.8-1.9-.6-3.5-1.8-3.5-3.8v-2.8z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".8"/>`,
-  guard: `<path d="${BODY}" fill="#3B5B8C" stroke="#22385C" stroke-width="1.4"/><path d="M31 55.5l4 5 3-2.5M49 55.5l-4 5-3-2.5" fill="#2E4A75" stroke="#22385C" stroke-width="1"/><rect x="13" y="61" width="8" height="5" rx="1" fill="none" stroke="#22385C" stroke-width="1"/><path d="M60 60l3 1v2.5c0 1.6-1.3 2.6-3 3.1-1.7-.5-3-1.5-3-3.1V61z" fill="${GOLD}" stroke="${GOLD_D}" stroke-width=".7"/><path d="M0 76h80" stroke="#1B2A44" stroke-width="2.6"/>`,
-  flashlight: `<path d="M50 60 72 47v26z" fill="#FFF4B0" opacity=".5"/><rect x="31" y="60.5" width="15" height="6.5" rx="2" fill="#2B2F3A" stroke="#14161C" stroke-width="1.2"/><path d="M46 59.5h3.5v8.5H46z" fill="#9AA1AE" stroke="#14161C" stroke-width="1.1"/><circle cx="35" cy="63.75" r="1" fill="#E0445A"/>`,
-  clock6: `<rect x="29" y="58" width="22" height="12.5" rx="2" fill="#14161C" stroke="#2B2F3A" stroke-width="1.3"/><text x="40" y="67" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" font-weight="700" fill="#7CF2B0">6 AM</text>`,
-  mic: `<path d="M40 72.5V65.5" stroke="#2B2F3A" stroke-width="2.2"/><path d="M35.5 61.5q0 5 4.5 5t4.5-5" stroke="#2B2F3A" stroke-width="1.2" fill="none"/><rect x="36.5" y="55.5" width="7" height="10" rx="3.5" fill="#9AA1AE" stroke="#4B5260" stroke-width="1.2"/><path d="M37 59.5h6M37 62h6" stroke="#4B5260" stroke-width=".7"/>`,
-  cupcake: `<path d="M33 63h14l-2 9H35z" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.2" stroke-linejoin="round"/><path d="M36.5 63l-.8 9M40 63v9M43.5 63l.8 9" stroke="#BE5A93" stroke-width=".7"/><path d="M32.5 63.5c-1-4 3-6.5 5-5.5 1-3 5-3 6 0 2.5-1 6 1.5 4 5.5z" fill="#FFF7ED" stroke="#C9A96B" stroke-width="1.1"/><path d="M40 57.6v-2.4" stroke="#F2C230" stroke-width="1.4"/><path d="M40 52.8q1.3 1.3 0 2.4-1.3-1.1 0-2.4z" fill="#FF7A1A"/><path d="M36.5 61.2l1.5-1M43 60.8l1 .8" stroke="#3F8FE3" stroke-width=".9" stroke-linecap="round"/>`,
-});
-
-Object.assign(KIT, {
-  lg_seed: `<path d="${BODY}" fill="#C08A52" stroke="#7A5530" stroke-width="1.4"/><path d="M12 58q-3 12 1 24M24 60q-2 10 0 22M56 60q2 10 0 22M68 58q3 12-1 24" stroke="#E6C08F" stroke-width="2" fill="none" opacity=".8"/>`,
-  lg_sprout: `<path d="${BODY}" fill="#6CC24A" stroke="#3F8A2A" stroke-width="1.4"/><path d="M12 72q4-8 10-6-4 7-10 6zM68 72q-4-8-10-6 4 7 10 6z" fill="#A6E08A"/>`,
-  lg_wheat: `<path d="${BODY}" fill="#E8C25A" stroke="#A9822A" stroke-width="1.4"/>${[14, 20, 60, 66].map(x => `<ellipse cx="${x}" cy="66" rx="1.6" ry="3" fill="#F7E3A1" transform="rotate(20 ${x} 66)"/><ellipse cx="${x + 2.5}" cy="72" rx="1.6" ry="3" fill="#F7E3A1" transform="rotate(-20 ${x + 2.5} 72)"/>`).join('')}`,
-  lg_hazel: `<path d="${BODY}" fill="#B5793F" stroke="#7A4E22" stroke-width="1.4"/><path d="M0 66q40 8 80 0M0 74q40 8 80 0" stroke="#D9A36A" stroke-width="2" fill="none"/>`,
-  lg_acorn: `<path d="${BODY}" fill="#9C6B3C" stroke="#5E3E1F" stroke-width="1.4"/><path d="M8 62q2 10 6 18M72 62q-2 10-6 18" stroke="#C2925E" stroke-width="2" fill="none"/>`,
-  lg_sun: `<path d="${BODY}" fill="#5DB44A" stroke="#3A7F2C" stroke-width="1.4"/><path d="M10 72q6-10 14-8-5 8-14 8zM70 72q-6-10-14-8 5 8 14 8z" fill="#8ED27A"/>`,
-  lg_honey: `<path d="${BODY}" fill="#F2A93B" stroke="#B66E10" stroke-width="1.4"/>${[[14, 62], [22, 67], [14, 72], [58, 62], [66, 67], [58, 72]].map(([x, y]) => `<path d="M${x - 3} ${y}l1.5-2.6h3l1.5 2.6-1.5 2.6h-3z" fill="none" stroke="#FFD27A" stroke-width="1"/>`).join('')}`,
-  lg_amber: `<path d="${BODY}" fill="#F28C28" stroke="#A8520E" stroke-width="1.4"/><path d="M8 58l10 10-6 14M72 58 62 68l6 14M18 68H6M62 68h12" stroke="#FFC27A" stroke-width="1.2" fill="none" opacity=".8"/>`,
-  lg_moon: `<path d="${BODY}" fill="#2A3A7A" stroke="#18224D" stroke-width="1.4"/><g fill="#F7E7A1"><circle cx="12" cy="62" r="1"/><circle cx="20" cy="72" r=".8"/><circle cx="66" cy="63" r="1"/><circle cx="60" cy="74" r=".8"/></g>`,
-  lg_star: `<path d="${BODY}" fill="#FFD54A" stroke="#C99A10" stroke-width="1.4"/><path d="M14 62l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM64 66l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#FFF7C2"/>`,
-});
-
 /* Java y C++ en obras: el compilador (Judge0 propio) aún no está montado. Sus cursos se pueden abrir,
    pero ejecutar código no llama al servidor. Para quitar las obras, deja WIP vacío. */
 const WIP = new Set(['java', 'cpp']);
@@ -1253,37 +966,7 @@ function pokeAt(btn) {
 /* Diez ligas, de la tierra al cielo. Cada una tiene su color, su emblema (en la copa del trofeo) y su disfraz (LGC). */
 const TIER_N = 10, TOP_TIER = TIER_N - 1;
 const tierName = i => t('lg.tier.' + i);
-const W = '#FFFDF5';
-const LG_STYLE = [
-  { c: '#C08A52', d: '#7A5530', e: `<path d="M0-6c4 2 4 10 0 12-4-2-4-10 0-12z" fill="${W}"/><path d="M0-3.5v7" stroke="#C08A52" stroke-width="1.2" stroke-linecap="round"/>` },
-  { c: '#6CC24A', d: '#3F8A2A', e: `<path d="M0 6V-1" stroke="${W}" stroke-width="1.6" stroke-linecap="round"/><path d="M0 0q-1-6-7-6 1 6 7 6zM0-1q1-5 6-5-1 5-6 5z" fill="${W}"/>` },
-  { c: '#E8C25A', d: '#A9822A', e: `<path d="M0 7V-6" stroke="${W}" stroke-width="1.3"/>${[-4, -1, 2].map(y => `<ellipse cx="-2" cy="${y}" rx="1.4" ry="2.4" fill="${W}" transform="rotate(-25 -2 ${y})"/><ellipse cx="2" cy="${y}" rx="1.4" ry="2.4" fill="${W}" transform="rotate(25 2 ${y})"/>`).join('')}` },
-  { c: '#B5793F', d: '#7A4E22', e: `<circle cy="1.5" r="5" fill="${W}"/><path d="M-5.5 0q5.5-7 11 0" fill="none" stroke="${W}" stroke-width="1.6"/><path d="M0-4.5v-2" stroke="${W}" stroke-width="1.4" stroke-linecap="round"/>` },
-  { c: '#9C6B3C', d: '#5E3E1F', e: `<path d="M-4.5-1h9v2a4.5 5 0 0 1-9 0z" fill="${W}"/><path d="M-5.6-1q5.6-6.5 11.2 0z" fill="${W}" opacity=".8"/><path d="M0-5v-2" stroke="${W}" stroke-width="1.4" stroke-linecap="round"/>` },
-  { c: '#F6C343', d: '#C9921E', e: `${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cy="-4.2" rx="1.7" ry="2.6" fill="${W}" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#C9921E"/>` },
-  { c: '#F2A93B', d: '#B66E10', e: `<path d="M0-6.5q5 6 5 9a5 5 0 0 1-10 0q0-3 5-9z" fill="${W}"/><path d="M-2 3a2.2 2.2 0 0 0 2 2" stroke="#F2A93B" stroke-width="1.1" fill="none" stroke-linecap="round"/>` },
-  { c: '#F28C28', d: '#A8520E', e: `<path d="M-5.5-2l2.2-4h6.6l2.2 4-5.5 7.5z" fill="${W}"/><path d="M-5.5-2h11M-1.5-6l1.5 13.5L1.5-6" stroke="#F28C28" stroke-width=".7" fill="none"/>` },
-  { c: '#7D8FD8', d: '#3E4E99', e: `<path d="M2-6a6 6 0 1 0 0 12 4.6 4.6 0 1 1 0-12z" fill="${W}"/><circle cx="4.5" cy="-4" r=".8" fill="${W}"/>` },
-  { c: '#FFD54A', d: '#C99A10', e: `<path d="M0-6.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L0 3.3l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="${W}"/>` },
-];
-// Trofeo de una liga: copa con asas redondas como las orejas de Kibi, el emblema de la liga y una base de oro, plata o bronce con el puesto.
-const RANK_C = [['#F2C230', '#A87A06'], ['#D5DCE4', '#7D8A9A'], ['#DB9256', '#8E5426']];
-let trSeq = 0;
-function trophy(tier, rank = 1, size = 48, cls = '') {
-  const L = LG_STYLE[tier] || LG_STYLE[0], [b, bd] = RANK_C[rank - 1] || RANK_C[0], id = 'trg' + (++trSeq);
-  return `<svg class="trophy ${cls}" width="${size}" height="${Math.round(size * 56 / 48)}" viewBox="0 0 48 56" role="img" aria-label="${esc(t('tr.aria', { l: tierName(tier), r: rank }))}">
-    <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
-    <ellipse cx="24" cy="52.5" rx="13" ry="2.2" fill="#000" opacity=".14"/>
-    <circle cx="9" cy="15" r="6.5" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/><circle cx="39" cy="15" r="6.5" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/>
-    <circle cx="9" cy="15" r="3.2" fill="${L.d}" opacity=".35"/><circle cx="39" cy="15" r="3.2" fill="${L.d}" opacity=".35"/>
-    <path d="M9 8h30v12a15 15 0 0 1-30 0z" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/><path d="M9 8h30v12a15 15 0 0 1-30 0z" fill="url(#${id})"/>
-    <path d="M8 8h32" stroke="${L.d}" stroke-width="2.4" stroke-linecap="round"/>
-    <g transform="translate(24 20)">${L.e}</g>
-    <path d="M20.5 34.5h7l-.8 5.5h-5.4z" fill="${L.d}"/>
-    <rect x="12" y="40" width="24" height="9.5" rx="3" fill="${b}" stroke="${bd}" stroke-width="1.4"/>
-    <text x="24" y="47.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="${bd}" font-family="ui-sans-serif,system-ui,sans-serif">${rank}</text>
-    <path d="M42 1.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#FFF3B0"/><circle cx="5" cy="5" r="1" fill="#FFF3B0"/></svg>`;
-}
+const trophy = (tier, rank = 1, size = 48, cls = '') => KBX.trophy(tier, rank, size, cls, t('tr.aria', { l: tierName(tier), r: rank }));
 // Trofeos ganados (guardados en S.ach como 'lg:semana:liga:puesto', así se sincronizan con el resto del progreso).
 const awards = () => Object.keys(S.ach).filter(k => k.startsWith('lg:')).map(k => { const [, w, tr, r] = k.split(':'); return { w, tier: +tr, rank: +r }; });
 function syncAwards(rows) {
@@ -1324,7 +1007,7 @@ async function loadLeague() {
   if (route.v === 'league') render();
 }
 // Errores del servidor con texto propio; el resto, uno genérico.
-const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline', uname: 'un.bad', taken: 'un.taken', nouser: 'fr.nouser', nouname: 'fr.nouname' };
+const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline', uname: 'un.bad', taken: 'un.taken', wait: 'un.wait', nouser: 'fr.nouser', nouname: 'fr.nouname' };
 async function lgAct(fn) {
   try { await fn(); } catch (e) { toast(t(LG_ERR[e.message] || 'lg.err')); return; }
   LG = { st: 'idle' }; render();
@@ -1495,7 +1178,7 @@ function renderProfile() {
     <div class="ptile"><span>${t('profile.xp')}</span><b>${S.xp}</b></div>
     <div class="ptile"><span>${t('profile.levels')}</span><b>${S.stats.lessons}</b></div>
     <div class="ptile"><span>${t('profile.acc')}</span><b>${acc}%</b></div>
-   </div>${statsSection()}<h2>${t('profile.courses')}</h2><div class="plist">`;
+   </div>${statsSection()}<h2>${t('profile.courses')}</h2><div class="plist pcourses">`;
   for (const c of COURSES) {
     const p = Math.round(doneCount(c) / (DAYS * PER_DAY) * 100);
     h += `<div class="prow">${badge(c)}<div><b>${META[c].name}</b><p>${p === 100 ? t('courses.done') : t('courses.next', { d: currentDay(c) + 1 })}</p>${stripHTML(c)}</div><small class="mono">${p}%<br>${S.courseXp[c] || 0} XP</small></div>`;
@@ -2617,7 +2300,7 @@ document.addEventListener('click', async e => {
       const v = ($('#unIn') || {}).value || '', msg = $('#unMsg');
       if (!UN_RE.test(v)) break;
       try { UN = await Store.rpc('user_set', { p_username: v }); }
-      catch (err) { if (msg) { msg.textContent = t(err.message === 'taken' ? 'un.taken' : err.message === 'offline' ? 'lg.offline' : 'un.bad'); msg.classList.add('bad'); } break; }
+      catch (err) { if (msg) { msg.textContent = t({ taken: 'un.taken', wait: 'un.wait', offline: 'lg.offline' }[err.message] || 'un.bad'); msg.classList.add('bad'); } break; }
       closeModal(true); toast(t('un.saved', { u: UN })); LG = { st: 'idle' }; render();
       break;
     }
@@ -2699,6 +2382,9 @@ setInterval(() => {
   document.querySelectorAll('[data-shoptimer]').forEach(el => { el.textContent = t('shop.rotates', { t: fmtHM(msToMidnight()) }); });
   if (APP_HOUR < 6 && new Date().getHours() === 6 && S && !S.ach.egg_six && !$('#shell').hidden) eggUnlock('egg_six');
 }, 1000);
+
+// Pruebas (?e2e=1): lo que la app hace al entrar con cuenta, para lanzarlo con un servidor simulado.
+if (E2E) window.__e2e = { checkUsername, loadAwards };
 
 boot();
 })();

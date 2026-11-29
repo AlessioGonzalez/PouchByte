@@ -982,4 +982,5 @@ window.I18N.add('en', {
   "outfit.lg_moon": "Moon suit",
   "lg.tier.9": "Star",
   "outfit.lg_star": "Star suit",
+  "un.wait": "You already changed your @username today. You can change it again tomorrow.",
 });
