@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.30.0';
+const VERSION = '4.31.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -147,7 +147,7 @@ const KB_BODY = 'M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z';
 let kibiSeq = 0;
 function kibi(mood = 'idle', size = 64, extra = '', fit) {
   const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '', cid = 'kbc' + (++kibiSeq);
-  const hood = on('body') && HOODS[o.body], hc = hood && clothColors(on('body'));
+  const hood = on('body') && HOODS[o.body], hc = hood && (hood.col || clothColors(on('body')));
   let face;
   if (mood === 'happy') face = `<path d="M26 41q4-6 8 0M46 41q4-6 8 0" stroke="${KB.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
     <path d="M34 50q6 9 12 0z" fill="${KB.nose}"/><path d="M37.5 53.5q2.5 2.5 5 0" stroke="${KB.pink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
@@ -198,8 +198,31 @@ const HOODS = {
     top: '<path d="M34 16Q31 6 26.5 3.5M46 16Q49 6 53.5 3.5" stroke="#1E2129" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="26.5" cy="3.5" r="2.6" fill="#1E2129"/><circle cx="53.5" cy="3.5" r="2.6" fill="#1E2129"/>' },
   frog: { ears: (f, s) => [21, 59].map(x => `<circle cx="${x}" cy="19" r="8.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="18" r="4.6" fill="#fff" stroke="${s}" stroke-width=".8"/><circle cx="${x + .6}" cy="18.6" r="2.3" fill="#14161C"/>`).join('') },
 };
+const LG_HOOD_TOP = {
+  lg_seed: '<path d="M37 9q3-9 6 0-3 2.5-6 0z" fill="#C08A52" stroke="#7A5530" stroke-width="1.2"/>',
+  lg_sprout: '<path d="M40 15V7" stroke="#3F8A2A" stroke-width="1.6"/><path d="M40 9q-2-7-10-8 2 8 10 8zM40 8q2-7 10-8-2 8-10 8z" fill="#8EDB6A" stroke="#3F8A2A" stroke-width="1"/>',
+  lg_wheat: [[31, -18], [49, 18]].map(([x, a]) => `<g transform="rotate(${a} ${x} 15)"><path d="M${x} 15V1" stroke="#A9822A" stroke-width="1.2"/>${[3, 6.5, 10].map(y => `<ellipse cx="${x - 1.8}" cy="${y}" rx="1.4" ry="2.4" fill="#E8C25A" stroke="#A9822A" stroke-width=".6" transform="rotate(-25 ${x - 1.8} ${y})"/><ellipse cx="${x + 1.8}" cy="${y}" rx="1.4" ry="2.4" fill="#E8C25A" stroke="#A9822A" stroke-width=".6" transform="rotate(25 ${x + 1.8} ${y})"/>`).join('')}</g>`).join(''),
+  lg_hazel: '<path d="M27 15l3-6 3 5 3-7 4 6 4-6 3 7 3-5 3 6" fill="#8DBA5A" stroke="#4E7A2E" stroke-width="1.1" stroke-linejoin="round"/>',
+  lg_acorn: '<path d="M40 8V1.5" stroke="#3E2A14" stroke-width="2.6" stroke-linecap="round"/>',
+  lg_amber: '<path d="M35 8l2.5-4h5l2.5 4-5 6z" fill="#FFB866" stroke="#A8520E" stroke-width="1"/>',
+  lg_moon: '<path d="M47 1a7 7 0 1 0 5 12.5 5.6 5.6 0 1 1-5-12.5z" fill="#F7E7A1" stroke="#C9B45A" stroke-width=".8"/>',
+  lg_star: '<path d="M40-2l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3L40 12.3l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="#FFF1A8" stroke="#C99A10" stroke-width="1"/>',
+};
+const sunPetals = [...Array(9)].map((_, i) => { const a = Math.PI * (1 + i / 8), x = (40 + 23.5 * Math.cos(a)).toFixed(1), y = (45.5 + 18 * Math.sin(a)).toFixed(1), d = (a * 180 / Math.PI + 90).toFixed(0); return `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="6" fill="#FFD95A" stroke="#C9921E" stroke-width=".8" transform="rotate(${d} ${x} ${y})"/>`; }).join('');
+Object.assign(HOODS, {
+  lg_seed: { ears: (f, s) => EAR(21, f, s, '#E6C08F') + EAR(59, f, s, '#E6C08F'), pat: '<path d="M30 10q-3 12 0 22M50 10q3 12 0 22" stroke="#E6C08F" stroke-width="2" fill="none" opacity=".8"/>', top: LG_HOOD_TOP.lg_seed },
+  lg_sprout: { ears: (f, s) => EAR(21, f, s, '#A6E08A') + EAR(59, f, s, '#A6E08A'), top: LG_HOOD_TOP.lg_sprout },
+  lg_wheat: { ears: (f, s) => EAR(21, f, s, '#F7E3A1') + EAR(59, f, s, '#F7E3A1'), top: LG_HOOD_TOP.lg_wheat },
+  lg_hazel: { col: ['#8DBA5A', '#4E7A2E'], ears: (f, s) => EAR(21, f, s, '#C9E3A6') + EAR(59, f, s, '#C9E3A6'), pat: '<path d="M18 22q11 6 22 0 11 6 22 0" stroke="#4E7A2E" stroke-width="1" fill="none" opacity=".6"/>', top: LG_HOOD_TOP.lg_hazel },
+  lg_acorn: { col: ['#6E4A28', '#3E2A14'], ears: (f, s) => EAR(21, f, s, '#9C6B3C') + EAR(59, f, s, '#9C6B3C'), pat: '<path d="M10 22l20 20M20 12l30 30M34 8l30 30M50 8l20 20M70 22 50 42M60 12 30 42M46 8 16 38M30 8 10 28" stroke="#4E3219" stroke-width="1" opacity=".55"/>', top: LG_HOOD_TOP.lg_acorn },
+  lg_sun: { col: ['#F6C343', '#C9921E'], ears: (f, s) => EAR(21, f, s, '#FFE08A') + EAR(59, f, s, '#FFE08A'), pat: sunPetals },
+  lg_honey: { ears: (f, s) => EAR(21, f, s, '#FFE08A') + EAR(59, f, s, '#FFE08A'), pat: '<path d="M24 31q.6 5 1.6 6.5 1 1.3 2-.4.8-2.4 1.4-6.1M47 31q.6 5 1.6 6.5 1 1.3 2-.4.8-2.4 1.4-6.1" fill="#FFD27A"/><path d="M14 22l3-1.7 3 1.7v3.4l-3 1.7-3-1.7zM60 22l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z" fill="none" stroke="#FFD27A" stroke-width="1"/>' },
+  lg_amber: { ears: (f, s) => EAR(21, f, s, '#FFC27A') + EAR(59, f, s, '#FFC27A'), pat: '<path d="M14 30l12-14 14 6 14-6 12 14" stroke="#FFC27A" stroke-width="1.2" fill="none" opacity=".8"/>', top: LG_HOOD_TOP.lg_amber },
+  lg_moon: { ears: (f, s) => EAR(21, f, s, '#8FA3E8') + EAR(59, f, s, '#8FA3E8'), pat: '<g fill="#F7E7A1"><circle cx="24" cy="20" r=".9"/><circle cx="56" cy="22" r="1.1"/><circle cx="16" cy="34" r=".8"/><circle cx="64" cy="36" r=".9"/></g>', top: LG_HOOD_TOP.lg_moon },
+  lg_star: { ears: (f, s) => EAR(21, f, s, '#FFF7C2') + EAR(59, f, s, '#FFF7C2'), pat: '<path d="M22 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM58 24l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFF7C2"/>', top: LG_HOOD_TOP.lg_star },
+});
 function HOOD(cid, svg, h) {
-  const [f, s] = clothColors(svg), face = 'M19 45.5a21 15.5 0 1 0 42 0a21 15.5 0 1 0-42 0z';
+  const [f, s] = h.col || clothColors(svg), face = 'M19 45.5a21 15.5 0 1 0 42 0a21 15.5 0 1 0-42 0z';
   return `<radialGradient id="${cid}h" cx="40" cy="42" r="34" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
     <g clip-path="url(#${cid})"><path fill-rule="evenodd" fill="${f}" d="M0 0H80V57H0z${face}"/>${h.pat || ''}<path fill-rule="evenodd" fill="url(#${cid}h)" d="M0 0H80V57H0z${face}"/></g>
     <path d="${face}" fill="none" stroke="${s}" stroke-width="1.4"/><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>${h.top || ''}`;
@@ -242,7 +265,10 @@ const OUTFITS = [
   // Secretos ('egg_…'): no salen en la lista de logros; se descubren jugando (ver eggUnlock).
   ['hivis', 'body', 'egg_wip'], ['cone', 'sign', 'egg_wip'], ['guardcap', 'head', 'egg_night'], ['guard', 'body', 'egg_night'], ['flashlight', 'sign', 'egg_night'],
   ['clock6', 'sign', 'egg_six'], ['mic', 'sign', 'egg_honk'], ['cupcake', 'sign', 'egg_87'],
+  // Ligas: 'lgt:N' (quedar entre los 3 primeros de una semana en la liga N).
+  ...['lg_seed', 'lg_sprout', 'lg_wheat', 'lg_hazel', 'lg_acorn', 'lg_sun', 'lg_honey', 'lg_amber', 'lg_moon', 'lg_star'].map((k, i) => [k, 'body', 'lgt:' + i]),
 ];
+const LGC = OUTFITS.filter(r => r[2] && r[2].startsWith('lgt:')).map(r => r[0]);
 const BACK = new Set(['cape', 'cloak', 'wings', 'jetpack', 'balloon']);
 const isShop = r => !!r[2] && r[2].startsWith('shop:');
 const SHOP_PRICES = Object.fromEntries(OUTFITS.filter(isShop).map(r => [r[0], +r[2].slice(5)]));
@@ -257,8 +283,10 @@ const fmtHM = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return `${Ma
 const lvOf = r => (r && r.startsWith('lv:') ? +r.slice(3) : 0);
 const stOf = r => (r && r.startsWith('st:') ? +r.slice(3) : 0);
 const isEgg = r => !!r && r.startsWith('egg_');
-const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : stOf(r) ? (S.maxStreak || 0) >= stOf(r) : !!S.ach[r]);
-const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : stOf(r) ? t('kibi.lockSt', { n: stOf(r) }) : isEgg(r) ? t('kibi.secret') : t('ach.' + r));
+const lgtOf = r => (r && r.startsWith('lgt:') ? +r.slice(4) : -1);
+const hasTrophy = n => Object.keys(S.ach).some(k => k.startsWith('lg:') && +k.split(':')[2] === n);
+const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : stOf(r) ? (S.maxStreak || 0) >= stOf(r) : lgtOf(r) >= 0 ? hasTrophy(lgtOf(r)) : !!S.ach[r]);
+const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : stOf(r) ? t('kibi.lockSt', { n: stOf(r) }) : lgtOf(r) >= 0 ? t('kibi.lockLg', { l: tierName(lgtOf(r)) }) : isEgg(r) ? t('kibi.secret') : t('ach.' + r));
 const SLOTS = ['head', 'face', 'neck', 'body', 'sign'];
 const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
@@ -412,6 +440,19 @@ Object.assign(KIT, {
   clock6: `<rect x="29" y="58" width="22" height="12.5" rx="2" fill="#14161C" stroke="#2B2F3A" stroke-width="1.3"/><text x="40" y="67" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" font-weight="700" fill="#7CF2B0">6 AM</text>`,
   mic: `<path d="M40 72.5V65.5" stroke="#2B2F3A" stroke-width="2.2"/><path d="M35.5 61.5q0 5 4.5 5t4.5-5" stroke="#2B2F3A" stroke-width="1.2" fill="none"/><rect x="36.5" y="55.5" width="7" height="10" rx="3.5" fill="#9AA1AE" stroke="#4B5260" stroke-width="1.2"/><path d="M37 59.5h6M37 62h6" stroke="#4B5260" stroke-width=".7"/>`,
   cupcake: `<path d="M33 63h14l-2 9H35z" fill="#F9A8D4" stroke="#BE5A93" stroke-width="1.2" stroke-linejoin="round"/><path d="M36.5 63l-.8 9M40 63v9M43.5 63l.8 9" stroke="#BE5A93" stroke-width=".7"/><path d="M32.5 63.5c-1-4 3-6.5 5-5.5 1-3 5-3 6 0 2.5-1 6 1.5 4 5.5z" fill="#FFF7ED" stroke="#C9A96B" stroke-width="1.1"/><path d="M40 57.6v-2.4" stroke="#F2C230" stroke-width="1.4"/><path d="M40 52.8q1.3 1.3 0 2.4-1.3-1.1 0-2.4z" fill="#FF7A1A"/><path d="M36.5 61.2l1.5-1M43 60.8l1 .8" stroke="#3F8FE3" stroke-width=".9" stroke-linecap="round"/>`,
+});
+
+Object.assign(KIT, {
+  lg_seed: `<path d="${BODY}" fill="#C08A52" stroke="#7A5530" stroke-width="1.4"/><path d="M12 58q-3 12 1 24M24 60q-2 10 0 22M56 60q2 10 0 22M68 58q3 12-1 24" stroke="#E6C08F" stroke-width="2" fill="none" opacity=".8"/>`,
+  lg_sprout: `<path d="${BODY}" fill="#6CC24A" stroke="#3F8A2A" stroke-width="1.4"/><path d="M12 72q4-8 10-6-4 7-10 6zM68 72q-4-8-10-6 4 7 10 6z" fill="#A6E08A"/>`,
+  lg_wheat: `<path d="${BODY}" fill="#E8C25A" stroke="#A9822A" stroke-width="1.4"/>${[14, 20, 60, 66].map(x => `<ellipse cx="${x}" cy="66" rx="1.6" ry="3" fill="#F7E3A1" transform="rotate(20 ${x} 66)"/><ellipse cx="${x + 2.5}" cy="72" rx="1.6" ry="3" fill="#F7E3A1" transform="rotate(-20 ${x + 2.5} 72)"/>`).join('')}`,
+  lg_hazel: `<path d="${BODY}" fill="#B5793F" stroke="#7A4E22" stroke-width="1.4"/><path d="M0 66q40 8 80 0M0 74q40 8 80 0" stroke="#D9A36A" stroke-width="2" fill="none"/>`,
+  lg_acorn: `<path d="${BODY}" fill="#9C6B3C" stroke="#5E3E1F" stroke-width="1.4"/><path d="M8 62q2 10 6 18M72 62q-2 10-6 18" stroke="#C2925E" stroke-width="2" fill="none"/>`,
+  lg_sun: `<path d="${BODY}" fill="#5DB44A" stroke="#3A7F2C" stroke-width="1.4"/><path d="M10 72q6-10 14-8-5 8-14 8zM70 72q-6-10-14-8 5 8 14 8z" fill="#8ED27A"/>`,
+  lg_honey: `<path d="${BODY}" fill="#F2A93B" stroke="#B66E10" stroke-width="1.4"/>${[[14, 62], [22, 67], [14, 72], [58, 62], [66, 67], [58, 72]].map(([x, y]) => `<path d="M${x - 3} ${y}l1.5-2.6h3l1.5 2.6-1.5 2.6h-3z" fill="none" stroke="#FFD27A" stroke-width="1"/>`).join('')}`,
+  lg_amber: `<path d="${BODY}" fill="#F28C28" stroke="#A8520E" stroke-width="1.4"/><path d="M8 58l10 10-6 14M72 58 62 68l6 14M18 68H6M62 68h12" stroke="#FFC27A" stroke-width="1.2" fill="none" opacity=".8"/>`,
+  lg_moon: `<path d="${BODY}" fill="#2A3A7A" stroke="#18224D" stroke-width="1.4"/><g fill="#F7E7A1"><circle cx="12" cy="62" r="1"/><circle cx="20" cy="72" r=".8"/><circle cx="66" cy="63" r="1"/><circle cx="60" cy="74" r=".8"/></g>`,
+  lg_star: `<path d="${BODY}" fill="#FFD54A" stroke="#C99A10" stroke-width="1.4"/><path d="M14 62l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1zM64 66l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#FFF7C2"/>`,
 });
 
 /* Java y C++ en obras: el compilador (Judge0 propio) aún no está montado. Sus cursos se pueden abrir,
@@ -1065,7 +1106,8 @@ function renderWorkshop() {
   const c = S.course, done = wsDoneCount(c);
   let h = `<div class="page wspage"><header class="wshead"><p class="eyebrow">${META[c].name}</p><h1>${t('ws.title')}</h1><p class="lead">${t('ws.lead')}</p></header>
     <div class="shopwrap">${shopSVG(c)}<div class="shop-kibi">${pokeKibi(done === WS_TOTAL ? 'happy' : 'idle', 80)}</div></div>
-    <p class="mono note shop-count">${t('ws.pieces', { n: done, m: WS_TOTAL })}</p>`;
+    <p class="mono note shop-count">${t('ws.pieces', { n: done, m: WS_TOTAL })}</p>
+    ${awards().length ? `<section class="wsshelf"><h2>${t('tr.title')}</h2>${trophyShelf(40)}</section>` : ''}`;
   wsList().forEach((w, wi) => {
     const open = wsOpen(c, w);
     h += `<section class="wsweek ${open ? '' : 'locked'}"><div class="phase-h"><h2>${t('phase.week', { n: wi + 1 })} · ${esc(wt('w.' + w.id))}</h2>
@@ -1173,7 +1215,7 @@ function wearOutfit(id) {
   if (!outfitOpen(id)) {
     const a = r[2];
     toast(lvOf(a) ? t('kibi.lockedLv', { n: lvOf(a), k: lvOf(a) - (S.stats.lessons || 0) }) : stOf(a) ? t('kibi.lockedSt', { n: stOf(a), k: S.maxStreak || 0 })
-      : isEgg(a) ? t('kibi.secretHint') : t('kibi.locked', { a: t('ach.' + a), d: t('ach.' + a + '.d') }));
+      : lgtOf(a) >= 0 ? t('kibi.lockedLg', { l: tierName(lgtOf(a)) }) : isEgg(a) ? t('kibi.secretHint') : t('kibi.locked', { a: t('ach.' + a), d: t('ach.' + a + '.d') }));
     return;
   }
   const o = Object.assign({}, wearing()); o[r[1]] = o[r[1]] === id ? null : id;
@@ -1208,7 +1250,65 @@ function pokeAt(btn) {
 /* ---------- vista: liga semanal y amigos (bloque 21) ----------
    Todo lo calcula el servidor (schema.sql, sección 6): aquí solo se muestra. Sin cuenta no hay liga.
    La gente del grupo ve tu nombre visible y tus puntos; tus amigos, tu nombre, tu racha y tu liga. */
-const TIERS = ['Bit', 'Nibble', 'Byte', 'Word', 'DWord', 'QWord'];
+/* Diez ligas, de la tierra al cielo. Cada una tiene su color, su emblema (en la copa del trofeo) y su disfraz (LGC). */
+const TIER_N = 10, TOP_TIER = TIER_N - 1;
+const tierName = i => t('lg.tier.' + i);
+const W = '#FFFDF5';
+const LG_STYLE = [
+  { c: '#C08A52', d: '#7A5530', e: `<path d="M0-6c4 2 4 10 0 12-4-2-4-10 0-12z" fill="${W}"/><path d="M0-3.5v7" stroke="#C08A52" stroke-width="1.2" stroke-linecap="round"/>` },
+  { c: '#6CC24A', d: '#3F8A2A', e: `<path d="M0 6V-1" stroke="${W}" stroke-width="1.6" stroke-linecap="round"/><path d="M0 0q-1-6-7-6 1 6 7 6zM0-1q1-5 6-5-1 5-6 5z" fill="${W}"/>` },
+  { c: '#E8C25A', d: '#A9822A', e: `<path d="M0 7V-6" stroke="${W}" stroke-width="1.3"/>${[-4, -1, 2].map(y => `<ellipse cx="-2" cy="${y}" rx="1.4" ry="2.4" fill="${W}" transform="rotate(-25 -2 ${y})"/><ellipse cx="2" cy="${y}" rx="1.4" ry="2.4" fill="${W}" transform="rotate(25 2 ${y})"/>`).join('')}` },
+  { c: '#B5793F', d: '#7A4E22', e: `<circle cy="1.5" r="5" fill="${W}"/><path d="M-5.5 0q5.5-7 11 0" fill="none" stroke="${W}" stroke-width="1.6"/><path d="M0-4.5v-2" stroke="${W}" stroke-width="1.4" stroke-linecap="round"/>` },
+  { c: '#9C6B3C', d: '#5E3E1F', e: `<path d="M-4.5-1h9v2a4.5 5 0 0 1-9 0z" fill="${W}"/><path d="M-5.6-1q5.6-6.5 11.2 0z" fill="${W}" opacity=".8"/><path d="M0-5v-2" stroke="${W}" stroke-width="1.4" stroke-linecap="round"/>` },
+  { c: '#F6C343', d: '#C9921E', e: `${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cy="-4.2" rx="1.7" ry="2.6" fill="${W}" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#C9921E"/>` },
+  { c: '#F2A93B', d: '#B66E10', e: `<path d="M0-6.5q5 6 5 9a5 5 0 0 1-10 0q0-3 5-9z" fill="${W}"/><path d="M-2 3a2.2 2.2 0 0 0 2 2" stroke="#F2A93B" stroke-width="1.1" fill="none" stroke-linecap="round"/>` },
+  { c: '#F28C28', d: '#A8520E', e: `<path d="M-5.5-2l2.2-4h6.6l2.2 4-5.5 7.5z" fill="${W}"/><path d="M-5.5-2h11M-1.5-6l1.5 13.5L1.5-6" stroke="#F28C28" stroke-width=".7" fill="none"/>` },
+  { c: '#7D8FD8', d: '#3E4E99', e: `<path d="M2-6a6 6 0 1 0 0 12 4.6 4.6 0 1 1 0-12z" fill="${W}"/><circle cx="4.5" cy="-4" r=".8" fill="${W}"/>` },
+  { c: '#FFD54A', d: '#C99A10', e: `<path d="M0-6.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L0 3.3l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="${W}"/>` },
+];
+// Trofeo de una liga: copa con asas redondas como las orejas de Kibi, el emblema de la liga y una base de oro, plata o bronce con el puesto.
+const RANK_C = [['#F2C230', '#A87A06'], ['#D5DCE4', '#7D8A9A'], ['#DB9256', '#8E5426']];
+let trSeq = 0;
+function trophy(tier, rank = 1, size = 48, cls = '') {
+  const L = LG_STYLE[tier] || LG_STYLE[0], [b, bd] = RANK_C[rank - 1] || RANK_C[0], id = 'trg' + (++trSeq);
+  return `<svg class="trophy ${cls}" width="${size}" height="${Math.round(size * 56 / 48)}" viewBox="0 0 48 56" role="img" aria-label="${esc(t('tr.aria', { l: tierName(tier), r: rank }))}">
+    <defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+    <ellipse cx="24" cy="52.5" rx="13" ry="2.2" fill="#000" opacity=".14"/>
+    <circle cx="9" cy="15" r="6.5" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/><circle cx="39" cy="15" r="6.5" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/>
+    <circle cx="9" cy="15" r="3.2" fill="${L.d}" opacity=".35"/><circle cx="39" cy="15" r="3.2" fill="${L.d}" opacity=".35"/>
+    <path d="M9 8h30v12a15 15 0 0 1-30 0z" fill="${L.c}" stroke="${L.d}" stroke-width="1.6"/><path d="M9 8h30v12a15 15 0 0 1-30 0z" fill="url(#${id})"/>
+    <path d="M8 8h32" stroke="${L.d}" stroke-width="2.4" stroke-linecap="round"/>
+    <g transform="translate(24 20)">${L.e}</g>
+    <path d="M20.5 34.5h7l-.8 5.5h-5.4z" fill="${L.d}"/>
+    <rect x="12" y="40" width="24" height="9.5" rx="3" fill="${b}" stroke="${bd}" stroke-width="1.4"/>
+    <text x="24" y="47.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="${bd}" font-family="ui-sans-serif,system-ui,sans-serif">${rank}</text>
+    <path d="M42 1.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#FFF3B0"/><circle cx="5" cy="5" r="1" fill="#FFF3B0"/></svg>`;
+}
+// Trofeos ganados (guardados en S.ach como 'lg:semana:liga:puesto', así se sincronizan con el resto del progreso).
+const awards = () => Object.keys(S.ach).filter(k => k.startsWith('lg:')).map(k => { const [, w, tr, r] = k.split(':'); return { w, tier: +tr, rank: +r }; });
+function syncAwards(rows) {
+  if (!Array.isArray(rows)) return;
+  const fresh = rows.filter(a => !S.ach[`lg:${a.week}:${a.tier}:${a.rank}`]);
+  if (!fresh.length) return;
+  P.unlock(S, fresh.map(a => `lg:${a.week}:${a.tier}:${a.rank}`)); Store.save();
+  if ($('#modal').hidden && !L) awardModal(fresh[0]);
+  if (['kibi', 'profile', 'workshop', 'league'].includes(route.v)) render();
+}
+async function loadAwards() { if (!Store.user || !navigator.onLine) return; try { syncAwards(await Store.rpc('league_awards')); } catch (e) { /* sin ligas en el servidor */ } }
+function awardModal(a) {
+  openModal(`<div class="center awardmodal">${trophy(a.tier, a.rank, 112, 'pop')}<h2>${t('tr.won', { r: a.rank, l: tierName(a.tier) })}</h2><p>${t('tr.wonDesc')}</p>
+    <div class="awardfit">${kibi('happy', 88, 'still', { body: LGC[a.tier] })}<span>${t('kibi.new', { o: t('outfit.' + LGC[a.tier]) })}</span></div></div>
+    <div class="acts"><button class="btn primary" data-go="profile-logros">${t('tr.see')}</button><button class="btn ghost" data-act="close">${t('common.close')}</button></div>`);
+  sfx('win');
+}
+// Vitrina: el mejor puesto de cada liga, con cuántas veces se ha ganado un trofeo en ella.
+function trophyShelf(size = 44) {
+  const best = {};
+  for (const a of awards()) { const b = best[a.tier]; best[a.tier] = { rank: b ? Math.min(b.rank, a.rank) : a.rank, n: (b ? b.n : 0) + 1 }; }
+  const tiers = Object.keys(best).map(Number).sort((x, y) => x - y);
+  if (!tiers.length) return '';
+  return `<div class="shelf">${tiers.map(tr => `<figure class="shelf-tr" title="${esc(tierName(tr))}">${trophy(tr, best[tr].rank, size)}<figcaption>${esc(tierName(tr))}${best[tr].n > 1 ? ` <small class="mono">×${best[tr].n}</small>` : ''}</figcaption></figure>`).join('')}</div>`;
+}
 let LG = { st: 'idle' };
 async function loadLeague() {
   if (!Store.user || LG.st === 'loading') return;
@@ -1219,6 +1319,7 @@ async function loadLeague() {
     const [rows, friends, reqs] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list'), Store.rpc('friend_requests')]);
     UN = me.username || null;
     LG = { st: 'ok', me, rows: rows || [], friends: friends || [], reqs: reqs || [] };
+    loadAwards();
   } catch (e) { LG = { st: e.message === 'offline' ? 'off' : 'err' }; }
   if (route.v === 'league') render();
 }
@@ -1260,15 +1361,17 @@ function renderLeague() {
       ${bad ? `<button class="btn small ghost" data-act="lg-retry">${t('lg.retry')}</button>` : ''}</div></div>`;
   }
   const { me, rows, friends, reqs = [] } = LG, n = rows.length, at = u => (u ? ` <small class="uname">@${esc(u)}</small>` : '');
-  h += `<ol class="lgladder" aria-label="${t('lg.ladder')}">${TIERS.map((x, i) => `<li class="${i === me.tier ? 'on' : i < me.tier ? 'past' : ''}" ${i === me.tier ? 'aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
+  h += `<ol class="lgladder" aria-label="${t('lg.ladder')}">${Array.from({ length: TIER_N }, (_, i) => `<li class="${i === me.tier ? 'on' : i < me.tier ? 'past' : ''}" ${i === me.tier ? 'aria-current="step"' : ''}>${trophy(i, 1, i === me.tier ? 30 : 22, 'mini')}<span>${tierName(i)}</span></li>`).join('')}</ol>
+    <section class="card lgprize"><div><h3>${t('lg.prizes', { t: tierName(me.tier) })}</h3><p class="note">${t('lg.prizesLead')}</p></div>
+      <div class="lgprize-row">${[2, 1, 3].map(r => `<div class="podium p${r}">${trophy(me.tier, r, r === 1 ? 64 : 50)}</div>`).join('')}<div class="podium-fit">${kibi('happy', 72, 'still', { body: LGC[me.tier] })}<small>${t('outfit.' + LGC[me.tier])}</small></div></div></section>`;
   if (!me.public) h += `<section class="card lgjoin"><p>${t('lg.private')}</p><button class="btn primary" data-act="lg-join">${I.trophy}${t('lg.join')}</button></section>`;
   else {
-    h += `<section class="card lgtable"><div class="card-h"><h3>${t('lg.league', { t: TIERS[me.tier] })}</h3><span class="mono">${t('lg.ends', { d: fmtDate(me.week_end + 'T12:00') })}</span></div>
+    h += `<section class="card lgtable"><div class="card-h"><h3>${t('lg.league', { t: tierName(me.tier) })}</h3><span class="mono">${t('lg.ends', { d: fmtDate(me.week_end + 'T12:00') })}</span></div>
       ${n <= 1 ? `<p class="note">${t('lg.empty')}</p>` : ''}<ol class="lgrows">${rows.map(r => {
-      const up = me.tier < 5 && r.rank <= me.promote && r.points > 0, down = me.tier > 0 && r.rank > Math.max(n - me.demote, me.promote);
-      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${at(r.username)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
+      const up = me.tier < TOP_TIER && r.rank <= me.promote && r.points > 0, down = me.tier > 0 && r.rank > Math.max(n - me.demote, me.promote);
+      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono ${r.rank <= 3 && r.points > 0 ? 'r' + r.rank : ''}">${r.rank}</span><span class="lgname">${esc(r.name)}${at(r.username)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
         <b class="mono">${t('lg.pts', { n: r.points })}</b>${r.me ? '<span></span>' : `<button class="iconbtn" data-lgreport="${esc(r.ref)}" data-name="${esc(r.name)}" aria-label="${t('lg.report')}: ${esc(r.name)}" title="${t('lg.report')}">${I.flag}</button>`}</li>`;
-    }).join('')}</ol><p class="note">${me.tier < 5 ? t('lg.up', { n: me.promote }) : ''}${me.tier < 5 && me.tier > 0 ? ' · ' : ''}${me.tier > 0 ? t('lg.down', { n: me.demote }) : ''}</p></section>`;
+    }).join('')}</ol><p class="note">${me.tier < TOP_TIER ? t('lg.up', { n: me.promote }) : ''}${me.tier < TOP_TIER && me.tier > 0 ? ' · ' : ''}${me.tier > 0 ? t('lg.down', { n: me.demote }) : ''}</p></section>`;
   }
   h += `<section class="card lgme"><div class="lguser"><div><b>${t('lg.username')}</b><p class="mono">${me.username ? '@' + esc(me.username) : t('un.none')}</p></div><button class="btn small ${me.username ? 'ghost' : 'primary'}" data-act="un-edit">${t(me.username ? 'un.change' : 'un.choose')}</button></div>
     <label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
@@ -1279,7 +1382,7 @@ function renderLeague() {
     <div class="lgform"><input id="frCode" maxlength="21" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="none"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
     ${reqs.length ? `<h3 class="lgreqh">${t('fr.requests')}</h3><ul class="lgrows lgreqs">${reqs.map(q => `<li><span class="lgname">${esc(q.name)}${at(q.username)}</span>
       <button class="btn small primary" data-frans="${esc(q.username)}" data-ok="1">${t('fr.accept')}</button><button class="btn small ghost" data-frans="${esc(q.username)}" data-ok="0">${t('fr.reject')}</button></li>`).join('')}</ul>` : ''}
-    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}${at(f.username)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
+    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}${at(f.username)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${tierName(f.tier)}</small>
       <button class="iconbtn" data-frremove="${esc(f.code)}" aria-label="${t('fr.remove')}: ${esc(f.name)}" title="${t('fr.remove')}">${I.x}</button></li>`).join('')}</ul>` : `<p class="note">${t('fr.none')}</p>`}</section>`;
   return h + `</div>`;
 }
@@ -1400,6 +1503,8 @@ function renderProfile() {
   h += '</div>';
   }
   if (tab === 'logros') {
+  const shelf = trophyShelf(52);
+  h += `<section class="card trophycase"><h2>${t('tr.title')}</h2>${shelf || `<p class="note">${t('tr.none')}</p>`}</section>`;
   h += `<div class="achgrid">`;
   ACH.forEach(([id, f, ic]) => { const on = f(); h += `<div class="ach ${on ? 'on' : ''}"><span class="medal">${ic}</span><b>${t('ach.' + id)}</b><p>${t('ach.' + id + '.d')}</p><small>${on ? (S.ach[id] > 1 ? t('profile.achAt', { d: fmtDate(S.ach[id]) }) : t('profile.achieved')) : t('profile.pending')}</small></div>`; });
   h += '</div>';
@@ -2381,6 +2486,7 @@ async function enterApp() {
   if (route.v === 'map' && currentIndex(S.course) > 0) setTimeout(scrollToCurrent, 100);
   if (!S.onboarded && !S.stats.lessons && CUR.data) setTimeout(() => { if ($('#modal').hidden && !L) openOnboard(); }, 250);
   setTimeout(checkUsername, 600);
+  setTimeout(loadAwards, 1500);
 }
 function updateBar() {
   if ($('#updbar')) return;
