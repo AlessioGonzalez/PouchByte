@@ -695,5 +695,23 @@
     return { t: 'review', q: t('gen.rev.q.' + f), c, o: uniq(o), e: t('gen.rev.e.' + f), gen: 1, fam: 'review-' + f };
   }
 
-  g.NibblePractice = { generate, programs, special, SPECIAL_BASE, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
+  /* ---------- reto diario (bloque 19) ----------
+     El mismo ejercicio para todos los que van por la misma semana del curso ese día: la semilla es la fecha,
+     el curso y la semana, y solo usa temas del primer día de esa semana (todos los de la semana ya los han visto). */
+  const WEEK_ENDS = [7, 14, 21, 30];
+  const weekOf = day => WEEK_ENDS.findIndex(e => day <= e) + 1 || WEEK_ENDS.length;
+  // Generador con semilla (FNV-1a de la semilla + mulberry32): la misma semilla da la misma serie en cualquier navegador.
+  function seeded(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    let a = h >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function daily(course, date, day, t = k => k) {
+    const w = weekOf(day), first = w === 1 ? 1 : WEEK_ENDS[w - 2] + 1;
+    const [ex] = generate(course, first, 1, seeded(`${date}|${course}|${w}`), t);
+    return ex ? Object.assign(ex, { week: w }) : null;
+  }
+
+  g.NibblePractice = { generate, programs, special, daily, weekOf, seeded, SPECIAL_BASE, UNLOCK, UNLOCK_ID, RUN_UNLOCK_ID, families: course => Object.keys(UNLOCK[course] || {}) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -315,3 +315,74 @@ test('Taller de Kibi: al unir copias se conservan los pasos de las dos y la fech
   assert.deepEqual(m.wsSol, { 'java:ws:stock:0': 1 });
   assert.deepEqual(P.upgrade({ v: 4 }).ws, {});
 });
+
+/* ---------- racha con protectores (bloque 19) ---------- */
+// Juega los días indicados (AAAA-MM-DD a partir del 1 de noviembre de 2026: 1 = '2026-11-01').
+const nov = n => P.addDays('2026-10-31', n);
+const playDays = (s, days) => days.forEach(n => P.bumpStreak(s, nov(n), n));
+
+test('racha: cada 7 días seguidos se gana un protector, como mucho 2', () => {
+  const s = fresh0();
+  playDays(s, [1, 2, 3, 4, 5, 6]);
+  assert.equal(P.shieldsHeld(s), 0);
+  P.bumpStreak(s, nov(7));
+  assert.equal(s.streak, 7); assert.equal(P.shieldsHeld(s), 1);
+  assert.equal(P.bumpStreak(s, nov(7)), false, 'el mismo día no suma');
+  playDays(s, [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
+  assert.equal(s.streak, 21); assert.equal(P.shieldsHeld(s), 2, 'como mucho 2 aunque se llegue a 21');
+});
+
+test('racha: un día perdido gasta un protector y la racha sigue; sin protectores se pierde', () => {
+  const s = fresh0();
+  playDays(s, [1, 2, 3, 4, 5, 6, 7]);
+  // No juega el día 8; el 9, el protector cubre el 8.
+  assert.equal(P.checkStreak(s, nov(9)), 1);
+  assert.equal(s.streak, 7); assert.equal(P.shieldsHeld(s), 0);
+  assert.ok(s.shields.used[nov(8)]);
+  P.bumpStreak(s, nov(9));
+  assert.equal(s.streak, 8, 'el día cubierto no suma, pero la racha sigue');
+  // Ahora falta el 10 y no quedan protectores: se pierde.
+  assert.equal(P.checkStreak(s, nov(11)), -1);
+  assert.equal(s.streak, 0);
+  P.bumpStreak(s, nov(11));
+  assert.equal(s.streak, 1);
+});
+
+test('racha: dos días perdidos con un solo protector la pierden (no se gasta en vano)', () => {
+  const s = fresh0();
+  playDays(s, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(P.checkStreak(s, nov(10)), -1);
+  assert.equal(P.shieldsHeld(s), 1, 'el protector sigue guardado');
+});
+
+test('racha: unir dos dispositivos no duplica ni pierde protectores', () => {
+  const a = fresh0(), b = fresh0();
+  playDays(a, [1, 2, 3, 4, 5, 6, 7]); playDays(b, [1, 2, 3, 4, 5, 6, 7]);
+  // Los dos ganaron el mismo protector (la misma racha, el día 7): al unir, es uno.
+  assert.equal(P.shieldsHeld(P.merge(a, b)), 1);
+  // El móvil gasta el protector el día 9 (cubre el 8); el PC no se entera y también lo gasta: sigue siendo uno.
+  P.checkStreak(a, nov(9)); P.checkStreak(b, nov(9));
+  const m = P.merge(a, b);
+  assert.equal(Object.keys(m.shields.used).length, 1); assert.equal(P.shieldsHeld(m), 0);
+  // Un protector ganado solo en un dispositivo no se pierde al unir.
+  const c = fresh0(), d = fresh0(); c.savedAt = 5;
+  playDays(c, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(P.shieldsHeld(P.merge(d, c)), 1);
+  assert.equal(P.shieldsHeld(P.merge(c, d)), 1);
+});
+
+/* ---------- semillas y tienda ---------- */
+test('tienda: se compra con semillas ganadas, una sola vez, y las compras se unen entre dispositivos', () => {
+  const prices = { beret: 80, medal: 180 }, s = fresh0();
+  P.add(s, 'A', { seeds: 100 });
+  assert.equal(P.balance(s, prices), 100);
+  assert.equal(P.buy(s, 'medal', prices), false, 'no llega');
+  assert.equal(P.buy(s, 'nope', prices), false, 'no existe');
+  assert.ok(P.buy(s, 'beret', prices, 7));
+  assert.equal(P.balance(s, prices), 20);
+  assert.equal(P.buy(s, 'beret', prices), false, 'ya se tiene');
+  // Otro dispositivo gana semillas por su cuenta: se suman, y la compra se conserva.
+  const o = fresh0(); o.savedAt = 2; P.add(o, 'B', { seeds: 200 });
+  const m = P.merge(s, o);
+  assert.equal(m.stats.seeds, 300); assert.equal(m.shop.beret, 7); assert.equal(P.balance(m, prices), 220);
+});

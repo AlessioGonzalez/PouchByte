@@ -84,11 +84,13 @@ begin
            ('python', 'es', 'practice', 1, 2, 8, 9, 0, 5, 60),
            ('python', 'es', 'practice', 1, 2, 8, 8, 0, 50, 60);
   assert (select count(*) from public.level_results) = before_n, 'level_results_guard: ha aceptado un resultado imposible';
-  -- Repaso de hoy: hasta 30 XP; más, no. Se quitan después para no cambiar los recuentos de abajo.
+  -- Repaso de hoy: hasta 30 XP; reto diario: hasta 15. Más, no. Se quitan después para no cambiar los recuentos de abajo.
   insert into public.level_results (course, locale, mode, sections, correct, mistakes, xp, seconds)
-    values ('python', 'es', 'repaso', 10, 10, 0, 30, 60), ('python', 'es', 'repaso', 10, 10, 0, 31, 60);
+    values ('python', 'es', 'repaso', 10, 10, 0, 30, 60), ('python', 'es', 'repaso', 10, 10, 0, 31, 60),
+           ('python', 'es', 'diario', 1, 1, 0, 15, 10), ('python', 'es', 'diario', 1, 1, 0, 16, 10);
   assert (select count(*) from public.level_results where mode = 'repaso') = 1, 'level_results: el repaso con 30 XP debería entrar y con 31 no';
-  delete from public.level_results where mode = 'repaso';
+  assert (select count(*) from public.level_results where mode = 'diario') = 1, 'level_results: el reto diario con 15 XP debería entrar y con 16 no';
+  delete from public.level_results where mode in ('repaso', 'diario');
   -- Un lote de 200 resultados válidos: solo entran 120 en la misma hora, sin error.
   insert into public.level_results (course, locale, mode, day, level, sections, correct, mistakes, xp, seconds)
     select 'python', 'es', 'practice', 1, 3, 8, 8, 0, 5, 60 from generate_series(1, 200);
