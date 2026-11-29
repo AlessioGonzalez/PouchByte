@@ -11,6 +11,7 @@ import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.window = globalThis;
+await import(pathToFileURL(path.join(ROOT, 'assets/js/order.js')));
 await import(pathToFileURL(path.join(ROOT, 'assets/js/practice.js')));
 const P = globalThis.NibblePractice;
 const PER_DAY = +process.argv[2] || 120;
@@ -64,12 +65,47 @@ for (const course of ['python', 'javascript', 'java', 'cpp']) {
   }
 }
 
+// Programas (t: 'run'): la solución tiene que dar exactamente la salida pedida, con la entrada del caso.
+let progs = 0;
+for (const course of ['python', 'javascript']) for (let day = 1; day <= 30; day++) for (const ex of P.programs(course, day, 12, Math.random, t)) {
+  progs++;
+  const where = `${course} día ${day} programa ${ex.fam}`;
+  if (/undefined|NaN/.test(JSON.stringify(ex))) err(where, 'contiene undefined o NaN');
+  if (!ex.q || !ex.out || !ex.sol || !ex.start) err(where, 'le falta q, out, sol o start');
+  (course === 'python' ? py : js).push({ where, code: ex.sol, want: ex.out, stdin: ex.in || '' });
+}
+if (!progs) err('programas', 'no se ha generado ninguno');
+
+// Caza el bug y revisión (special): estructura en los 4 cursos; en Python y JavaScript se ejecutan todas las versiones del bug.
+let specials = 0;
+for (const course of ['python', 'javascript', 'java', 'cpp']) for (let day = 1; day <= 30; day++) for (const kind of ['bug', 'review']) for (let k = 0; k < 6; k++) {
+  const ex = P.special(course, day, kind, Math.random, t), where = `${course} día ${day} ${kind}`;
+  if (!ex) { err(where, 'no hay ejercicio'); continue; }
+  specials++;
+  if (/undefined|NaN/.test(JSON.stringify(ex))) err(where, 'contiene undefined o NaN');
+  if (ex.o.length < 3 || new Set(ex.o).size !== ex.o.length) err(where, 'menos de 3 opciones o repetidas');
+  if (kind === 'review' && ex.o.includes(ex.c)) err(where, 'una opción es igual al código original');
+  if (kind !== 'bug') continue;
+  const lines = ex.c.split('\n');
+  if (!(ex.line >= 0 && ex.line < lines.length)) { err(where, 'línea fuera del código'); continue; }
+  if (ex.o.includes(lines[ex.line])) err(where, 'una opción es la propia línea con el bug');
+  if (course !== 'python' && course !== 'javascript') continue;
+  const with_ = fix => lines.map((l, i) => (i === ex.line ? fix : l)).join('\n');
+  const bucket = course === 'python' ? py : js;
+  bucket.push({ where: where + ' (arreglo)', code: with_(ex.o[0]), want: ex.out });
+  // El código con bug y los arreglos incorrectos no pueden dar la salida pedida (como las opciones de fill).
+  [lines[ex.line], ...ex.o.slice(1)].forEach(o => bucket.push({ where: where + ' (incorrecto)', code: with_(o), want: ex.out, fill: true, first: false }));
+}
+
 // JavaScript: se ejecuta aquí mismo, capturando console.log.
 for (const c of js) {
   let outp = [];
-  const ctx = vm.createContext({ console: { log: (...a) => outp.push(a.map(x => (typeof x === 'string' ? x : String(x))).join(' ')) } });
+  const lines = (c.stdin || '').split('\n');
+  const ctx = vm.createContext({ prompt: () => (lines.length ? lines.shift() : null), console: { log: (...a) => outp.push(a.map(x => (typeof x === 'string' ? x : String(x))).join(' ')) } });
   // Una opción incorrecta de fill puede dar error al ejecutarse: también vale, no da el resultado pedido.
   try { vm.runInContext(c.code, ctx, { timeout: 2000 }); } catch (e) { if (!(c.fill && !c.first)) err(c.where, `error al ejecutar: ${e.message}\n${c.code}`); continue; }
+  // Las promesas (then, async) se resuelven después: se espera a que terminen antes de leer la salida.
+  if (/Promise|async /.test(c.code)) await new Promise(r => setImmediate(r));
   if (c.syntax) continue;
   const got = outp.join('\n');
   if (c.fill) { if (c.first ? got !== c.want : got === c.want) err(c.where, `fill ambiguo o mal: con "${c.code}" sale ${got}, se pedía ${c.want}`); }
@@ -86,6 +122,7 @@ for item in json.load(sys.stdin):
         if item.get('syntax'):
             compile(item['code'], '<x>', 'exec')
         else:
+            sys.stdin = io.StringIO(item.get('stdin', ''))
             with contextlib.redirect_stdout(buf):
                 exec(item['code'], {})
         res.append({'ok': True, 'out': buf.getvalue()})
@@ -109,4 +146,4 @@ else {
 }
 
 if (errors.length) { console.error(errors.join('\n\n')); console.error(`\n${errors.length}+ errores en ${total} ejercicios generados.`); process.exit(1); }
-console.log(`OK: ${total} ejercicios generados; ${py.length} fragmentos de Python y ${js.length} de JavaScript ejecutados.`);
+console.log(`OK: ${total} ejercicios generados, ${progs} programas y ${specials} de bug y revisión; ${py.length} fragmentos de Python y ${js.length} de JavaScript ejecutados.`);

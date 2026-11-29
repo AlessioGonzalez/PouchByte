@@ -12,6 +12,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.window = globalThis;
+await import(pathToFileURL(path.join(ROOT, 'assets/js/order.js')));
 await import(pathToFileURL(path.join(ROOT, 'assets/js/practice.js')));
 const P = globalThis.NibblePractice;
 const PER_DAY = +process.argv[2] || 40;
@@ -43,6 +44,11 @@ function cases(course) {
       if (ex.t === 'out') list.push({ where, code: ex.c, want: ex.o[0] });
       if (ex.t === 'fill') list.push({ where, code: ex.c.replace('___', ex.o[0]), want: ex.q });
     }
+    // Caza el bug: el código con el arreglo correcto.
+    for (let k = 0; k < 4; k++) {
+      const b = P.special(course, day, 'bug', Math.random, t);
+      if (b) list.push({ where: `${course} día ${day} ${b.fam}`, code: b.c.split('\n').map((l, i) => (i === b.line ? b.o[0] : l)).join('\n'), want: b.out });
+    }
   }
   return list;
 }
@@ -51,12 +57,12 @@ const SEP = '\\u0001';
 export function javaSource(list) {
   const parts = list.map((c, i) => { const { defs, body } = split(c.code, 'java'); return `static class S${i} {\n${defs}\nstatic void run() throws Exception {\n${body}\n}\n}`; });
   const calls = list.map((_, i) => `run(() -> S${i}.run());`).join('\n');
-  return `import java.util.*;\nimport java.util.stream.*;\npublic class Main {\ninterface R { void go() throws Exception; }\nstatic void run(R r) {\n  java.io.PrintStream real = System.out;\n  java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();\n  System.setOut(new java.io.PrintStream(buf, true));\n  try { r.go(); } catch (Exception e) { System.out.print("EXC " + e); }\n  System.setOut(real);\n  real.print(buf.toString().replace("\\r\\n", "\\n") + "${SEP}");\n}\n${parts.join('\n')}\npublic static void main(String[] a) {\n${calls}\n}\n}\n`;
+  return `import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\nimport java.util.regex.*;\nimport java.time.*;\nimport java.io.*;\npublic class Main {\ninterface R { void go() throws Exception; }\nstatic void run(R r) {\n  java.io.PrintStream real = System.out;\n  java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();\n  System.setOut(new java.io.PrintStream(buf, true));\n  try { r.go(); } catch (Exception e) { System.out.print("EXC " + e); }\n  System.setOut(real);\n  real.print(buf.toString().replace("\\r\\n", "\\n") + "${SEP}");\n}\n${parts.join('\n')}\npublic static void main(String[] a) {\n${calls}\n}\n}\n`;
 }
 export function cppSource(list) {
   const parts = list.map((c, i) => { const { defs, body } = split(c.code, 'cpp'); return `namespace s${i} {\n${defs}\nvoid run() {\n${body}\n}\n}`; });
   const calls = list.map((_, i) => `cap(s${i}::run);`).join('\n');
-  return `#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n#include <map>\n#include <set>\n#include <algorithm>\n#include <stdexcept>\nvoid cap(void (*f)()) {\n  std::ostringstream o; auto* old = std::cout.rdbuf(o.rdbuf());\n  try { f(); } catch (const std::exception& e) { std::cout << "EXC " << e.what(); }\n  std::cout.rdbuf(old); std::cout << o.str() << "\\x01";\n}\n${parts.join('\n')}\nint main() {\n${calls}\n}\n`;
+  return `#include <iostream>\n#include <sstream>\n#include <string>\n#include <vector>\n#include <map>\n#include <set>\n#include <algorithm>\n#include <stdexcept>\n#include <memory>\n#include <numeric>\n#include <thread>\n#include <utility>\nvoid cap(void (*f)()) {\n  std::ostringstream o; auto* old = std::cout.rdbuf(o.rdbuf());\n  try { f(); } catch (const std::exception& e) { std::cout << "EXC " << e.what(); }\n  std::cout.rdbuf(old); std::cout << o.str() << "\\x01";\n}\n${parts.join('\n')}\nint main() {\n${calls}\n}\n`;
 }
 function java(list, dir) {
   writeFileSync(path.join(dir, 'Main.java'), javaSource(list));

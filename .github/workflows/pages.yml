@@ -1,8 +1,9 @@
-# Valida el contenido y publica la web en GitHub Pages en cada push a main.
-# Activa Pages en Settings > Pages > Build and deployment > Source: GitHub Actions.
+# Valida el contenido y publica la web en cada push a main: en Cloudflare Pages si existen los secretos
+# CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID (funciona con el repositorio privado); si no, en GitHub Pages
+# (Settings > Pages > Build and deployment > Source: GitHub Actions).
 # Opcional: define las variables del repositorio SUPABASE_URL y SUPABASE_ANON_KEY
 # (Settings > Secrets and variables > Actions > Variables) para activar el login.
-name: Publicar en GitHub Pages
+name: Publicar la web
 
 on:
   push:
@@ -24,10 +25,12 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
 
@@ -39,14 +42,28 @@ jobs:
         run: node scripts/check-practice.mjs
 
       # Java y C++: compila y ejecuta los ejercicios generados (el runner de GitHub trae javac y g++).
-      # continue-on-error: es nuevo y aún no se ha ejecutado en el CI; si falla, avisa pero no bloquea la publicación.
       - name: Compilar los ejercicios de Java y C++
-        continue-on-error: true
         run: node scripts/check-compiled.mjs
+
+      # Soluciones de los programas (Taller de Kibi y editor) contra sus pruebas, en los 4 lenguajes. Si una falla, falla el CI.
+      - name: Ejecutar las soluciones de los programas
+        run: node scripts/check-code.mjs --require-all
 
       # Racha de secciones, contadores por dispositivo, unión de copias y borrado del progreso.
       - name: Probar la lógica del progreso
-        run: node --test scripts/test-progress.mjs scripts/test-app.mjs
+        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs scripts/test-backup.mjs
+
+      # Pruebas de interfaz con Playwright (10 recorridos a 375 y 1280 px; los marcados @motores también en Firefox y WebKit), antes de poner la configuración
+      # de Supabase: la app se prueba en modo local.
+      - name: Instalar Playwright
+        run: npm ci && npx playwright install --with-deps chromium firefox webkit
+
+      # schema.sql (dos veces) y test-rls.sql en PGlite, un Postgres sin servidor: seguridad por filas, límites y cuota.
+      - name: Probar la base de datos
+        run: npm run test:db
+
+      - name: Pruebas de interfaz
+        run: npm run e2e
 
       - name: Configurar Supabase
         if: ${{ vars.SUPABASE_URL != '' && vars.SUPABASE_ANON_KEY != '' }}
@@ -55,8 +72,12 @@ jobs:
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           # Opcional: la variable SUPABASE_GOOGLE=false quita el botón de Google.
           SUPABASE_GOOGLE: ${{ vars.SUPABASE_GOOGLE }}
+          # Opcional: clave pública (site key) de Cloudflare Turnstile para el CAPTCHA de registro y acceso.
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+        # La CSP deja conectar solo con este proyecto de Supabase (no con cualquier *.supabase.co).
         run: |
-          node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false' }) + ';\n')"
+          node -e "const fs = require('fs'), o = new URL(process.env.SUPABASE_URL).origin, f = 'index.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('https://*.supabase.co wss://*.supabase.co', o + ' ' + o.replace(/^https:/, 'wss:')))"
+          node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false', captchaSiteKey: process.env.TURNSTILE_SITE_KEY || '' }) + ';\n')"
 
       # Sin Supabase, las sugerencias se envían como incidencias (issues) de este repositorio.
       - name: Enlace de sugerencias
@@ -66,12 +87,29 @@ jobs:
       - name: Preparar la web
         run: |
           mkdir -p _site
-          cp -r index.html privacidad.html terminos.html manifest.webmanifest sw.js assets content _site/
+          # sandbox.html: el entorno aislado del JavaScript del alumno (y el service worker lo precarga: sin él no se instala).
+          cp -r index.html privacidad.html terminos.html aviso-legal.html condiciones-centros.html sandbox.html manifest.webmanifest sw.js assets content .well-known _site/
+          # Los logos de marca (assets/brand) no los usa ninguna página publicada.
+          rm -rf _site/assets/brand
           touch _site/.nojekyll
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      # Cloudflare Pages (proyecto "pouchbyte", dominio pouchbyte.com). La primera vez crea el proyecto;
+      # si ya existe, ese paso falla sin importar y se sigue con la subida.
+      - name: Publicar en Cloudflare Pages
+        if: env.CLOUDFLARE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4.161.0 pages project create pouchbyte --production-branch main || true
+          npx --yes wrangler@4.161.0 pages deploy _site --project-name pouchbyte --branch main --commit-dirty=true
+
+      - if: env.CLOUDFLARE != 'true'
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - if: env.CLOUDFLARE != 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        if: env.CLOUDFLARE != 'true'
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

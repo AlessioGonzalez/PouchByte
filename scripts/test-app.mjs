@@ -8,13 +8,16 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.window = globalThis;
 await import(pathToFileURL(path.join(ROOT, 'assets/js/i18n.js')));
+for (const l of ['es', 'en', 'fr', 'it']) await import(pathToFileURL(path.join(ROOT, `assets/js/i18n/${l}.js`)));
+await import(pathToFileURL(path.join(ROOT, 'assets/js/order.js')));
 await import(pathToFileURL(path.join(ROOT, 'assets/js/practice.js')));
 const D = globalThis.I18N._dict, G = globalThis.NibblePractice;
 const COURSES = ['python', 'javascript', 'java', 'cpp'];
 const vars = s => [...new Set([...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort().join(',');
 // Generador con semilla, para que la prueba sea siempre igual.
 const seeded = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-const key = ex => ex.t + '|' + ex.c + '|' + ex.q;
+// Los ejercicios de escribir comparten enunciado sin traducir ('gen.call'...): la respuesta los distingue.
+const key = ex => ex.t + '|' + ex.c + '|' + ex.q + '|' + JSON.stringify(ex.a || ex.o?.[0] || '');
 
 test('los 4 idiomas tienen los mismos textos y las mismas variables', () => {
   for (const l of ['en', 'fr', 'it']) {
@@ -65,4 +68,47 @@ test('los temas que se fallan salen más (boost)', () => {
   const xs = G.generate('python', 20, 300, seeded(3)), ys = G.generate('python', 20, 300, seeded(3), k => k, [8]);
   const dict = list => list.filter(ex => G.UNLOCK.python[ex.fam] === 8).length;
   assert.ok(dict(ys) > dict(xs), 'boost no aumenta los ejercicios del tema 8');
+});
+
+test('reto diario: misma fecha, curso y semana dan el mismo ejercicio; otra fecha u otra semana, otro', () => {
+  for (const c of COURSES) {
+    const a = G.daily(c, '2026-11-29', 10), b = G.daily(c, '2026-11-29', 12);
+    assert.ok(a, `${c}: no hay reto diario`);
+    // Días 10 y 12 son la misma semana (8-14): mismo ejercicio para los dos.
+    assert.equal(key(a), key(b), `${c}: dos personas de la misma semana tienen retos distintos`);
+    assert.equal(a.week, 2);
+    const days = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'];
+    assert.ok(new Set(days.map(d => key(G.daily(c, d, 10)))).size > 1, `${c}: el reto no cambia de un día a otro`);
+    assert.ok(G.daily(c, '2026-11-29', 30).week === 4);
+  }
+  // Solo temas ya vistos: en la semana 1, nada desbloqueado después del día 1.
+  for (const c of COURSES) for (const d of ['2026-11-01', '2026-11-02', '2026-11-03']) {
+    const ex = G.daily(c, d, 5);
+    assert.ok(G.UNLOCK[c][ex.fam] <= 1, `${c}: el reto de la semana 1 usa ${ex.fam}, que es del día ${G.UNLOCK[c][ex.fam]}`);
+  }
+  // La semilla es estable: la misma serie en cualquier ejecución.
+  const r = G.seeded('nibble'), s = G.seeded('nibble');
+  assert.deepEqual([r(), r(), r()], [s(), s(), s()]);
+});
+
+test('los disfraces no repiten nombre en ningún idioma', () => {
+  for (const l of Object.keys(D)) {
+    const names = Object.entries(D[l]).filter(([k]) => k.startsWith('outfit.')).map(([, v]) => v);
+    const dup = names.filter((v, i) => names.indexOf(v) !== i);
+    assert.deepEqual(dup, [], `${l}: nombres repetidos`);
+  }
+});
+
+test('dos personas casi nunca reciben el mismo ejercicio generado (para que no se copien)', () => {
+  const k = e => e.t + '|' + e.c + '|' + e.q + '|' + JSON.stringify(e.a || e.o?.[0]);
+  for (const c of COURSES) for (const day of [1, 10, 30]) {
+    const rnd = seeded(day * 7 + c.length);
+    let hit = 0;
+    for (let i = 0; i < 600; i++) {
+      const a = new Set(G.generate(c, day, 6, rnd).map(k));
+      if (G.generate(c, day, 6, rnd).some(e => a.has(k(e)))) hit++;
+    }
+    // Hoy sale entre un 1 % y un 3 %; más de un 6 % es que alguna familia ha perdido variedad.
+    assert.ok(hit / 600 < 0.06, `${c} día ${day}: el ${(hit / 6).toFixed(1)} % de las parejas comparte un ejercicio`);
+  }
 });
