@@ -24,6 +24,7 @@ node scripts/validate.mjs <curso> <idioma>   # un solo archivo
   tag: 'Una frase que describe el curso.',
   days: [
     {
+      id: 'py-intro',            // identificador fijo del día (ver assets/js/order.js)
       t: 'Título del día',
       d: 'Resumen de una línea de lo que se aprende.',
       guide: [ /* 4 a 6 secciones */ ],
@@ -34,7 +35,36 @@ node scripts/validate.mjs <curso> <idioma>   # un solo archivo
 }))(Sintaxis);
 ```
 
-El orden y los temas de los 30 días siguen el reto *30 Days Of Python* de Asabeneh adaptado a cada lenguaje. La lista de días de cada curso está en `.legacy/<curso>.js` (la versión anterior del proyecto): mantén esos títulos y ese orden.
+### Identificadores y orden de los días
+
+Cada día tiene un `id` fijo (`py-loops`, `java-maps`…), igual en los 4 idiomas. El orden del curso está en `assets/js/order.js`: la posición de cada id es su número de día. El progreso de los usuarios se guarda por id, así que para reordenar el temario:
+
+1. Cambia el orden en `order.js` y en los 4 archivos de idioma del curso (el validador comprueba que coinciden).
+2. Un día nuevo lleva un id nuevo. Un id nunca se reutiliza para otro tema.
+3. Revisa `UNLOCK_ID` en `assets/js/practice.js`: cada familia de ejercicios apunta al id del día que la enseña.
+4. Si fusionas dos días en uno, el día fusionado conserva uno de los dos ids y el otro se añade a `NibbleAlias` en `order.js` (`'id-antiguo': 'id-que-lo-contiene'`). Así el progreso del día que desaparece pasa al que lo contiene.
+5. No toques `NibbleOrderV3`: es el orden con el que se numeró el progreso antiguo (v3) y solo sirve para convertirlo.
+
+Los temarios de Python y JavaScript van por semanas (`NibbleWeeks` en `order.js`): días de temas y un **Taller de Kibi** al final de cada una (días 7, 14, 21 y 30), un proyecto que junta lo de la semana sobre la tienda de Kibi. En JavaScript, la tercera semana es entera de navegador (DOM, eventos y localStorage).
+
+Los programas del editor (`lab: [code(...)]`) llevan pruebas con entrada (`in`, lo que lee `input()`) y salida esperada (`out`). En Python y JavaScript, `node scripts/validate.mjs` ejecuta la solución (`sol`) con cada prueba y falla si no da la salida esperada; el botón Comprobar compara igual (sin espacios al final de línea ni líneas vacías al final). En el navegador solo está la biblioteca estándar de Python: nada de pip, archivos del disco ni red. En JavaScript, la salida es `console.log`, la entrada se lee con `prompt()` (una línea cada vez) y no hay página (DOM), almacenamiento ni red.
+
+### Taller de Kibi
+
+Los proyectos del Taller están en `content/workshop/`: `code-1.js` y `code-2.js` (pruebas y solución en los 4 lenguajes de cada paso) y `text.js` (títulos, enunciados y la pista 1 en los 4 idiomas). Reglas:
+
+- Cada proyecto tiene 3 pasos. La solución de un paso es el punto de partida del siguiente, así que cada paso amplía el anterior.
+- Las salidas usan etiquetas fijas en inglés (`total:`, `pay:`…) y solo números enteros: así las pruebas valen igual en los 4 idiomas y los 4 lenguajes.
+- La entrada son líneas con datos separados por espacios: Python `input()`, JavaScript `prompt()`, Java `Scanner` y C++ `std::cin`.
+- C++ compatible con C++14 (el GCC de Judge0); Java con la clase `Main`.
+- `node scripts/check-code.mjs` ejecuta todas las soluciones contra sus pruebas y comprueba que no falta ningún texto. En el CI corre con `--require-all` y falla si una solución no pasa.
+- La pista 2 (línea clave) sale sola: es la primera línea nueva del paso que no sea estructura ni lectura de datos.
+
+Los días cuyo código no se puede ejecutar en el navegador (pip, entornos virtuales, Node.js, peticiones a webs externas, servidores) usan ejercicios de elegir y de escribir, sin simular la ejecución.
+
+### Temario y textos propios
+
+El formato de reto de 30 días se inspira en retos de la comunidad como *30 Days Of Python* de Asabeneh, pero el temario, las lecciones y los ejercicios de Nibble tienen que ser propios: no copies ni traduzcas textos, ejercicios ni el orden de temas de otros cursos. Si algo se inspira en otra fuente, cítala como inspiración.
 
 ## La guía de cada día
 
@@ -71,6 +101,10 @@ Cada nivel junta tres fuentes de ejercicios:
 El reto final junta 3 prácticas del día, 3 ejercicios generados y la pregunta del reto (`x[7]`).
 
 - El nivel 1 tiene 8 secciones, el 2 tiene 7, el 3 otra vez 8, y así sucesivamente.
+- En Python y JavaScript, cada nivel lleva además 2 o 3 **programas** (`NibblePractice.programs`, t: 'run'): se escriben en un cuadro de código y se corrigen ejecutándolos y comparando la salida. De cada tres secciones restantes, una es de elegir y dos de escribir; ordenar solo sale si no queda otra de elegir. `node scripts/check-practice.mjs` ejecuta la solución de cada programa.
+- Cada nivel lleva un **caza el bug** y, los de 8 secciones, una **revisión** (`NibblePractice.special`), en los 4 lenguajes y desde el día 1: ocupan secciones de elegir generadas. `check-practice.mjs` comprueba que el arreglo correcto de cada bug da la salida pedida y que ni el código con el bug ni los demás arreglos la dan (Python y JavaScript); `check-compiled.mjs` compila y ejecuta el arreglo correcto en Java y C++.
+- **Predice**: en Python y JavaScript, las secciones de escribir la salida (`out` escrito) ejecutan el código al corregir y enseñan lo que sale de verdad.
+- **Pruébalo**: cada bloque de código de la guía tiene un botón que lo abre en el editor para cambiarlo y ejecutarlo. En Java y C++, si el ejemplo es un fragmento, se mete solo en un programa con `main`.
 - Para añadir una familia al generador, escribe su función en `make()` y su día en `UNLOCK` para los 4 lenguajes, añade sus textos `gen.*` en los 4 idiomas de `assets/js/i18n.js` y ejecuta `node scripts/check-practice.mjs`.
 - Las secciones alternan **elegir** (`mc`, `out`, `fill`, `ord`) y **escribir código**. Para las de escribir, la app convierte los ejercicios:
   - `fill`: escribes en el hueco lo que antes elegías.
@@ -88,9 +122,12 @@ Usa al menos 3 tipos distintos por día. Tipos disponibles:
 | Completar hueco | `fill(códigoCon___, [correcta, ...], explicación, pregunta?)` | Sintaxis |
 | Ordenar piezas | `ord(pregunta, [piezas en orden], [piezas señuelo], explicación)` | Escribir una línea |
 | Escribir | `typ(pregunta, códigoCon___, 'respuesta' o ['respuesta', 'alternativa'], explicación)` | Recordar sin pistas |
+| Caza el bug | `bug(pregunta, código, línea, [arreglo correcto, otro, otro], explicación, salida?)` | Leer código con un error: se toca la línea (`línea` empieza en 0) y se elige el arreglo |
+| Revisión | `review(pregunta, código, [mejor versión, otra, otra], explicación)` | Código que funciona pero se puede mejorar: se elige la mejor versión entera |
 
 Reglas:
 
+- En `bug`, ningún arreglo puede ser igual a la línea con el error. En `review`, ninguna versión puede ser igual al código original, y la mejor tiene que hacer lo mismo que el original (si cambia el resultado, no es una revisión).
 - En `mc`, `out` y `fill` **la opción correcta va siempre primero**; la app las baraja. Usa 3 o 4 opciones sin repetir.
 - Los distractores deben ser errores plausibles (los que comete de verdad alguien que aprende), no tonterías.
 - `fill` y `typ` necesitan el hueco `___` en el código.
@@ -109,6 +146,7 @@ Reglas:
 
 ```js
 {
+  id: 'py-intro',
   t: 'Introducción',
   d: 'Qué es Python, tu primer programa, la sangría y los comentarios.',
   guide: [

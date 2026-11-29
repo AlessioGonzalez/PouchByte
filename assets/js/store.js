@@ -8,7 +8,8 @@
   // El SDK necesita solo la dirección del proyecto (https://xxxx.supabase.co): si se copió con /rest/v1/
   // u otra ruta detrás, se quita; con ella, el inicio de sesión iría a una dirección que no existe.
   try { if (CFG.supabaseUrl) CFG.supabaseUrl = new URL(CFG.supabaseUrl).origin; } catch (e) { CFG.supabaseUrl = ''; }
-  const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  // Copia propia de supabase-js (sin CDN en tiempo de ejecución; licencia MIT, ver THIRD_PARTY_NOTICES.md).
+  const SDK = 'assets/vendor/supabase-js-2.45.4.min.js';
   const P = g.NibbleProgress;
   const MAXH = P.MAXH, fresh = P.fresh, merge = P.merge;
   const uuid = () => (g.crypto && crypto.randomUUID ? crypto.randomUUID()
@@ -34,15 +35,16 @@
     emit(ev, data) { this._listeners.forEach(f => f(ev, data)); },
     key() { return 'sintaxis.v3.' + (this.user ? this.user.id : this.uid || 'local'); },
     readLocal() {
-      try { const s = JSON.parse(localStorage.getItem(this.key())); if (s && s.v === 3) return s; } catch (e) { /* sin almacenamiento */ }
+      try { const s = JSON.parse(localStorage.getItem(this.key())); if (s && (s.v === 3 || s.v === P.V)) return s; /* una v3 la convierte upgrade() al usarla */ } catch (e) { /* sin almacenamiento */ }
       return null;
     },
     writeLocal() { try { localStorage.setItem(this.key(), JSON.stringify(this.state)); } catch (e) { /* sin almacenamiento */ } },
     use(s) { this.state = P.totals(P.upgrade(s)); return this.state; },
     // resetAt hace que las copias anteriores (otros dispositivos, la nube) no devuelvan el progreso borrado.
     reset() {
-      const { course, locale, theme, sound } = this.state;
-      this.use(Object.assign(fresh(), { course, locale, theme, sound, resetAt: Date.now() }));
+      // Se conservan las preferencias (no son progreso): curso, idioma, tema, sonido, letra, animaciones y bienvenida.
+      const { course, locale, theme, sound, font, motion, codeTheme, onboarded, remind } = this.state;
+      this.use(Object.assign(fresh(), { course, locale, theme, sound, font, motion, codeTheme, onboarded, remind, resetAt: Date.now() }));
       this.save();
     },
     save() {
@@ -159,11 +161,28 @@
       let { error } = await this.client.from('level_results').upsert(rows, { onConflict: 'client_id', ignoreDuplicates: true });
       if (error && /PGRST204|42703|42P10/.test(error.code || '')) {
         // Base de datos sin la columna client_id (schema.sql antiguo): envío normal.
-        ({ error } = await this.client.from('level_results').insert(rows.map(({ client_id, ...r }) => r)));
+        ({ error } = await this.client.from('level_results').insert(rows.map(({ client_id, day_id, ...r }) => r)));
+      }
+      // Un modo que la base de datos aún no conoce (schema.sql sin actualizar) rechaza el lote entero: se envían de una
+      // en una y solo se descartan las que rechaza, para que la cola no se quede atascada para siempre.
+      if (error && error.code === '23514') {
+        error = null;
+        for (const r of rows) {
+          const res = await this.client.from('level_results').upsert([r], { onConflict: 'client_id', ignoreDuplicates: true });
+          if (res.error && res.error.code !== '23514') { error = res.error; break; }
+        }
       }
       this._flushing = false;
       if (error) return;
       try { localStorage.setItem(key, JSON.stringify(JSON.parse(localStorage.getItem(key) || '[]').slice(q.length))); } catch (e) { /* */ }
+    },
+
+    /* Medición sin datos personales (tabla events, ver schema.sql): solo tipo, curso, día e idioma.
+       Sin usuario, sin identificador y sin cookies. Si falla (sin red, sin la tabla), el evento se pierde. */
+    track(type, r = {}) {
+      if (!this.client) return;
+      this.client.from('events').insert({ type, course: r.course || null, day: r.day || null, locale: r.locale || null })
+        .then(() => {}, () => {});
     },
 
     /* Sugerencias. Con sesión iniciada se guardan en la tabla `suggestions` (schema.sql).
@@ -184,36 +203,99 @@
       return { via: 'github', url: `${base}${base.includes('?') ? '&' : '?'}title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}` };
     },
 
+    /* Ejecuta Java o C++ en el servidor (Edge Function run-code, que usa Judge0). Necesita conexión y sesión.
+       Devuelve { out, err, type, cut, remaining } o lanza Error con message 'offline' | 'auth' | 'quota' | 'runner'. */
+    async runRemote(lang, code, input) {
+      if (!navigator.onLine) throw new Error('offline');
+      if (!this.configured || !this.client || !this.user) throw new Error('auth');
+      const { data, error } = await this.client.functions.invoke('run-code', { body: { lang, code, input } });
+      if (!error) return data;
+      const status = error.context && error.context.status;
+      throw new Error(status === 401 ? 'auth' : status === 429 ? 'quota' : error.name === 'FunctionsFetchError' ? 'offline' : 'runner');
+    },
+
     // Inicio de sesión con Google: Supabase lleva a la página de Google y vuelve a esta misma dirección,
     // donde init() recoge la sesión de la URL (detectSessionInUrl). Requiere activar Google en Supabase.
     async signInGoogle() {
       const { error } = await this.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
       if (error) throw error;
     },
+    // captcha: token de Cloudflare Turnstile (solo si config.js trae captchaSiteKey). Cada token sirve una vez.
+    captcha: null,
+    takeCaptcha() { const c = this.captcha; this.captcha = null; return c || undefined; },
     async signIn(email, password) {
-      const { data, error } = await this.client.auth.signInWithPassword({ email, password });
+      const { data, error } = await this.client.auth.signInWithPassword({ email, password, options: { captchaToken: this.takeCaptcha() } });
       if (error) throw error;
       await this.startUser(data.user);
     },
     async signUp(email, password) {
       const { data, error } = await this.client.auth.signUp({
-        email, password, options: { emailRedirectTo: location.origin + location.pathname },
+        email, password, options: { emailRedirectTo: location.origin + location.pathname, captchaToken: this.takeCaptcha(), data: this.gateData() },
       });
       if (error) throw error;
       if (data.session) { await this.startUser(data.user); return 'in'; }
       return 'confirm';
     },
     async sendReset(email) {
-      const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: this.takeCaptcha() });
       if (error) throw error;
     },
+    // Al cambiarla se cierran las sesiones de los demás dispositivos: si alguien había entrado, deja de estar dentro.
     async updatePassword(password) {
       const { error } = await this.client.auth.updateUser({ password });
       if (error) throw error;
+      await this.client.auth.signOut({ scope: 'others' }).catch(() => {});
     },
-    async signOut() {
+    /* Llama a una función de la base de datos (ligas y amigos, schema.sql sección 6). Necesita sesión.
+       Lanza Error con message: el hint del servidor ('name', 'code', 'self', 'limit', 'private', 'ref'),
+       'auth' sin sesión u 'offline' sin red. */
+    async rpc(name, args = {}) {
+      if (!this.user || !this.client) throw new Error('auth');
+      if (!navigator.onLine) throw new Error('offline');
+      const { data, error } = await this.client.rpc(name, args);
+      if (error) throw new Error(error.hint || error.message || 'error');
+      return data;
+    },
+    // Aceptación de las condiciones y de la edad mínima (pantalla de edad de app.js): se guarda con la cuenta, sin la edad.
+    gateData() {
+      try { const g = JSON.parse(localStorage.getItem('nibble.gate') || 'null'); return g ? { terms_v: g.v, terms_at: g.at, age_ok: true } : {}; } catch (e) { return {}; }
+    },
+    /* Descargar mis datos: el progreso y, con cuenta, el historial de niveles, las sugerencias propias y el perfil de liga. */
+    async exportData(state) {
+      const out = { app: 'PouchByte', exported_at: new Date().toISOString(), progress: state };
+      if (!this.user || !this.client) return out;
+      out.account = { email: this.user.email, created_at: this.user.created_at, terms: this.user.user_metadata || {} };
+      const rows = [];
+      for (let i = 0; ; i += 1000) {
+        const { data, error } = await this.client.from('level_results').select('*').order('id').range(i, i + 999);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 1000) break;
+      }
+      out.level_results = rows;
+      const sug = await this.client.from('suggestions').select('kind, message, course, locale, day, status, created_at').order('created_at');
+      if (sug.error) throw sug.error;
+      out.suggestions = sug.data;
+      try { out.league = (await this.rpc('league_me'))[0]; out.friends = await this.rpc('friend_list'); } catch (e) { /* base de datos sin ligas */ }
+      return out;
+    },
+    /* Eliminar mi cuenta: la Edge Function delete-account borra el usuario y, en cascada, todas sus filas.
+       Después se borra también lo que había de esa cuenta en este navegador. */
+    async deleteAccount() {
+      if (!navigator.onLine) throw new Error('offline');
+      if (!this.user || !this.client) throw new Error('auth');
+      const { error } = await this.client.functions.invoke('delete-account', { body: { confirm: true } });
+      if (error) throw error;
+      try { localStorage.removeItem(this.resultsKey()); localStorage.removeItem(this.key()); localStorage.removeItem(LAST_USER); } catch (e) { /* */ }
+      if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+      await this.client.auth.signOut({ scope: 'local' }).catch(() => {});
+      this.user = null;
+      this.use(this.readLocal());
+    },
+    // scope 'global' cierra la sesión en todos los dispositivos (invalida todas las sesiones de la cuenta).
+    async signOut(scope = 'local') {
       if (this._timer) { clearTimeout(this._timer); await this.push(); }
-      await this.client.auth.signOut();
+      await this.client.auth.signOut({ scope });
       this.user = null;
       try { localStorage.removeItem(LAST_USER); } catch (e) { /* */ }
     },
