@@ -89,3 +89,11 @@ test('reto diario: misma fecha, curso y semana dan el mismo ejercicio; otra fech
   const r = G.seeded('nibble'), s = G.seeded('nibble');
   assert.deepEqual([r(), r(), r()], [s(), s(), s()]);
 });
+
+test('los disfraces no repiten nombre en ningún idioma', () => {
+  for (const l of Object.keys(D)) {
+    const names = Object.entries(D[l]).filter(([k]) => k.startsWith('outfit.')).map(([, v]) => v);
+    const dup = names.filter((v, i) => names.indexOf(v) !== i);
+    assert.deepEqual(dup, [], `${l}: nombres repetidos`);
+  }
+});

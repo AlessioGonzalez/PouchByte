@@ -19,7 +19,9 @@ El **Repaso de hoy** (tarjeta del mapa) trae los ejercicios del temario que fall
 
 **Energía**: hasta 25. Cada sección de un nivel o reto gasta 1, bien o mal; un nivel perfecto devuelve 5. Se recupera 1 cada 2 minutos y el nivel extra la llena. El repaso, el reto diario y la prueba de nivel no la gastan.
 
-**Semillas y tienda de Kibi**: las semillas se ganan al terminar niveles (5, +3 si es perfecto), retos (15), repasos, la prueba de nivel, el reto diario (10) y pasos del Taller (5). Se gastan en la tienda (pantalla Kibi), que tiene 8 disfraces que solo se consiguen ahí. Las semillas ganadas se cuentan por dispositivo y las compras se unen, así que jugar en dos dispositivos no las duplica ni las pierde.
+**Semillas y tienda de Kibi**: las semillas se ganan al terminar niveles (5, +3 si es perfecto), retos (15), repasos, la prueba de nivel, el reto diario (10) y pasos del Taller (5). Se gastan en la tienda (pantalla Kibi), que rota cada día: de los 19 disfraces de tienda, ofrece 6 que aún no tienes, elegidos con la fecha (igual para todos) y cambia a medianoche. Lo comprado queda en su hueco del armario. Las semillas ganadas se cuentan por dispositivo y las compras se unen, así que jugar en dos dispositivos no las duplica ni las pierde. Kibi tiene 72 disfraces en 4 huecos: cabeza, cara, cuello y cartel (lo que lleva en las patas en lugar del cartel `</>`).
+
+**Niveles al azar**: cada nivel se arma de nuevo en cada partida (ejercicios generados, repaso con semilla propia de cada persona) y sus secciones se barajan, así que dos personas no ven el mismo nivel en el mismo orden.
 
 **Reto diario**: un ejercicio que es el mismo para todos los que van por la misma semana del curso ese día (semilla: fecha, curso y semana; solo temas del primer día de la semana). Da 15 XP y 10 semillas una vez al día. **Protectores de racha**: se gana 1 cada 7 días seguidos (como mucho 2) y se gasta solo si falta un día. Se guardan con identificadores (inicio de la racha y día, y el día perdido), así unir dos dispositivos no los duplica ni los pierde.
 
