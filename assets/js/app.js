@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.21.0';
+const VERSION = '4.21.1';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -566,7 +566,7 @@ function topbarHTML() {
 const WIDE = window.matchMedia ? matchMedia('(min-width: 1181px)') : { matches: false };
 function todayHTML() {
   const dx = dailyXp(), pct = Math.min(100, dx / S.goal * 100);
-  return `<section class="card today"><div class="card-h"><h3>${t('today.title')}</h3><span class="mono">${dx}/${S.goal} XP</span></div>
+  return `<section class="card todaycard"><div class="card-h"><h3>${t('today.title')}</h3><span class="mono">${dx}/${S.goal} XP</span></div>
     <span class="meter" role="progressbar" aria-label="${t('goal.title')}" aria-valuemin="0" aria-valuemax="${S.goal}" aria-valuenow="${dx}"><i style="width:${pct}%"></i></span>
     <p class="note">${dx >= S.goal ? t('goal.done') : t('goal.left', { n: S.goal - dx })}</p>
     <div class="tasks">${dailyCardHTML()}${repasoCardHTML()}${wsCardHTML(S.course)}</div></section>`;
