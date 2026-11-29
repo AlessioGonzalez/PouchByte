@@ -519,7 +519,7 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await page.goto('/?e2e=1#profile-ajustes');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act="data-export"]').click()]);
   const data = JSON.parse(readFileSync(await dl.path(), 'utf8'));
-  expect(data.app).toBe('Nibble');
+  expect(data.app).toBe('NibbleBytes');
   expect(data.progress).toBeTruthy();
   // Eliminar la cuenta: hay que escribir la palabra exacta; después se llama a delete-account y se vuelve al acceso.
   await page.evaluate(() => {
