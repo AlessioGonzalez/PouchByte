@@ -103,7 +103,7 @@ test('4. cambiar a francés y a tema oscuro', async ({ page }) => {
   await expect(page.locator('.page h1')).toHaveText('Ta progression');
   await page.locator('[data-theme-set="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(15, 16, 20)');
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 11, 13)');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
