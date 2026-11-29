@@ -402,6 +402,7 @@ window.I18N.add('en', {
   "kibi.locked": "Unlocks with the “{a}” achievement: {d}",
   "kibi.poke": "Tickle Kibi",
   "kibi.new": "New outfit for Kibi: {o}",
+  "kibi.newMany": "New outfits for Kibi: {o}",
   "kibi.say.noHearts": "I’m out of energy… The bonus level recharges it all.",
   "kibi.say.goalDone": "Today’s goal is done. Off to my wheel to celebrate.",
   "kibi.say.keepStreak": "We’re on a {n}-day streak. One level today keeps it going.",

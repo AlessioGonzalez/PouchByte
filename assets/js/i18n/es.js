@@ -402,6 +402,7 @@ window.I18N.add('es', {
   "kibi.locked": "Se desbloquea con el logro «{a}»: {d}",
   "kibi.poke": "Hacerle cosquillas a Kibi",
   "kibi.new": "Nuevo disfraz para Kibi: {o}",
+  "kibi.newMany": "Ropa nueva para Kibi: {o}",
   "kibi.say.noHearts": "Me he quedado sin energía… El nivel extra la recarga toda.",
   "kibi.say.goalDone": "Meta de hoy cumplida. Me voy a mi rueda a celebrarlo.",
   "kibi.say.keepStreak": "Llevamos {n} días seguidos. Un nivel hoy y la racha sigue.",

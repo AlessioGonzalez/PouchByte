@@ -402,6 +402,7 @@ window.I18N.add('it', {
   "kibi.locked": "Si sblocca con il traguardo «{a}»: {d}",
   "kibi.poke": "Fai il solletico a Kibi",
   "kibi.new": "Nuovo costume per Kibi: {o}",
+  "kibi.newMany": "Nuovi costumi per Kibi: {o}",
   "kibi.say.noHearts": "Niente più energia… Il livello extra la ricarica tutta.",
   "kibi.say.goalDone": "Obiettivo di oggi raggiunto. Vado a festeggiare sulla ruota.",
   "kibi.say.keepStreak": "Siamo a {n} giorni di fila. Un livello oggi e la serie continua.",

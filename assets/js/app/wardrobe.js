@@ -29,7 +29,7 @@ function renderWardrobe() {
   const offer = shopToday();
   h += `<section class="shop" id="tienda" ${wTab === 'shop' ? '' : 'hidden'}><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div>
     <p class="note">${t('shop.lead')} <span class="mono" data-shoptimer>${t('shop.rotates', { t: fmtHM(msToMidnight()) })}</span></p>`;
-  h += offer.length ? `<div class="wgrid">${offer.map(k => { const sl = OUTFITS.find(r => r[0] === k)[1];
+  h += offer.length ? `<div class="wgrid daily">${offer.map(k => { const sl = OUTFITS.find(r => r[0] === k)[1];
     return `<button class="wtile shoptile forsale" data-outfit="${k}" data-price="${SHOP_PRICES[k]}" aria-pressed="false">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${I.seed}${t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`; }).join('')}</div>` : `<p class="note">${t('shop.allOwned')}</p>`;
   // Catálogo: todo lo que se compra con semillas y aún no tienes (menos los destacados de hoy).
   const cat = OUTFITS.filter(r => isShop(r) && !S.shop[r[0]] && !offer.includes(r[0])).sort((a, b) => SHOP_PRICES[a[0]] - SHOP_PRICES[b[0]]);

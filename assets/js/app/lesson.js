@@ -281,15 +281,16 @@ function finish() {
   if (bumpStreak()) rewards.unshift(`<p class="reward flame">${I.flame}${t('done.streak', { n: S.streak })}</p>`);
   const fresh = OUTFITS.filter(r => stOf(r[2]) > stBefore && stOf(r[2]) <= (S.maxStreak || 0));
   if (new Date().getHours() < 6 && !S.ach.egg_night) { P.unlock(S, ['egg_night']); rewards.push(`<p class="reward gold">${I.trophy}${t('egg.egg_night')}</p>`); fresh.push(...OUTFITS.filter(r => r[2] === 'egg_night')); }
-  fresh.forEach(([k, sl]) => rewards.push(`<p class="reward outfit">${kibi('idle', 28, 'still', { [sl]: k })}${t('kibi.new', { o: t('outfit.' + k) })}</p>`));
+  const newFits = [...fresh];
   if (P.shieldsHeld(S) > shieldsBefore) rewards.unshift(`<p class="reward gem">${I.shield}${t('done.shield')}</p>`);
   checkAch().forEach(id => {
     rewards.push(`<p class="reward gold">${I.trophy}${t('done.ach', { a: t('ach.' + id) })}</p>`);
     const fit = OUTFITS.find(r => r[2] === id);
-    if (fit) rewards.push(`<p class="reward outfit">${kibi('idle', 28, 'still', { [fit[1]]: fit[0] })}${t('kibi.new', { o: t('outfit.' + fit[0]) })}</p>`);
+    if (fit) newFits.push(fit);
   });
-  OUTFITS.filter(r => lvOf(r[2]) > lvBefore && lvOf(r[2]) <= (S.stats.lessons || 0)).forEach(([k, sl]) =>
-    rewards.push(`<p class="reward outfit">${kibi('idle', 28, 'still', { [sl]: k })}${t('kibi.new', { o: t('outfit.' + k) })}</p>`));
+  newFits.push(...OUTFITS.filter(r => lvOf(r[2]) > lvBefore && lvOf(r[2]) <= (S.stats.lessons || 0)));
+  // La ropa nueva va junta en una fila: un Kibi por pieza (su nombre al pasar el ratón) y los nombres en el texto.
+  if (newFits.length) rewards.push(`<div class="reward outfit"><span class="fits">${newFits.map(([k, sl]) => `<span title="${esc(t('outfit.' + k))}">${kibi('idle', 36, 'still', { [sl]: k })}</span>`).join('')}</span><span>${newFits.length === 1 ? t('kibi.new', { o: t('outfit.' + newFits[0][0]) }) : t('kibi.newMany', { o: newFits.map(([k]) => t('outfit.' + k)).join(', ') })}</span></div>`);
   Store.save();
   const acc = Math.round(L.firstOk / L.total * 100);
   Store.logResult({ course: c, locale: S.locale, mode: L.mode, day: L.d === undefined ? null : L.d + 1, day_id: L.d === undefined ? null : dayId(c, L.d), level: L.k === undefined ? null : L.k + 1,
@@ -307,7 +308,7 @@ function finish() {
       <div class="dtile" style="--tc:var(--gold);--tink:var(--gold-ink)"><span>${t('done.xp')}</span><b data-count="${xp}" data-pre="+" data-post="">+0</b></div>
       <div class="dtile" style="--tc:var(--ok);--tink:var(--on-color)"><span>${t('done.acc')}</span><b data-count="${acc}" data-pre="" data-post="%">0%</b></div>
       <div class="dtile" style="--tc:var(--gem);--tink:var(--on-color)"><span>${t('done.time')}</span><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b></div>
-    </div>${rewards.join('')}</div>`;
+    </div>${rewards.length ? `<div class="rewards">${rewards.join('')}</div>` : ''}</div>`;
   setTimeout(() => LS.querySelectorAll('[data-count]').forEach(b => countUp(b, +b.dataset.count)), 350);
   const foot = $('#foot'); foot.className = 'ls-foot';
   foot.innerHTML = `<div class="foot-in"><div class="fb"></div><button class="btn primary" id="checkBtn" data-act="end">${t('ex.continue')}</button></div>`;
