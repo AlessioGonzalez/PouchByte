@@ -407,3 +407,27 @@ test('18. dos personas no ven el mismo nivel en el mismo orden', async ({ browse
   expect(orders[0].length).toBe(8);
   expect(orders[0]).not.toEqual(orders[1]);
 });
+
+test.describe('sin conexión', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('19. descargar el curso, cortar la red y completar un nivel', async ({ page, context }) => {
+    test.setTimeout(180000);
+    await start(page);
+    // El service worker toma el control de la página al activarse (clients.claim).
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30000 }).toBe(true);
+    await page.goto('/?e2e=1#profile');
+    await page.locator('[data-act="download"]').click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('nibble.dl')), { timeout: 90000 }).toContain('"py":1');
+    await expect(page.locator('[data-act="download"]')).toBeEnabled();
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('[data-offline]')).toBeVisible();
+    await page.goto('/?e2e=1#day-1-practice');
+    await page.locator('.level.current [data-start]').click();
+    await expect(page.locator('#lesson')).toBeVisible();
+    await completeLevel(page);
+    await expect(page.locator('.level.done')).toHaveCount(1);
+    await context.setOffline(false);
+    await expect(page.locator('[data-offline]')).toHaveCount(0);
+  });
+});
