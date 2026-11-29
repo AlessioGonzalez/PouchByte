@@ -128,3 +128,27 @@ test('theme.js impide mostrar la web dentro de un iframe de otro dominio', () =>
   const foreign = { get location() { throw new Error('cross-origin'); } };
   assert.equal(run(foreign, {}), 'none', 'dentro de un iframe ajeno, la página se oculta');
 });
+
+// Cloudflare sirve /privacidad.html como /privacidad (redirección 308): una regla solo con .html no protege la página.
+test('_headers: cada página publicada lleva las cabeceras contra marcos ajenos en sus dos rutas, y todo lleva HSTS', () => {
+  const rules = {};
+  let cur = null;
+  for (const line of read('_headers').split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { cur = rules[line.trim()] = rules[line.trim()] || []; continue; }
+    cur.push(line.trim());
+  }
+  const all = rules['/*'] || [];
+  for (const h of ['Strict-Transport-Security: max-age=31536000', 'X-Content-Type-Options: nosniff', 'Cross-Origin-Opener-Policy: same-origin'])
+    assert.ok(all.some(l => l.startsWith(h)), `/* sin ${h}`);
+  const pages = read('.github/workflows/pages.yml').match(/cp -r ([^\n]+) _site\//)[1].split(/\s+/).filter(f => f.endsWith('.html'));
+  assert.ok(pages.includes('index.html') && pages.includes('sandbox.html'));
+  for (const f of pages) {
+    const name = f.replace(/\.html$/, ''), paths = f === 'index.html' ? ['/', '/index.html'] : ['/' + name, '/' + f];
+    for (const p of paths) {
+      const r = rules[p] || [];
+      if (f === 'sandbox.html') assert.ok(r.includes("Content-Security-Policy: frame-ancestors 'self'"), `${p}: frame-ancestors 'self'`);
+      else assert.ok(r.includes('X-Frame-Options: DENY') && r.includes("Content-Security-Policy: frame-ancestors 'none'"), `${p}: sin protección contra marcos`);
+    }
+  }
+});

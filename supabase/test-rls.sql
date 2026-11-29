@@ -376,6 +376,24 @@ begin
   -- Premios: D (1.º con puntos) gana el trofeo de la liga Semilla (0); sin puntos no hay trofeo.
   assert exists (select 1 from public.league_awards where user_id = '00000000-0000-4000-8000-00000000000d' and tier = 0 and rank = 1), 'league_close: D no tiene su trofeo';
   assert not exists (select 1 from public.league_awards where points = 0), 'league_close: trofeo sin puntos';
+  -- Cerrar otra vez la misma semana (el cron repite, o alguien lo lanza a mano) no mueve a nadie ni duplica trofeos.
+  declare n_awards int := (select count(*) from public.league_awards);
+  begin
+    assert public.league_close(public.league_week()) = 0, 'league_close: vuelve a cerrar grupos ya cerrados';
+    assert (select count(*) from public.league_awards) = n_awards, 'league_close: duplica trofeos al repetir';
+    assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000d') = 1, 'league_close: D sube dos veces';
+  end;
+  -- No hay liga por encima de Estrella (9) ni por debajo de Semilla (0).
+  begin
+    update public.players set tier = 10 where user_id = '00000000-0000-4000-8000-00000000000c';
+    raise exception 'ligas: admite la liga 10';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.players set tier = -1 where user_id = '00000000-0000-4000-8000-00000000000c';
+    raise exception 'ligas: admite la liga -1';
+  exception when check_violation then null;
+  end;
   update public.players set tier = 9 where user_id = '00000000-0000-4000-8000-00000000000c';
   assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000c') = 9, 'ligas: no admite la liga 9';
   assert (select count(*) from public.reports where kind = 'name') = 1, 'league_report: no se ha guardado el reporte';

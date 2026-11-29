@@ -1,25 +1,51 @@
 # Cabeceras de Cloudflare Pages (pages.yml copia este archivo a _site). GitHub Pages lo ignora.
 
 # Todo: HTTPS siempre, sin adivinar tipos y sin cámara, micrófono, ubicación ni pagos.
+# Otra web abierta desde aquí (o que nos abra) no puede tocar esta ventana (Cross-Origin-Opener-Policy).
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
 
-# Las páginas no se pueden meter en un marco de otra web (sandbox.html sí: la app lo abre en un iframe propio).
+# Las páginas no se pueden meter en un marco de ninguna web (frame-ancestors: la meta CSP no puede ponerlo;
+# X-Frame-Options para navegadores antiguos). sandbox.html solo dentro de la propia web: la app lo abre en un iframe.
+# Cloudflare sirve las páginas sin .html (/privacidad.html redirige a /privacidad): van las dos rutas.
 /
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /index.html
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/terminos
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /terminos.html
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/privacidad
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /privacidad.html
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/aviso-legal
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /aviso-legal.html
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/condiciones-centros
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /condiciones-centros.html
   X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/sandbox
+  Content-Security-Policy: frame-ancestors 'self'
+/sandbox.html
+  Content-Security-Policy: frame-ancestors 'self'
 
 # Código de la app, estilos, textos, temario y service worker: siempre se comprueba si hay versión nueva
 # (con ETag: si no ha cambiado, no se vuelve a descargar).
