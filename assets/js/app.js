@@ -1,10 +1,15 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.26.0';
+const VERSION = '4.27.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
+// Cambia de idioma cuando su archivo está descargado (si falla, en español).
+async function useLocale(l) {
+  try { await window.I18N.load(l); } catch (e) { l = 'es'; await window.I18N.load('es').catch(() => {}); }
+  window.I18N.set(l);
+}
 // Energía (antes vidas; el estado sigue llamándose hearts): cada sección de un nivel gasta 1, un nivel perfecto devuelve
 // PERFECT_ENERGY, se recupera 1 cada HEART_MS y el nivel extra la llena.
 const MAXH = Store.MAXH, HEART_MS = 2 * 60 * 1000, EXTRA_HEARTS = MAXH, PERFECT_ENERGY = 5, DAYS = 30, PER_DAY = 8, RETO = 7;
@@ -397,6 +402,8 @@ const phase = d => (d >= 20 ? 2 : d >= 10 ? 1 : 0);
 
 /* ---------- contenido ---------- */
 const pending = {};
+// El generador de ejercicios no hace falta en la portada: se descarga al entrar en la app.
+const loadPractice = () => (window.NibblePractice ? Promise.resolve() : loadScript('assets/js/practice.js').catch(() => null));
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error(src)); }; document.head.appendChild(s); }); }
 async function getContent(course, loc) {
   const C = window.Sintaxis.content;
@@ -1455,7 +1462,7 @@ async function switchCourse(c, open) {
   if (open || route.v === 'day') go('map'); else render(true);
 }
 async function setLocale(l) {
-  S.locale = l; window.I18N.set(l); try { localStorage.setItem('sintaxis.locale', l); } catch (e) { /* */ }
+  S.locale = l; await useLocale(l); try { localStorage.setItem('sintaxis.locale', l); } catch (e) { /* */ }
   Store.save();
   if (!$('#landing').hidden) { renderLanding(); return; }
   if (!$('#auth').hidden) { renderAuth(); return; }
@@ -2203,7 +2210,7 @@ async function enterApp() {
   S = Store.state;
   if (!S.locale) S.locale = detectLocale();
   if (!COURSES.includes(S.course)) S.course = 'python';
-  window.I18N.set(S.locale);
+  await Promise.all([useLocale(S.locale), loadPractice()]);
   $('#auth').hidden = true; $('#landing').hidden = true; $('#shell').hidden = false; $('#bottomnav').hidden = false;
   $('#main').innerHTML = `<div class="wrap"><p class="notice">${t('content.loading')}</p></div>`;
   await loadCurrent();
@@ -2221,7 +2228,7 @@ function updateBar() {
   document.body.appendChild(el);
 }
 async function boot() {
-  const loc = detectLocale(); window.I18N.set(loc);
+  const loc = detectLocale(); await useLocale(loc);
   const skip = document.querySelector('.skip'); if (skip) skip.textContent = t('a11y.skip');
   if ('serviceWorker' in navigator && window.isSecureContext) {
     // Una versión nueva toma el control al instalarse: se avisa para recargar (no la primera vez, cuando no había ninguna).
@@ -2243,8 +2250,8 @@ async function boot() {
   const back = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.slice(1));
   if (back.get('error_description')) authMsg = `<p class="msg err">${esc(t('auth.err.generic', { m: back.get('error_description') }))}</p>`;
   if (/(access_token|refresh_token|error_description|code)=/.test(location.hash + location.search)) history.replaceState(null, '', location.pathname);
-  if (location.hash === '#inicio' || (!seenLanding() && !Store.user && !S.stats.lessons)) { window.I18N.set(S.locale || loc); showLanding(); return; }
-  if (r.needsAuth) { window.I18N.set(Store.state.locale || loc); showAuth(); return; }
+  if (location.hash === '#inicio' || (!seenLanding() && !Store.user && !S.stats.lessons)) { await useLocale(S.locale || loc); showLanding(); return; }
+  if (r.needsAuth) { await useLocale(Store.state.locale || loc); showAuth(); return; }
   await enterApp();
 }
 

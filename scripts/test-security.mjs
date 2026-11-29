@@ -79,7 +79,7 @@ test('sin CDN: las páginas, el service worker y la app solo cargan archivos pro
 });
 
 test('todos los scripts de la web son JavaScript válido', () => {
-  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'app.js']) {
+  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'i18n/es.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/it.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'app.js']) {
     assert.doesNotThrow(() => new Function(read('assets/js/' + f)), `assets/js/${f} tiene un error de sintaxis`);
   }
   assert.doesNotThrow(() => new Function(read('sw.js')), 'sw.js tiene un error de sintaxis');
