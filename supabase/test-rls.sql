@@ -402,6 +402,12 @@ do $$ begin
   exception when invalid_parameter_value then null;
   end;
   assert public.user_set(' @Carla.Dev ') = 'carla.dev', 'usuario: no se guarda en minúsculas y sin @';
+  assert public.user_set('carla.dev') = 'carla.dev', 'usuario: volver a guardar el mismo no debe contar como cambio';
+  begin
+    perform public.user_set('carla.otra');
+    raise exception 'usuario: se puede cambiar dos veces el mismo día';
+  exception when object_not_in_prerequisite_state then null;
+  end;
 end $$;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated"}', true);
 do $$ begin

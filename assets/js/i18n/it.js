@@ -982,4 +982,5 @@ window.I18N.add('it', {
   "outfit.lg_moon": "Tuta Luna",
   "lg.tier.9": "Stella",
   "outfit.lg_star": "Tuta Stella",
+  "un.wait": "Hai già cambiato il tuo @utente oggi. Potrai cambiarlo di nuovo domani.",
 });

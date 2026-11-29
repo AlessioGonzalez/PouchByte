@@ -982,4 +982,5 @@ window.I18N.add('fr', {
   "outfit.lg_moon": "Tenue Lune",
   "lg.tier.9": "Étoile",
   "outfit.lg_star": "Tenue Étoile",
+  "un.wait": "Tu as déjà changé ton @pseudo aujourd’hui. Tu pourras le changer à nouveau demain.",
 });

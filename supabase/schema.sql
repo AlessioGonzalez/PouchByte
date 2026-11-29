@@ -444,6 +444,7 @@ revoke all on public.league_config, public.players, public.leagues, public.leagu
 
 -- @usuario: único, de 3 a 20 minúsculas, números, _ o . (se guarda en minúsculas). Se elige al crear la cuenta.
 alter table public.players add column if not exists username text;
+alter table public.players add column if not exists username_at timestamptz;
 alter table public.players drop constraint if exists players_username_ok;
 alter table public.players add constraint players_username_ok check (username is null or username ~ '^[a-z0-9_.]{3,20}$');
 create unique index if not exists players_username_key on public.players (username);
@@ -570,7 +571,8 @@ begin
   from public.players p, public.league_config c where p.user_id = uid;
 end $$;
 
--- Elegir o cambiar mi @usuario. Errores: 'uname' (formato o palabra no permitida) y 'taken' (ya lo tiene otra persona).
+-- Elegir o cambiar mi @usuario. Errores: 'uname' (formato o palabra no permitida), 'taken' (ya lo tiene otra persona)
+-- y 'wait' (cambiarlo, como mucho una vez al día: así nadie va rotando de nombre para hacerse pasar por otros).
 create or replace function public.user_set(p_username text)
 returns text language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); u text := lower(ltrim(trim(coalesce(p_username, '')), '@'));
@@ -581,7 +583,11 @@ begin
   if exists (select 1 from public.players p where p.username = u and p.user_id <> uid) then
     raise exception 'taken' using errcode = '23505', hint = 'taken';
   end if;
-  update public.players set username = u where user_id = uid;
+  if exists (select 1 from public.players p where p.user_id = uid and p.username is not null and p.username <> u
+             and p.username_at > now() - interval '1 day') then
+    raise exception 'wait' using errcode = '55000', hint = 'wait';
+  end if;
+  update public.players set username = u, username_at = now() where user_id = uid and username is distinct from u;
   return u;
 exception when unique_violation then
   -- Dos personas eligiendo el mismo a la vez: el índice único decide.

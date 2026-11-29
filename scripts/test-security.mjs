@@ -51,10 +51,10 @@ test('la comprobación distingue lo escapado de lo que no', () => {
 
 test('los datos que no escribe la app se escapan antes de entrar en el HTML', () => {
   const bad = [];
-  for (const { expr, line } of interpolations(APP)) {
+  for (const [name, src] of [['app.js', APP], ['kibi.js', read('assets/js/kibi.js')]]) for (const { expr, line } of interpolations(src)) {
     // Una interpolación con plantillas anidadas se revisa por dentro: sus ${} ya están en la lista.
     if (expr.includes('`')) continue;
-    if (tainted(expr)) bad.push(`app.js:${line}: \${${expr}}`);
+    if (tainted(expr)) bad.push(`${name}:${line}: \${${expr}}`);
   }
   assert.deepEqual(bad, [], 'Interpolaciones sin escapar:\n' + bad.join('\n'));
 });
@@ -79,7 +79,7 @@ test('sin CDN: las páginas, el service worker y la app solo cargan archivos pro
 });
 
 test('todos los scripts de la web son JavaScript válido', () => {
-  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'i18n/es.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/it.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'app.js']) {
+  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'i18n/es.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/it.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'kibi.js', 'app.js']) {
     assert.doesNotThrow(() => new Function(read('assets/js/' + f)), `assets/js/${f} tiene un error de sintaxis`);
   }
   assert.doesNotThrow(() => new Function(read('sw.js')), 'sw.js tiene un error de sintaxis');
