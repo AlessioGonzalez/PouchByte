@@ -373,6 +373,11 @@ begin
   assert public.league_close(public.league_week()) = 2, 'league_close: debería cerrar los 2 grupos de la semana';
   assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000d') = 1, 'league_close: D no ha subido de liga';
   assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000a') = 0, 'league_close: A ha cambiado de liga';
+  -- Premios: D (1.º con puntos) gana el trofeo de la liga Semilla (0); sin puntos no hay trofeo.
+  assert exists (select 1 from public.league_awards where user_id = '00000000-0000-4000-8000-00000000000d' and tier = 0 and rank = 1), 'league_close: D no tiene su trofeo';
+  assert not exists (select 1 from public.league_awards where points = 0), 'league_close: trofeo sin puntos';
+  update public.players set tier = 9 where user_id = '00000000-0000-4000-8000-00000000000c';
+  assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000c') = 9, 'ligas: no admite la liga 9';
   assert (select count(*) from public.reports where kind = 'name') = 1, 'league_report: no se ha guardado el reporte';
 end $$;
 
@@ -443,6 +448,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 do $$ begin
   assert exists (select 1 from public.friend_list() where username = 'carla.dev'), 'solicitud: la amistad no es en los dos sentidos';
   assert (select username from public.league_standings() where me) = 'dani_d', 'league_standings: no devuelve el @usuario';
+  assert (select rank from public.league_awards()) = 1 and (select count(*) from public.league_awards()) = 1, 'league_awards: D no ve su trofeo';
 end $$;
 reset role;
 
@@ -461,6 +467,7 @@ begin
   assert (select count(*) from public.friends where user_id = a or friend_id = a) = 0, 'eliminar cuenta: quedan amistades';
   assert (select count(*) from public.reports where reporter = a or target = a) = 0, 'eliminar cuenta: quedan reportes';
   assert (select count(*) from public.friend_requests where from_id = a or to_id = a) = 0, 'eliminar cuenta: quedan solicitudes de amistad';
+  assert (select count(*) from public.league_awards where user_id = a) = 0, 'eliminar cuenta: quedan trofeos';
 end $$;
 
 do $$ begin raise notice 'Nibble: todas las pruebas de la base de datos han pasado'; end $$;

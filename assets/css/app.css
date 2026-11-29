@@ -1365,3 +1365,26 @@ h2{font-weight:650;letter-spacing:-.02em}
 .lgreqh{margin:14px 0 6px;font-size:.9375rem}
 .lgreqs li{display:flex;align-items:center;gap:8px}
 .lgreqs .lgname{flex:1}
+/* ---------- Ligas: trofeos, premios y vitrina ---------- */
+.lgladder li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:64px}
+.lgladder li .trophy.mini{opacity:.45;filter:saturate(.6)}
+.lgladder li.past .trophy.mini,.lgladder li.on .trophy.mini{opacity:1;filter:none}
+.lgladder li span{font-size:.6875rem;white-space:nowrap}
+.lgprize{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lgprize h3{margin:0 0 4px}
+.lgprize-row{display:flex;align-items:flex-end;gap:6px}
+.podium{display:flex;align-items:flex-end;justify-content:center;padding:0 4px 6px;border-radius:10px 10px 0 0;background:var(--sunk)}
+.podium.p1{min-height:96px}.podium.p2{min-height:80px}.podium.p3{min-height:72px}
+.podium-fit{display:flex;flex-direction:column;align-items:center;margin-left:10px;text-align:center}
+.podium-fit small{color:var(--muted);font-size:.75rem;max-width:96px}
+.lgrank.r1,.lgrank.r2,.lgrank.r3{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:700;color:#3B2A06}
+.lgrank.r1{background:#F2C230}.lgrank.r2{background:#D5DCE4;color:#2E3742}.lgrank.r3{background:#DB9256;color:#3A1E08}
+.shelf{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end;padding:12px 12px 0;border-bottom:8px solid #B07A47;border-radius:4px;background:linear-gradient(transparent 70%,color-mix(in srgb,#B07A47 14%,transparent))}
+.shelf-tr{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
+.shelf-tr figcaption{font-size:.6875rem;color:var(--muted);text-align:center}
+.trophycase{margin-bottom:16px}.trophycase h2,.wsshelf h2{font-size:1.0625rem;margin:0 0 10px}
+.wsshelf{margin-top:18px}
+.awardmodal .trophy.pop{animation:trpop .7s var(--ease,ease) both}
+@keyframes trpop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.awardmodal .trophy.pop{animation:none}}
+.awardfit{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;color:var(--muted);font-size:.875rem}

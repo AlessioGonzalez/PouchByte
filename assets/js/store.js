@@ -276,7 +276,7 @@
       const sug = await this.client.from('suggestions').select('kind, message, course, locale, day, status, created_at').order('created_at');
       if (sug.error) throw sug.error;
       out.suggestions = sug.data;
-      try { out.league = (await this.rpc('league_me'))[0]; out.friends = await this.rpc('friend_list'); out.friend_requests = await this.rpc('friend_requests'); } catch (e) { /* base de datos sin ligas */ }
+      try { out.league = (await this.rpc('league_me'))[0]; out.friends = await this.rpc('friend_list'); out.friend_requests = await this.rpc('friend_requests'); out.league_awards = await this.rpc('league_awards'); } catch (e) { /* base de datos sin ligas */ }
       return out;
     },
     /* Eliminar mi cuenta: la Edge Function delete-account borra el usuario y, en cascada, todas sus filas.
