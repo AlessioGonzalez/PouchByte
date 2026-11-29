@@ -604,3 +604,76 @@ test('22. Tienda con catálogo completo y piezas secretas de Kibi', async ({ pag
   for (let i = 0; i < 3; i++) await page.locator('.ccard.wip [data-act="wip-poke"]').first().click();
   expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_wip)).toBe(true);
 });
+
+test('23. Todas las pantallas en los 4 idiomas: sin errores, sin desbordes, con nombres accesibles y sin textos sin traducir', async ({ page }) => {
+  test.setTimeout(240000);
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await start(page);
+  await page.evaluate(() => { window.SintaxisStore.state.ach['lg:2026-11-23:3:1'] = 1; window.SintaxisStore.save(); });
+  const ROUTES = ['#map', '#today', '#courses', '#kibi', '#liga', '#taller', '#profile', '#profile-logros', '#profile-ajustes', '#suggest', '#day-1', '#day-1-code-0'];
+  for (const loc of ['es', 'en', 'fr', 'it']) {
+    await page.evaluate(l => { window.SintaxisStore.state.locale = l; window.SintaxisStore.save(); localStorage.setItem('sintaxis.locale', l); }, loc);
+    await page.reload();
+    for (const r of ROUTES) {
+      await page.goto('/?e2e=1' + r);
+      await expect(page.locator('#main')).not.toBeEmpty();
+      await page.waitForTimeout(r.includes('code') ? 1500 : 350);
+      const info = await page.evaluate(() => {
+        const over = document.documentElement.scrollWidth > innerWidth + 1;
+        const noname = [...document.querySelectorAll('button, a[href], input, select')].filter(b => b.offsetParent && !b.closest('.cm-editor')
+          && !(b.textContent.trim() || b.getAttribute('aria-label') || b.getAttribute('title') || b.labels?.length || b.getAttribute('placeholder'))).map(b => b.outerHTML.slice(0, 80));
+        const keys = (document.querySelector('#main').innerText.match(/\b[a-z]{2,8}\.[a-zA-Z]{2,}(\.[a-zA-Z0-9]+)?\b/g) || [])
+          .filter(k => /^(lg|fr|un|tr|kibi|shop|wip|egg|outfit|ws|profile|map|day|run|code|nav|ach|stats|done|today|courses)\./.test(k) && k !== 'kibi.say');
+        return { over, noname, keys: [...new Set(keys)] };
+      });
+      expect(info, `${loc} ${r}`).toEqual({ over: false, noname: [], keys: [] });
+    }
+  }
+  expect(errs).toEqual([]);
+});
+
+test('24. Secretos de noche y, con cuenta, el @usuario y los trofeos se piden al entrar', async ({ page }) => {
+  test.setTimeout(90000);
+  // Turno de noche: terminar un nivel a las 2:30 da el uniforme de guardia.
+  await page.clock.setFixedTime(new Date('2026-12-01T02:30:00'));
+  await start(page);
+  await page.goto('/?e2e=1#day-1-practice');
+  await page.locator('.level.current [data-start]').click();
+  await completeLevel(page);
+  expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_night)).toBe(true);
+  // Seguir con la app abierta al dar las 6: el reloj de las 6 AM.
+  await page.clock.setFixedTime(new Date('2026-12-01T06:00:30'));
+  await expect.poll(() => page.evaluate(() => !!window.SintaxisStore.state.ach.egg_six)).toBe(true);
+  // Con cuenta y sin @usuario: al entrar se pide y no se puede saltar; los trofeos nuevos se anuncian.
+  await page.evaluate(() => {
+    const db = window.__db = { username: null };
+    const ok = data => Promise.resolve({ data, error: null }), chain = { upsert: () => ok(null), insert: () => ok(null), select: () => chain, eq: () => chain, maybeSingle: () => ok(null) };
+    const S = window.SintaxisStore;
+    S.user = { id: '00000000-0000-4000-8000-0000000000e4', email: 'e2e@pouchbyte.test' };
+    S.client = { from: () => chain, rpc: (n, a) => {
+      if (n === 'league_me') return ok([{ name: 'Kibi-E2E4', public: false, tier: 0, invite_code: 'E2E4E2E4', league_id: null, week_end: '2026-12-06', promote: 5, demote: 5, username: db.username }]);
+      if (n === 'user_set') { db.username = a.p_username; return ok(a.p_username); }
+      if (n === 'league_awards') return ok([{ week: '2026-11-23', tier: 6, rank: 1, points: 90 }]);
+      return ok([]);
+    } };
+  });
+  await page.evaluate(() => window.__e2e.checkUsername());
+  await expect(page.locator('#modal .unreq')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').click({ position: { x: 5, y: 5 } });
+  await expect(page.locator('#modal .unreq')).toBeVisible();
+  await page.locator('#unIn').fill('kibi_fan');
+  await page.locator('#unGo').click();
+  await expect(page.locator('#modal')).toBeHidden();
+  expect(await page.evaluate(() => window.__db.username)).toBe('kibi_fan');
+  await page.evaluate(() => window.__e2e.loadAwards());
+  await expect(page.locator('#modal .awardmodal .trophy')).toBeVisible();
+  await page.locator('#modal [data-go="profile-logros"]').click();
+  await expect(page.locator('.trophycase .shelf-tr')).toHaveCount(1);
+  // El disfraz de la liga Miel (6) queda desbloqueado en el armario.
+  await page.goto('/?e2e=1#kibi');
+  await page.locator('[data-wtab="body"]').click();
+  await expect(page.locator('[data-outfit="lg_honey"]')).not.toHaveClass(/locked/);
+});
