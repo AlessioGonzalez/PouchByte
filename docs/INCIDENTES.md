@@ -26,10 +26,21 @@ Guía de una página para incidentes de seguridad o pérdida de datos en Nibble.
 ## 4. Pérdida o borrado de datos
 
 - **Copias**: `node scripts/export-backup.mjs` (instrucciones en el propio archivo) guarda cada tabla en `backups/AAAA-MM-DD/`. Hazlo cada semana y guarda las copias fuera del ordenador, cifradas. El plan gratuito de Supabase no incluye copias automáticas descargables.
-- **Restaurar una fila de progreso**: Supabase > Table Editor > `progress`, o con SQL: `update public.progress set state = '<json de la copia>'::jsonb, revision = revision + 1 where user_id = '<id>';`
+- **Comprobar una copia**: `node scripts/restore-backup.mjs backups/AAAA-MM-DD` la lee entera y avisa de lo que no se podría restaurar (archivos rotos, filas sin cuenta). No toca nada. Hazlo después de cada copia: una copia que no se ha comprobado no cuenta.
+- **Restaurar el progreso**: el mismo comando con `--apply` (todas las cuentas) o `--apply --user <id>` (una), con las variables de `export-backup.mjs`. Sube a una revisión nueva, así los dispositivos abiertos unen su copia local en vez de pisar la restaurada. Las cuentas y contraseñas no están en estas copias: si se borra una cuenta, solo vuelve con las copias de Supabase (plan Pro).
+- **Restaurar una fila a mano**: Supabase > Table Editor > `progress`, o con SQL: `update public.progress set state = '<json de la copia>'::jsonb, revision = revision + 1 where user_id = '<id>';`
 - El progreso también está en el navegador de cada persona: al iniciar sesión de nuevo, la app une su copia local con la de la nube.
 
-## 5. La web está caída o publica algo roto
+## 5. Revisar accesos sospechosos (una vez por semana)
+
+- Supabase > Logs > Auth: muchos inicios de sesión fallidos desde la misma IP o contra la misma cuenta, o cuentas creadas en masa. Si pasa, activa el CAPTCHA (variable `TURNSTILE_SITE_KEY` y Supabase > Authentication > Attack Protection) y baja los límites de Authentication > Rate Limits.
+- Supabase > Logs > Edge Functions (`run-code`): muchas respuestas 401 o 429 seguidas.
+- En SQL Editor, cuentas que gastan toda la cuota de ejecuciones o llegan al límite de sugerencias:
+  `select user_id, day, used from public.run_quota order by used desc limit 20;`
+  `select user_id, count(*) from public.suggestions where created_at > now() - interval '1 day' group by 1 order by 2 desc limit 20;`
+- Si una cuenta abusa: Authentication > Users > la cuenta > Ban user (y sigue el apartado 2 si parece robada).
+
+## 6. La web está caída o publica algo roto
 
 1. GitHub > Actions: mira el último despliegue. Si falla una comprobación, no se publica nada nuevo y sigue la versión anterior.
 2. Para volver atrás: `git revert <commit>` en `main` y `git push`. El despliegue se hace solo.

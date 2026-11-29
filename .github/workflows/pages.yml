@@ -48,7 +48,7 @@ jobs:
 
       # Racha de secciones, contadores por dispositivo, unión de copias y borrado del progreso.
       - name: Probar la lógica del progreso
-        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs
+        run: node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs scripts/test-backup.mjs
 
       # Pruebas de interfaz con Playwright (10 recorridos a 375 y 1280 px; los marcados @motores también en Firefox y WebKit), antes de poner la configuración
       # de Supabase: la app se prueba en modo local.
@@ -67,7 +67,9 @@ jobs:
           SUPABASE_GOOGLE: ${{ vars.SUPABASE_GOOGLE }}
           # Opcional: clave pública (site key) de Cloudflare Turnstile para el CAPTCHA de registro y acceso.
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+        # La CSP deja conectar solo con este proyecto de Supabase (no con cualquier *.supabase.co).
         run: |
+          node -e "const fs = require('fs'), o = new URL(process.env.SUPABASE_URL).origin, f = 'index.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('https://*.supabase.co wss://*.supabase.co', o + ' ' + o.replace(/^https:/, 'wss:')))"
           node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: process.env.SUPABASE_URL, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false', captchaSiteKey: process.env.TURNSTILE_SITE_KEY || '' }) + ';\n')"
 
       # Sin Supabase, las sugerencias se envían como incidencias (issues) de este repositorio.
@@ -78,7 +80,8 @@ jobs:
       - name: Preparar la web
         run: |
           mkdir -p _site
-          cp -r index.html privacidad.html terminos.html manifest.webmanifest sw.js assets content .well-known _site/
+          # sandbox.html: el entorno aislado del JavaScript del alumno (y el service worker lo precarga: sin él no se instala).
+          cp -r index.html privacidad.html terminos.html sandbox.html manifest.webmanifest sw.js assets content .well-known _site/
           # Los logos de marca (assets/brand) no los usa ninguna página publicada.
           rm -rf _site/assets/brand
           touch _site/.nojekyll

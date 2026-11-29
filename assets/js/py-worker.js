@@ -29,9 +29,26 @@ function explain(msg) {
   return { err: tb.join('\n'), type: type.split('.').pop(), line };
 }
 
+// El código del alumno llega a todo el Worker (import js), y el Worker tiene el origen de la web: con la caché del
+// service worker podría cambiar index.html y robar la sesión la próxima vez. Antes de ejecutar nada se quitan, de toda
+// la cadena de prototipos, la caché, el almacenamiento, la red y crear Workers (que nacerían sin estos recortes).
+// Si un navegador no deja quitar alguno, Python no arranca: mejor sin Python que sin aislamiento.
+const BLOCK = ['caches', 'indexedDB', 'fetch', 'XMLHttpRequest', 'WebSocket', 'WebTransport', 'EventSource', 'Worker', 'SharedWorker', 'BroadcastChannel', 'importScripts', 'cookieStore'];
+const BLOCK_NAV = ['serviceWorker', 'storage'];
+function strip(obj, names) {
+  for (const k of names) for (let o = obj; o; o = Object.getPrototypeOf(o)) { try { delete o[k]; } catch (e) { /* se comprueba abajo */ } }
+  return names.filter(k => k in obj);
+}
+function lockdown(scope = self) {
+  const left = [...strip(scope, BLOCK), ...(scope.navigator ? strip(scope.navigator, BLOCK_NAV) : [])];
+  if (left.length) throw new Error('sandbox: ' + left.join(', '));
+}
+
 async function boot() {
   try {
-    py = await loadPyodide({ indexURL: new URL('../vendor/pyodide-314.0.7/', import.meta.url).href, env: { PYTHONINSPECT: '' } });
+    const p = await loadPyodide({ indexURL: new URL('../vendor/pyodide-314.0.7/', import.meta.url).href, env: { PYTHONINSPECT: '' } });
+    lockdown(); // después de cargar Pyodide (lo descarga con fetch) y antes del primer programa
+    py = p;
     self.postMessage({ ready: true });
   } catch (e) {
     self.postMessage({ bootError: String(e && e.message || e) });

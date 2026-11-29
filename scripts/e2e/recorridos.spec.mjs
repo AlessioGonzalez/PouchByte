@@ -310,3 +310,20 @@ test('14. Pruébalo: un ejemplo de la guía se abre en el editor y se ejecuta', 
   await page.locator('[data-act="code-run"]').click();
   await expect(page.locator('#outpanel .runstate.ok')).toBeVisible({ timeout: 45000 });
 });
+
+test('15. @motores Python aislado: sin caché, almacenamiento ni red, y un resultado falso no mete HTML en la página', async ({ page }) => {
+  test.setTimeout(120000);
+  await start(page);
+  await page.goto('/?e2e=1#day-1-code-0');
+  const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
+  const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
+  // El Worker tiene el origen de la web: con caches podría cambiar index.html en la caché del service worker.
+  await write("import js\nfor k in ['caches', 'indexedDB', 'fetch', 'XMLHttpRequest', 'WebSocket', 'Worker']:\n    print(k, hasattr(js, k))\n");
+  await page.locator('[data-act="code-run"]').click();
+  await expect(out.locator('.stdout')).toHaveText('caches False\nindexedDB False\nfetch False\nXMLHttpRequest False\nWebSocket False\nWorker False', { timeout: 60000 });
+  // El programa envía resultados falsos (con HTML) para todos los id posibles; la página no debe pintarlo.
+  await write("import js\nfrom pyodide.ffi import to_js\nfor i in range(1, 200):\n    js.postMessage(to_js({'id': i, 'line': '<img id=pwn src=x>', 'type': '<b id=pwn2>X</b>', 'out': '<i id=pwn3>'}, dict_converter=js.Object.fromEntries))\n");
+  await page.locator('[data-act="code-run"]').click();
+  await expect(out.locator('.runhelp, .stdout').first()).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('#pwn, #pwn2, #pwn3')).toHaveCount(0);
+});

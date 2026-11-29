@@ -4,7 +4,7 @@
   "description": "Herramientas de desarrollo de Nibble. La web no tiene paso de compilación: esto solo sirve para las pruebas.",
   "type": "module",
   "scripts": {
-    "test": "node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs",
+    "test": "node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-security.mjs scripts/test-run-code.mjs scripts/test-backup.mjs",
     "e2e": "playwright test --config scripts/e2e/playwright.config.mjs"
   },
   "devDependencies": {
