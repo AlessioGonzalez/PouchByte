@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.17.0';
+const VERSION = '4.18.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -134,8 +134,11 @@ const I = {
 
 /* ---------- Kibi, la mascota: un hámster que aprende código a mordiscos ---------- */
 const KB = { fur: '#EBA45E', line: '#B86F32', cream: '#FCE8CC', pink: '#F3A99C', ink: '#2B1A10', nose: '#8E4A35' };
+// Silueta de Kibi: la ropa se recorta a ella (clipPath con id propio en cada dibujo), así su forma no cambia.
+const KB_BODY = 'M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z';
+let kibiSeq = 0;
 function kibi(mood = 'idle', size = 64, extra = '', fit) {
-  const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '';
+  const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '', cid = 'kbc' + (++kibiSeq);
   let face;
   if (mood === 'happy') face = `<path d="M26 41q4-6 8 0M46 41q4-6 8 0" stroke="${KB.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
     <path d="M34 50q6 9 12 0z" fill="${KB.nose}"/><path d="M37.5 53.5q2.5 2.5 5 0" stroke="${KB.pink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
@@ -151,7 +154,7 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/></g>
     <g class="body"><ellipse cx="28" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="52" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>
     <path d="M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/>
-    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>
+    <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">${on('body')}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
     <path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
     <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
     <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}
@@ -181,6 +184,10 @@ const OUTFITS = [
   ['seedbag', 'sign', 'shop:40'], ['pizza', 'sign', 'shop:60'], ['nightcap', 'head', 'shop:70'], ['icecream', 'sign', 'shop:75'], ['ladybug', 'sign', 'shop:85'],
   ['roundshades', 'face', 'shop:90'], ['sunflower', 'sign', 'shop:100'], ['flowercrown', 'head', 'shop:110'], ['antlers', 'head', 'shop:140'], ['trophy', 'sign', 'shop:200'],
   ['guitar', 'sign', 'shop:260'],
+  // Ropa: va por debajo del cartel y de las patas, recortada a la silueta de Kibi.
+  ['tshirt', 'body', null], ['sailor', 'body', 'lv:2'], ['hoodie', 'body', 'lv:11'], ['overalls', 'body', 'lv:17'], ['raincoat', 'body', 'lv:27'],
+  ['labcoat', 'body', 'lv:33'], ['jersey', 'body', 'lv:42'], ['xmas', 'body', 'lv:65'],
+  ['pajamas', 'body', 'shop:85'], ['dress', 'body', 'shop:95'], ['tux', 'body', 'shop:230'], ['hero', 'body', 'shop:280'], ['spacesuit', 'body', 'shop:300'],
   ['bowtie', 'neck', 'shop:50'], ['mustache', 'face', 'shop:60'], ['beret', 'head', 'shop:80'], ['pixel', 'face', 'shop:120'],
   ['laurel', 'head', 'shop:150'], ['medal', 'neck', 'shop:180'], ['tiara', 'head', 'shop:220'], ['balloon', 'neck', 'shop:250'],
 ];
@@ -198,7 +205,7 @@ const fmtHM = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return `${Ma
 const lvOf = r => (r && r.startsWith('lv:') ? +r.slice(3) : 0);
 const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : !!S.ach[r]);
 const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : t('ach.' + r));
-const SLOTS = ['head', 'face', 'neck', 'sign'];
+const SLOTS = ['head', 'face', 'neck', 'body', 'sign'];
 const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
 function wearing() {
@@ -207,6 +214,19 @@ function wearing() {
 }
 const DARK = '#2B2F3A', GOLD = '#F2C230', GOLD_D = '#B8860B', RED = '#D9534F', RED_D = '#A23431';
 const KIT = {
+  tshirt: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4"/><path d="M14 66h6M60 66h6" stroke="#1F5A99" stroke-width="1.2" stroke-linecap="round"/>`,
+  sailor: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#fff" stroke="#1F3A6B" stroke-width="1.4"/><path d="M0 61.5h80M0 66.5h80M0 71.5h80" stroke="#1F3A6B" stroke-width="2.2"/>`,
+  hoodie: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#7C5CC4" stroke="#4B3590" stroke-width="1.4"/><path d="M34 57v6M46 57v6" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/><path d="M14 71.5h52" stroke="#4B3590" stroke-width="1.3"/>`,
+  overalls: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F2D06B" stroke="#B8962A" stroke-width="1.4"/><path d="M0 82V64h80v18z" fill="#3B6FB6"/><path d="M27 55 31 64M53 55 49 64" stroke="#3B6FB6" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="64.5" r="1.4" fill="#F2C230"/><circle cx="49" cy="64.5" r="1.4" fill="#F2C230"/><path d="M14 69h7v4h-7z" fill="none" stroke="#24508C" stroke-width="1.1"/>`,
+  raincoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F6C343" stroke="#B8962A" stroke-width="1.4"/><path d="M18 62h4M18 67h4M58 62h4M58 67h4" stroke="#8A5A33" stroke-width="1.8" stroke-linecap="round"/>`,
+  labcoat: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#FAFAFA" stroke="#B9B2A6" stroke-width="1.4"/><path d="M31 55.5 35 64M49 55.5 45 64" stroke="#B9B2A6" stroke-width="1.3"/><rect x="55.5" y="62" width="7" height="6" rx="1" fill="none" stroke="#B9B2A6" stroke-width="1.2"/><path d="M57.5 60v4" stroke="#2F7DD1" stroke-width="1.4" stroke-linecap="round"/>`,
+  jersey: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#2E9D6A" stroke="#1C6B47" stroke-width="1.4"/><path d="M0 59h80" stroke="#fff" stroke-width="1.4" opacity=".7"/><text x="55" y="70" font-size="7" font-weight="700" fill="#fff" font-family="sans-serif">10</text>`,
+  xmas: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#C8323C" stroke="#8E1F27" stroke-width="1.4"/><path d="M0 66l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="17" cy="71" r="1.2" fill="#fff"/><circle cx="63" cy="71" r="1.2" fill="#fff"/>`,
+  pajamas: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#8FB5F2" stroke="#4E74B8" stroke-width="1.4"/><path d="M16 61.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM62 64.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3zM22 69l.6 1.2 1.4.2-1 .9.2 1.4-1.2-.6-1.2.6.2-1.4-1-.9 1.4-.2z" fill="#FFE27A"/>`,
+  dress: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#F06EAA" stroke="#B8417A" stroke-width="1.4"/>${[[16, 61], [22, 69], [60, 61], [64, 69], [55, 73], [25, 74], [14, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}`,
+  tux: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#1E2129" stroke="#0E0F12" stroke-width="1.4"/><path d="M32.5 56 40 74 47.5 56Q40 60.5 32.5 56z" fill="#fff"/><path d="M40 57.5l-3-2v4zM40 57.5l3-2v4z" fill="#0E0F12"/><path d="M27 55.5 36 70M53 55.5 44 70" stroke="#3A3F4B" stroke-width="1.2"/>`,
+  hero: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#D9534F" stroke="#8E1F27" stroke-width="1.4"/><path d="M0 71h80" stroke="#F2C230" stroke-width="2.6"/><path d="M58 60l-3 4.5h3l-2 4.5 5-6h-3l2-3z" fill="#F2C230" stroke="#B8860B" stroke-width=".6"/>`,
+  spacesuit: `<path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="#ECEFF4" stroke="#8A9BB0" stroke-width="1.4"/><path d="M0 66h80" stroke="#8A9BB0" stroke-width="1.2"/><circle cx="60" cy="61" r="3" fill="#2F6FEB" stroke="#1F4FB0" stroke-width=".8"/><rect x="15" y="59" width="6" height="4" rx=".6" fill="#D9534F"/><path d="M15 61h6" stroke="#fff" stroke-width=".9"/>`,
   book: `<path d="M29 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#2F7DD1" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M40 59.5q5.5-2 11 0v11.5q-5.5-2-11 0z" fill="#3F8FE3" stroke="#1F5A99" stroke-width="1.4" stroke-linejoin="round"/><path d="M42.5 62.5h6M42.5 65h6M42.5 67.5h4" stroke="#fff" stroke-width=".9" opacity=".8"/>`,
   coffee: `<path d="M36.5 58q1.4-1.4 0-2.8M40.5 58q1.4-1.4 0-2.8" stroke="#B9AFA6" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="32" y="59" width="14" height="12" rx="2.5" fill="#fff" stroke="#8A6A52" stroke-width="1.6"/><path d="M46 62h2.2a2.6 2.6 0 0 1 0 5.2H46" stroke="#8A6A52" stroke-width="1.6" fill="none"/><path d="M33.6 61.6h10.8" stroke="#6B4630" stroke-width="2.4"/>`,
   heartsign: `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="#FDE2E7" stroke="#C2405A" stroke-width="1.6"/><path d="M40 68.6c-3-2.1-5-3.7-5-5.6a2.4 2.4 0 0 1 5-1 2.4 2.4 0 0 1 5 1c0 1.9-2 3.5-5 5.6z" fill="#E0445A"/>`,
@@ -1410,15 +1430,22 @@ function buildLevel(d, k, replay) {
   // Semilla propia de cada persona (su cuenta o este navegador): el repaso se baraja distinto para cada una.
   const rnd = replay ? Math.random : rng(hash(`${CUR.course}:${CUR.loc}:${d}:${(Store.user && Store.user.id) || Store.dev}`));  // texto plano: semilla, no HTML
   // Orden al azar en cada partida: dos personas (o la misma al repetir) no ven las secciones en el mismo orden.
-  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, 3), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(days[d].x[RETO]);
+  // Reto: un ejercicio del día escrito a mano, el resto generado, y el reto final del día al acabar.
+  if (k === RETO) return shuffle(addPrograms(addSpecial(mixSections([...shuffle(own.slice(), rnd).slice(0, window.NibblePractice ? 1 : 3), ...fresh(d, 8)], n - 1), d, false), d, 1)).concat(days[d].x[RETO]);
   /* Cada nivel: su práctica del día (x[k], que solo sale en este nivel), 1 o 2 de repaso de días
      anteriores (un trozo distinto para cada nivel) y el resto, ejercicios nuevos generados al azar
      sobre los temas ya vistos (practice.js): no se repiten entre niveles ni al volver a jugar. */
-  const near = d > 3 ? days.slice(d - 3, d) : days.slice(0, d), far = d > 3 ? days.slice(0, d - 3) : [];
-  const prev = [...shuffle(near.flatMap(x => x.x.slice(0, RETO)), rnd), ...shuffle(far.flatMap(x => x.x.slice(0, RETO)), rnd)];
-  const start = replay ? Math.floor(Math.random() * Math.max(1, prev.length)) : k * 2;
+  // Para que cada persona tenga sus propias secciones (y no se puedan copiar las respuestas), el repaso de días
+  // anteriores sale del generador, con valores al azar; del temario escrito a mano solo quedan el ejercicio propio
+  // del nivel y los fallos pendientes de cada uno. Sin generador, se usa el repaso del temario de antes.
   const due = dueExercises(d, own[k]), want = n >= 8 ? 2 : 1;
-  const rev = [...due, ...Array.from({ length: Math.min(want, prev.length) }, (_, i) => prev[(start + i) % prev.length]).filter(x => !due.includes(x))].slice(0, want);
+  let rev = due.slice(0, want);
+  if (!window.NibblePractice) {
+    const near = d > 3 ? days.slice(d - 3, d) : days.slice(0, d), far = d > 3 ? days.slice(0, d - 3) : [];
+    const prev = [...shuffle(near.flatMap(x => x.x.slice(0, RETO)), rnd), ...shuffle(far.flatMap(x => x.x.slice(0, RETO)), rnd)];
+    const start = replay ? Math.floor(Math.random() * Math.max(1, prev.length)) : k * 2;
+    rev = [...due, ...Array.from({ length: Math.min(want, prev.length) }, (_, i) => prev[(start + i) % prev.length]).filter(x => !due.includes(x))].slice(0, want);
+  }
   const list = [own[k], ...fresh(d, n + 6)];
   rev.forEach((ex, i) => list.splice(2 + i * 3, 0, ex));
   // Si el generador no está disponible, completa con las demás prácticas del día.
@@ -1445,7 +1472,9 @@ function startExtra() {
   closeModal();
   if (L) { LS.hidden = true; LS.innerHTML = ''; L = null; lockPage(false); }
   const pool = CUR.data.days.slice(0, currentDay(S.course) + 1).flatMap(d => d.x), due = dueExercises(currentDay(S.course)).slice(0, 2);
-  startLesson({ mode: 'extra', ex: mixSections(shuffle([...due, ...shuffle(pool.filter(x => !due.includes(x))).slice(0, Math.max(1, 3 - due.length)), ...fresh(currentDay(S.course), 4)]), 5) });
+  // Generado para cada persona; los ejercicios del temario solo si no hay generador.
+  const gen = fresh(currentDay(S.course), 7);
+  startLesson({ mode: 'extra', ex: mixSections(shuffle([...due, ...(gen.length ? gen : shuffle(pool.filter(x => !due.includes(x))).slice(0, Math.max(1, 3 - due.length)))]), 5) });
 }
 /* Repaso de hoy: los ejercicios fallados cuyo repaso toca (progress.js: 1, 3, 7 y 14 días), como mucho REPASO_MAX.
    La tarjeta del mapa solo sale si hay alguno. Sin vidas en juego; cada acierto a la primera da REPASO_XP. */
@@ -1476,8 +1505,9 @@ function startDaily() {
   startLesson({ mode: 'diario', ex: [ex] });
 }
 function startTest(d) {
-  const pool = CUR.data.days.slice(Math.max(0, d - 6), d).flatMap(x => x.x);
-  startLesson({ mode: 'test', d, ex: mixSections(shuffle(pool.slice()), 8) });
+  // Prueba de nivel: preguntas generadas de los temas ya vistos (distintas para cada persona); si faltan, del temario.
+  const pool = CUR.data.days.slice(Math.max(0, d - 6), d).flatMap(x => x.x), gen = d > 0 ? fresh(d - 1, 12) : [];
+  startLesson({ mode: 'test', d, ex: mixSections(gen.length >= 8 ? gen : [...gen, ...shuffle(pool.slice())], 8) });
 }
 const progress = () => (L.mode === 'test' || L.mode === 'reto') ? L.answered / L.total : L.correct / L.total;
 const maxMistakes = () => L.mode === 'reto' ? 1 : L.mode === 'test' ? 2 : Infinity;
