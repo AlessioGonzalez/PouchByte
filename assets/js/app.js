@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.29.2';
+const VERSION = '4.30.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -1216,16 +1216,38 @@ async function loadLeague() {
   try {
     let [me] = await Store.rpc('league_me');
     if (me.public && !me.league_id) { await Store.rpc('league_join'); [me] = await Store.rpc('league_me'); }
-    const [rows, friends] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list')]);
-    LG = { st: 'ok', me, rows: rows || [], friends: friends || [] };
+    const [rows, friends, reqs] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list'), Store.rpc('friend_requests')]);
+    UN = me.username || null;
+    LG = { st: 'ok', me, rows: rows || [], friends: friends || [], reqs: reqs || [] };
   } catch (e) { LG = { st: e.message === 'offline' ? 'off' : 'err' }; }
   if (route.v === 'league') render();
 }
 // Errores del servidor con texto propio; el resto, uno genérico.
-const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline' };
+const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline', uname: 'un.bad', taken: 'un.taken', nouser: 'fr.nouser', nouname: 'fr.nouname' };
 async function lgAct(fn) {
   try { await fn(); } catch (e) { toast(t(LG_ERR[e.message] || 'lg.err')); return; }
   LG = { st: 'idle' }; render();
+}
+/* @usuario de la cuenta: undefined (aún no se sabe), null (sin elegir) o el texto. */
+let UN;
+const UN_RE = /^[a-z0-9_.]{3,20}$/;
+function usernameModal(required) {
+  openModal(`<div class="center unmodal ${required ? 'unreq' : ''}">${kibi('happy', 96)}<h2>${t('un.title')}</h2><p>${t('un.lead')}</p>
+    <label class="uninput"><span aria-hidden="true">@</span><input id="unIn" maxlength="20" value="${esc(UN || '')}" autocomplete="off" spellcheck="false" autocapitalize="none" aria-label="${t('un.label')}" aria-describedby="unMsg"></label>
+    <p class="note" id="unMsg" aria-live="polite">${t('un.rules')}</p></div>
+    <div class="acts"><button class="btn primary" data-act="un-save" id="unGo">${t('un.save')}</button>${required ? '' : `<button class="btn ghost" data-act="close">${t('common.close')}</button>`}</div>`);
+  const i = $('#unIn'), go = $('#unGo'), upd = () => { go.disabled = !UN_RE.test(i.value); };
+  i.addEventListener('input', () => { i.value = i.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''); upd(); });
+  i.addEventListener('keydown', e => { if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } });
+  upd();
+}
+// Al entrar con cuenta: si aún no tiene @usuario, se lo pide (espera a que no haya otra ventana abierta).
+async function checkUsername(tries = 0) {
+  if (!Store.user || !navigator.onLine || UN) return;
+  if (UN === undefined) { try { const [me] = await Store.rpc('league_me'); UN = me.username || null; } catch (e) { return; } }
+  if (UN) return;
+  if (!$('#modal').hidden || L) { if (tries < 40) setTimeout(() => checkUsername(tries + 1), 1500); return; }
+  usernameModal(true);
 }
 function renderLeague() {
   let h = `<div class="page lgpage"><header class="phead">${kibi('happy', 72)}<div><p class="eyebrow">${t('nav.league')}</p><h1>${t('lg.title')}</h1>
@@ -1237,24 +1259,27 @@ function renderLeague() {
     return h + `<div class="card lgnote" role="status"><p>${t(LG.st === 'off' ? 'lg.offline' : bad ? 'lg.err' : 'lg.loading')}</p>
       ${bad ? `<button class="btn small ghost" data-act="lg-retry">${t('lg.retry')}</button>` : ''}</div></div>`;
   }
-  const { me, rows, friends } = LG, n = rows.length;
+  const { me, rows, friends, reqs = [] } = LG, n = rows.length, at = u => (u ? ` <small class="uname">@${esc(u)}</small>` : '');
   h += `<ol class="lgladder" aria-label="${t('lg.ladder')}">${TIERS.map((x, i) => `<li class="${i === me.tier ? 'on' : i < me.tier ? 'past' : ''}" ${i === me.tier ? 'aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
   if (!me.public) h += `<section class="card lgjoin"><p>${t('lg.private')}</p><button class="btn primary" data-act="lg-join">${I.trophy}${t('lg.join')}</button></section>`;
   else {
     h += `<section class="card lgtable"><div class="card-h"><h3>${t('lg.league', { t: TIERS[me.tier] })}</h3><span class="mono">${t('lg.ends', { d: fmtDate(me.week_end + 'T12:00') })}</span></div>
       ${n <= 1 ? `<p class="note">${t('lg.empty')}</p>` : ''}<ol class="lgrows">${rows.map(r => {
       const up = me.tier < 5 && r.rank <= me.promote && r.points > 0, down = me.tier > 0 && r.rank > Math.max(n - me.demote, me.promote);
-      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
+      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${at(r.username)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
         <b class="mono">${t('lg.pts', { n: r.points })}</b>${r.me ? '<span></span>' : `<button class="iconbtn" data-lgreport="${esc(r.ref)}" data-name="${esc(r.name)}" aria-label="${t('lg.report')}: ${esc(r.name)}" title="${t('lg.report')}">${I.flag}</button>`}</li>`;
     }).join('')}</ol><p class="note">${me.tier < 5 ? t('lg.up', { n: me.promote }) : ''}${me.tier < 5 && me.tier > 0 ? ' · ' : ''}${me.tier > 0 ? t('lg.down', { n: me.demote }) : ''}</p></section>`;
   }
-  h += `<section class="card lgme"><label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
+  h += `<section class="card lgme"><div class="lguser"><div><b>${t('lg.username')}</b><p class="mono">${me.username ? '@' + esc(me.username) : t('un.none')}</p></div><button class="btn small ${me.username ? 'ghost' : 'primary'}" data-act="un-edit">${t(me.username ? 'un.change' : 'un.choose')}</button></div>
+    <label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
     <div class="lgform"><input id="lgName" maxlength="20" value="${esc(me.name)}" autocomplete="off" spellcheck="false"><button class="btn small" data-act="lg-name">${t('lg.save')}</button></div>
     ${me.public ? `<p class="note">${t('lg.leaveDesc')} <button class="linkbtn" data-act="lg-leave">${t('lg.leave')}</button></p>` : ''}</section>
   <h2>${t('fr.title')}</h2><section class="card lgfriends"><p class="note">${t('fr.lead')}</p>
     <div class="lgcode"><span>${t('fr.code')}</span><code>${esc(me.invite_code)}</code><button class="btn small ghost" data-act="fr-copy">${t('fr.copy')}</button></div>
-    <div class="lgform"><input id="frCode" maxlength="8" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
-    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
+    <div class="lgform"><input id="frCode" maxlength="21" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="none"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
+    ${reqs.length ? `<h3 class="lgreqh">${t('fr.requests')}</h3><ul class="lgrows lgreqs">${reqs.map(q => `<li><span class="lgname">${esc(q.name)}${at(q.username)}</span>
+      <button class="btn small primary" data-frans="${esc(q.username)}" data-ok="1">${t('fr.accept')}</button><button class="btn small ghost" data-frans="${esc(q.username)}" data-ok="0">${t('fr.reject')}</button></li>`).join('')}</ul>` : ''}
+    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}${at(f.username)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
       <button class="iconbtn" data-frremove="${esc(f.code)}" aria-label="${t('fr.remove')}: ${esc(f.name)}" title="${t('fr.remove')}">${I.x}</button></li>`).join('')}</ul>` : `<p class="note">${t('fr.none')}</p>`}</section>`;
   return h + `</div>`;
 }
@@ -1360,7 +1385,7 @@ function deleteModal() {
 function renderProfile() {
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0, tab = route.ptab || 'progreso';
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
-    <p class="lead">${Store.user ? esc(Store.user.email || '') : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
+    <p class="lead">${Store.user ? (UN ? '@' + esc(UN) : esc(Store.user.email || '')) : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
   if (tab === 'progreso') {
   h += `<div class="ptiles">
     <div class="ptile"><span>${t('profile.streak', { n: S.streak })}</span><b>${S.streak}</b></div>
@@ -1401,7 +1426,8 @@ function renderProfile() {
     <div class="prow"><span class="medal">${I.chat}</span><div><b>${t('nav.suggest')}</b><p>${t('sug.lead')}</p></div><button class="btn small ghost" data-go="sugerencias">${t('sug.send')}</button></div>
     <div class="prow"><span class="medal">${I.book}</span><div><b>${t('legal.title')}</b><p>${legalLinks()}</p></div><span></span></div>
    </div><h2>${t('profile.account')}</h2><div class="plist">
-    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
+    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${UN ? '@' + esc(UN) : t('un.none')}</b><small>${t('un.label')}</small></div><button class="btn small ghost" data-act="un-edit">${t(UN ? 'un.change' : 'un.choose')}</button></div>
+    <div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
       <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>
       <div class="prow"><span class="medal">${I.x}</span><div><b>${t('del.title')}</b><p>${t('del.desc')}</p></div><button class="btn small danger" data-act="del-open">${t('del.btn')}</button></div>`
       : `<div class="prow"><span class="medal">${I.user}</span><div><b>${t('profile.localTitle')}</b><p>${t('profile.localMode')}</p>${syncHTML()}</div><span></span></div>`}
@@ -1509,8 +1535,10 @@ function openModal(html, cls = 'dialog') {
   const m = $('#modal'); m.innerHTML = `<div class="${cls}" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false;
   const f = m.querySelector('input, .acts .btn, button'); f && f.focus();
 }
-function closeModal() {
-  const m = $('#modal'), was = !m.hidden; m.hidden = true; m.innerHTML = '';
+function closeModal(force) {
+  const m = $('#modal'), was = !m.hidden;
+  if (force !== true && m.querySelector('.unreq')) return; // elegir el @usuario no se puede saltar
+  m.hidden = true; m.innerHTML = '';
   if (was && modalReturn && document.contains(modalReturn)) modalReturn.focus();
   modalReturn = null;
 }
@@ -2351,6 +2379,7 @@ async function enterApp() {
   render();
   if (route.v === 'map' && currentIndex(S.course) > 0) setTimeout(scrollToCurrent, 100);
   if (!S.onboarded && !S.stats.lessons && CUR.data) setTimeout(() => { if ($('#modal').hidden && !L) openOnboard(); }, 250);
+  setTimeout(checkUsername, 600);
 }
 function updateBar() {
   if ($('#updbar')) return;
@@ -2432,6 +2461,7 @@ document.addEventListener('click', async e => {
   if (d.wtab) { wTab = d.wtab; render(); return; }
   if (d.lgreport) { reportModal(d.lgreport, d.name || ''); return; }
   if (d.frremove) { lgAct(() => Store.rpc('friend_remove', { p_code: d.frremove })); return; }
+  if (d.frans) { const ok = d.ok === '1'; lgAct(async () => { await Store.rpc('friend_answer', { p_username: d.frans, p_accept: ok }); toast(t(ok ? 'fr.accepted' : 'fr.rejected')); }); return; }
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
   if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
@@ -2464,9 +2494,24 @@ document.addEventListener('click', async e => {
     }
     case 'fr-copy': try { await navigator.clipboard.writeText(LG.me.invite_code); toast(t('fr.copied')); } catch (err) { toast(t('day.copyFail')); } break;
     case 'fr-add': {
-      const v = ($('#frCode') || {}).value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{8}$/.test(v)) { toast(t('fr.bad')); break; }
-      lgAct(async () => { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: v }) })); });
+      const raw = ($('#frCode') || {}).value.trim(), u = raw.replace(/^@/, '').toLowerCase();
+      const ask = async () => { const r = await Store.rpc('friend_request', { p_username: u }); toast(t(r === 'friends' ? 'fr.nowFriends' : 'fr.sent', { u })); };
+      if (!raw.startsWith('@') && /^[A-Za-z0-9]{8}$/.test(raw)) {
+        lgAct(async () => {
+          try { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: raw.toUpperCase() }) })); }
+          catch (err) { if (err.message !== 'code') throw err; await ask(); }
+        });
+      } else if (UN_RE.test(u)) lgAct(ask);
+      else toast(t('fr.nouser'));
+      break;
+    }
+    case 'un-edit': usernameModal(false); break;
+    case 'un-save': {
+      const v = ($('#unIn') || {}).value || '', msg = $('#unMsg');
+      if (!UN_RE.test(v)) break;
+      try { UN = await Store.rpc('user_set', { p_username: v }); }
+      catch (err) { if (msg) { msg.textContent = t(err.message === 'taken' ? 'un.taken' : err.message === 'offline' ? 'lg.offline' : 'un.bad'); msg.classList.add('bad'); } break; }
+      closeModal(true); toast(t('un.saved', { u: UN })); LG = { st: 'idle' }; render();
       break;
     }
     case 'lg-rep': closeModal(); lgAct(async () => { await Store.rpc('league_report', { p_ref: d.ref, p_kind: d.kind }); toast(t('lg.reported')); }); break;
