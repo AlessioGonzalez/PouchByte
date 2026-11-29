@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.14.1';
+const VERSION = '4.15.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -123,6 +123,7 @@ const I = {
   store: sv('<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5v10h16v-10M9.5 19.5v-5h5v5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>'),
   hanger: sv('<path d="M12 7.5a2.2 2.2 0 1 1 2.2-2.2c0 1.3-2.2 1.6-2.2 3.1V9l8.6 6.3a1.4 1.4 0 0 1-.8 2.6H4.2a1.4 1.4 0 0 1-.8-2.6L12 9"/>'),
   sparkle: sv('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', 1),
+  repeat: sv('<path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4.6L4 15M4 20v-5h5"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 
@@ -500,7 +501,7 @@ function renderMap() {
     <div class="hero-visual">${registerHTML(c, cd, { cur: all ? -1 : cur % PER_DAY })}</div>
     <span class="meter course" role="progressbar" aria-label="${t('map.title', { c: META[c].name })}" aria-valuemin="0" aria-valuemax="${DAYS * PER_DAY}" aria-valuenow="${dn}"><i style="width:${dn / (DAYS * PER_DAY) * 100}%"></i></span></section>`;
   h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(S.stats.lessons === 0 ? `<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}` : kibiSays())}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
-  h += wsCardHTML(c);
+  h += repasoCardHTML() + wsCardHTML(c);
   // Un curso con semanas (NibbleWeeks) se agrupa por semana; el resto, en tres bloques de 10 días.
   const weeks = window.NibbleWeeks && NibbleWeeks[c];
   const groups = weeks ? weeks.map((b, i) => [i ? weeks[i - 1] : 0, b, t('phase.week', { n: i + 1 })]) : [0, 1, 2].map(p => [p * 10, p * 10 + 10, t('phase.' + p)]);
@@ -1266,7 +1267,7 @@ function startLesson(opts) {
   // pos: posición original de cada sección en el nivel (la usan la racha y el número de sección).
   L = Object.assign({}, opts, { course: S.course, queue: opts.ex.map((e, i) => Object.assign(prep(e), { pos: i })), total: opts.ex.length, correct: 0, mistakes: 0, answered: 0, firstOk: 0, start: Date.now(), prog: 0, combo: 0 });
   lessonReturn = document.activeElement;
-  LS.setAttribute('aria-label', opts.mode === 'reto' ? t('node.reto') : opts.mode === 'practice' ? t('node.practice', { n: opts.k + 1 }) : opts.mode === 'extra' ? t('nav.extra') : t('jump.label'));
+  LS.setAttribute('aria-label', opts.mode === 'reto' ? t('node.reto') : opts.mode === 'practice' ? t('node.practice', { n: opts.k + 1 }) : opts.mode === 'extra' ? t('nav.extra') : opts.mode === 'repaso' ? t('rep.title') : t('jump.label'));
   LS.hidden = false; lockPage(true); fitLesson();
   renderEx();
 }
@@ -1376,6 +1377,20 @@ function startExtra() {
   const pool = CUR.data.days.slice(0, currentDay(S.course) + 1).flatMap(d => d.x), due = dueExercises(currentDay(S.course)).slice(0, 2);
   startLesson({ mode: 'extra', ex: mixSections(shuffle([...due, ...shuffle(pool.filter(x => !due.includes(x))).slice(0, Math.max(1, 3 - due.length)), ...fresh(currentDay(S.course), 4)]), 5) });
 }
+/* Repaso de hoy: los ejercicios fallados cuyo repaso toca (progress.js: 1, 3, 7 y 14 días), como mucho REPASO_MAX.
+   La tarjeta del mapa solo sale si hay alguno. Sin vidas en juego; cada acierto a la primera da REPASO_XP. */
+const REPASO_MAX = 10, REPASO_XP = 3;
+const repasoList = () => (CUR.data ? dueExercises(currentDay(S.course)).slice(0, REPASO_MAX) : []);
+function repasoCardHTML() {
+  const n = repasoList().length;
+  return n ? `<button class="wscard repcard" data-act="repaso"><span class="repico">${I.repeat}</span><span><b>${t('rep.title')}</b><small>${t('rep.desc', { n, xp: n * REPASO_XP })}</small></span>${I.right}</button>` : '';
+}
+function startRepaso() {
+  const due = repasoList();
+  if (!due.length) return;
+  statOpen = null;
+  startLesson({ mode: 'repaso', ex: mixSections(due, due.length) });
+}
 function startTest(d) {
   const pool = CUR.data.days.slice(Math.max(0, d - 6), d).flatMap(x => x.x);
   startLesson({ mode: 'test', d, ex: mixSections(shuffle(pool.slice()), 8) });
@@ -1386,6 +1401,7 @@ function topHTML() {
   let meta;
   if (L.mode === 'test') meta = `<div class="ls-meta">${t('ex.mistakes', { n: L.mistakes, m: 2 })}</div>`;
   else if (L.mode === 'extra') meta = `<div class="ls-meta">${t('ex.extraTag', { n: EXTRA_HEARTS })}</div>`;
+  else if (L.mode === 'repaso') meta = `<div class="ls-meta">${t('rep.meta', { xp: REPASO_XP })}</div>`;
   else meta = `${L.mode === 'reto' ? `<div class="ls-meta reto">${t('ex.mistakes', { n: L.mistakes, m: 1 })}</div>` : ''}<div class="ls-hearts" id="lsHearts" aria-label="${t('hearts.aria', { n: S.hearts, m: MAXH })}">${I.heart}<b>${S.hearts}</b></div>`;
   return `<button class="iconbtn" data-act="quit" aria-label="${t('quit.title')}">${I.x}</button>
    <div class="barwrap"><div class="bar ${L.mode === 'reto' ? 'reto' : L.combo >= 3 ? 'hot' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress() * 100)}"><i style="width:${L.prog * 100}%"></i></div>
@@ -1520,7 +1536,7 @@ async function check(skipped) {
   if (ok) { L.correct++; if (!ex.retry) L.firstOk++; L.queue.shift(); L.combo++; sfx(L.combo >= 3 && L.combo % 3 === 0 ? 'combo' : 'ok'); }
   else {
     L.mistakes++; L.combo = 0; sfx('bad'); const f = L.queue.shift();
-    if (L.mode === 'practice' || L.mode === 'extra') { const r = prep(f.src); r.retry = true; r.pos = f.pos; L.queue.push(r); }
+    if (L.mode === 'practice' || L.mode === 'extra' || L.mode === 'repaso') { const r = prep(f.src); r.retry = true; r.pos = f.pos; L.queue.push(r); }
     if (L.mode === 'practice' || L.mode === 'reto') { loseHeart(); lost = true; }
   }
   Store.save();
@@ -1589,6 +1605,9 @@ function finish() {
     }
     P.levelDone(S, L.key); inc.lessons = 1;
     title = reto ? t('done.reto') : perfect ? t('done.perfect') : t('done.practice');
+  } else if (L.mode === 'repaso') {
+    xp = Math.min(REPASO_MAX, L.firstOk) * REPASO_XP;
+    title = t('done.repaso');
   } else if (L.mode === 'extra') {
     xp = 10; inc.extras = 1; const g = addHearts(EXTRA_HEARTS);
     rewards.push(`<p class="reward heart">${I.heart}${g > 0 ? t('done.hearts', { n: g }) : t('done.heartsFull')}</p>`); sfx('heart');
@@ -1928,6 +1947,7 @@ document.addEventListener('click', async e => {
     case 'coursemenu': menuOpen = !menuOpen; renderChrome(); break;
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
+    case 'repaso': startRepaso(); break;
     case 'poke': pokeAt(b); break;
     case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
     case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }

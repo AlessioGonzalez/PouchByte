@@ -327,3 +327,26 @@ test('15. @motores Python aislado: sin caché, almacenamiento ni red, y un resul
   await expect(out.locator('.runhelp, .stdout').first()).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#pwn, #pwn2, #pwn3')).toHaveCount(0);
 });
+
+test('16. Repaso de hoy: sin pendientes no hay tarjeta; con fallos que tocan, sale, da XP y desaparece al hacerlo', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('.repcard')).toHaveCount(0);
+  // Tres ejercicios del día 1 fallados ayer: su repaso toca hoy.
+  await page.evaluate(() => {
+    const S = window.SintaxisStore.state, id = window.NibbleOrder.python[0], ayer = Date.now() - 86400000;
+    for (const i of [0, 1, 2]) S.review[`python:${id}:${i}`] = [ayer, 0, Date.now() - 1000, 0];
+    window.SintaxisStore.save();
+  });
+  await page.reload();
+  const card = page.locator('.repcard');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('3');
+  await card.click();
+  await expect(page.locator('#lesson')).toBeVisible();
+  await completeLevel(page);
+  await expect(page.locator('.stat.xp b')).toHaveText('9');
+  // Acertados: el siguiente repaso es dentro de un día, así que hoy ya no hay tarjeta.
+  await expect(page.locator('.repcard')).toHaveCount(0);
+  const next = await page.evaluate(() => Object.values(window.SintaxisStore.state.review).map(r => r[3]));
+  expect(next).toEqual([1, 1, 1]);
+});
