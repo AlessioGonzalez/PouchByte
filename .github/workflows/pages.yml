@@ -55,6 +55,10 @@ jobs:
       - name: Instalar Playwright
         run: npm ci && npx playwright install --with-deps chromium firefox webkit
 
+      # schema.sql (dos veces) y test-rls.sql en PGlite, un Postgres sin servidor: seguridad por filas, límites y cuota.
+      - name: Probar la base de datos
+        run: npm run test:db
+
       - name: Pruebas de interfaz
         run: npm run e2e
 
