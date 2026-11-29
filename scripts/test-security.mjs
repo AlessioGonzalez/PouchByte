@@ -5,15 +5,17 @@
 //   node --test scripts/test-security.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(path.join(ROOT, f), 'utf8');
-const APP = read('assets/js/app.js');
+// La interfaz: el núcleo (app.js) y una pantalla por archivo (app/*.js), en el orden en que los carga index.html.
+const APP_FILES = [...read('index.html').matchAll(/<script src="assets\/js\/(app(?:\/[\w-]+)?\.js)"><\/script>/g)].map(m => m[1]);
+const APP = APP_FILES.map(f => read('assets/js/' + f)).join('\n');
 
-// Todas las interpolaciones ${...} de app.js, con su expresión completa (llaves equilibradas).
+// Todas las interpolaciones ${...} de un archivo, con su expresión completa (llaves equilibradas).
 function interpolations(src) {
   const out = [];
   for (let i = src.indexOf('${'); i >= 0; i = src.indexOf('${', i + 2)) {
@@ -51,7 +53,7 @@ test('la comprobación distingue lo escapado de lo que no', () => {
 
 test('los datos que no escribe la app se escapan antes de entrar en el HTML', () => {
   const bad = [];
-  for (const [name, src] of [['app.js', APP], ['kibi.js', read('assets/js/kibi.js')]]) for (const { expr, line } of interpolations(src)) {
+  for (const [name, src] of [...APP_FILES, 'kibi.js'].map(f => [f, read('assets/js/' + f)])) for (const { expr, line } of interpolations(src)) {
     // Una interpolación con plantillas anidadas se revisa por dentro: sus ${} ya están en la lista.
     if (expr.includes('`')) continue;
     if (tainted(expr)) bad.push(`${name}:${line}: \${${expr}}`);
@@ -79,10 +81,32 @@ test('sin CDN: las páginas, el service worker y la app solo cargan archivos pro
 });
 
 test('todos los scripts de la web son JavaScript válido', () => {
-  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'i18n/es.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/it.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'kibi.js', 'app.js']) {
+  for (const f of ['theme.js', 'config.js', 'content-api.js', 'i18n.js', 'i18n/es.js', 'i18n/en.js', 'i18n/fr.js', 'i18n/it.js', 'order.js', 'progress.js', 'store.js', 'practice.js', 'kibi.js', ...APP_FILES]) {
     assert.doesNotThrow(() => new Function(read('assets/js/' + f)), `assets/js/${f} tiene un error de sintaxis`);
   }
   assert.doesNotThrow(() => new Function(read('sw.js')), 'sw.js tiene un error de sintaxis');
+});
+
+test('la interfaz está partida en módulos coherentes: todos cargados y precargados en orden, sin nombres repetidos', () => {
+  const dir = fs.readdirSync(path.join(ROOT, 'assets/js/app')).filter(f => f.endsWith('.js')).map(f => 'app/' + f);
+  assert.equal(APP_FILES[0], 'app.js', 'el núcleo (app.js) va el primero');
+  assert.deepEqual([...APP_FILES.slice(1)].sort(), dir.sort(), 'index.html no carga todos los archivos de assets/js/app/ (o carga alguno que no existe)');
+  const pre = read('sw.js').match(/const CORE = \[([^\]]+)\]/)[1].match(/'assets\/js\/app[^']*'/g).map(x => x.slice(11, -1));
+  assert.deepEqual(pre, APP_FILES, 'sw.js debe precargar los mismos módulos que index.html, en el mismo orden');
+  const seen = new Map();
+  for (const f of APP_FILES) {
+    const src = read('assets/js/' + f);
+    assert.match(src, /^\/\*[^]*?\*\/\n'use strict';\n/, `${f}: empieza con un comentario de lo que contiene y 'use strict'`);
+    assert.ok(src.split('\n').length <= 400, `${f}: más de 400 líneas; pártelo`);
+    for (const m of src.matchAll(/^(?:async )?function ([\w$]+)|^(?:const|let) ([\w$]+) =/gm)) {
+      const n = m[1] || m[2];
+      assert.ok(!seen.has(n), `${n} está declarado en ${seen.get(n)} y en ${f}`);
+      seen.set(n, f);
+    }
+  }
+  // Solo el último arranca la app: así, al llamar a boot(), todos los módulos están cargados.
+  assert.deepEqual(APP_FILES.filter(f => /^boot\(\);$/m.test(read('assets/js/' + f))), ['app/events.js']);
+  assert.equal(APP_FILES.at(-1), 'app/events.js');
 });
 
 test('el despliegue publica todo lo que precarga el service worker (si falta uno, no se instala)', () => {
