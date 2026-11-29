@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.22.0';
+const VERSION = '4.23.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -512,7 +512,7 @@ function navItems() {
     ['workshop', t('nav.workshop'), I.store, '#taller', 'var(--heart)'],
     ['kibi', t('nav.kibi'), I.hanger, '#kibi', 'var(--kibi)'],
     ['league', t('nav.league'), I.trophy, '#liga', 'var(--gold)'],
-    ['profile', t('nav.profile'), I.user, '#profile', '#8B6CEF'],
+    ['profile', t('nav.profile'), I.user, '#profile', 'var(--muted)'],
     ['suggest', t('nav.suggest'), I.chat, '#sugerencias', 'var(--muted)'],
   ];
 }
