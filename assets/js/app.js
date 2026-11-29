@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.29.1';
+const VERSION = '4.29.2';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -147,6 +147,7 @@ const KB_BODY = 'M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z';
 let kibiSeq = 0;
 function kibi(mood = 'idle', size = 64, extra = '', fit) {
   const o = fit || wearing(), on = sl => (o[sl] && KIT[o[sl]]) || '', cid = 'kbc' + (++kibiSeq);
+  const hood = on('body') && HOODS[o.body], hc = hood && clothColors(on('body'));
   let face;
   if (mood === 'happy') face = `<path d="M26 41q4-6 8 0M46 41q4-6 8 0" stroke="${KB.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
     <path d="M34 50q6 9 12 0z" fill="${KB.nose}"/><path d="M37.5 53.5q2.5 2.5 5 0" stroke="${KB.pink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
@@ -158,13 +159,13 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <path d="M36.5 50.5q3.5 3 3.5 0q0 3 3.5 0" stroke="${KB.nose}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="38.4" y="51.6" width="3.2" height="3.2" rx=".8" fill="#fff"/>`;
   return `<svg class="kibi ${mood} ${extra}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
     <ellipse cx="40" cy="76" rx="21" ry="3" fill="#000" opacity=".12"/>${BACK.has(o.neck) ? KIT[o.neck] : ''}
-    <g class="ears"><circle cx="21" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="21" cy="21" r="4.8" fill="${KB.pink}"/>
-    <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/></g>
+    <g class="ears">${hood ? hood.ears(hc[0], hc[1]) : `<circle cx="21" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="21" cy="21" r="4.8" fill="${KB.pink}"/>
+    <circle cx="59" cy="21" r="9" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/><circle cx="59" cy="21" r="4.8" fill="${KB.pink}"/>`}</g>
     <g class="body"><ellipse cx="28" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="52" cy="73" rx="6.5" ry="3.4" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>
     <path d="M40 15C59 15 70 30 70 47S58 74 40 74 10 64 10 47 21 15 40 15z" fill="${KB.fur}" stroke="${KB.line}" stroke-width="1.6"/>
     <path d="M40 34c13 0 21 8 21 19s-9 19-21 19-21-8-21-19 8-19 21-19z" fill="${KB.cream}"/>${on('body') ? `<clipPath id="${cid}"><path d="${KB_BODY}"/></clipPath><g clip-path="url(#${cid})">
-    <path d="M0 53.5Q22 49 31 53.5Q40 59 49 53.5Q58 49 80 53.5" stroke="#000" stroke-opacity=".14" stroke-width="2.2" fill="none"/>${on('body')}${CLOTH(cid)}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
-    <path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M0 53.5Q22 49 31 53.5Q40 59 49 53.5Q58 49 80 53.5" stroke="#000" stroke-opacity=".14" stroke-width="2.2" fill="none"/>${on('body')}${CLOTH(cid, on('body'))}</g><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>` : ''}
+    ${hood ? HOOD(cid, on('body'), hood) : `<path d="M36 17q4 7 8 0" stroke="${KB.line}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`}
     <ellipse cx="22" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/><ellipse cx="58" cy="50" rx="5.5" ry="3.4" fill="${KB.pink}" opacity=".75"/>
     <ellipse cx="40" cy="46.5" rx="2.8" ry="2" fill="${KB.nose}"/>${face}${BACK.has(o.neck) ? '' : on('neck')}${on('body') ? SLEEVES(on('body')) : ''}
     <g class="card">${on('sign') || `<rect x="29" y="58" width="22" height="13" rx="3.5" fill="var(--lang)" stroke="var(--lang-dark)" stroke-width="1.6"/>
@@ -172,18 +173,36 @@ function kibi(mood = 'idle', size = 64, extra = '', fit) {
     <ellipse cx="29" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/><ellipse cx="51" cy="63" rx="4.2" ry="3.6" fill="${KB.cream}" stroke="${KB.line}" stroke-width="1.4"/>${on('face')}${on('head')}</g></svg>`;
 }
 
-// Ropa con volumen: sombra en los bordes y un brillo (recortados a Kibi), y mangas del color de la prenda hasta las patas.
-const CLOTH = id => `<radialGradient id="${id}s" cx="40" cy="58" r="36" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+// Ropa con volumen: cuello, sombra en los bordes y un brillo (recortados a Kibi), y mangas finas del color de la prenda.
+// Colores de una prenda: el primer relleno y el primer trazo de su dibujo.
+const clothCache = new Map();
+function clothColors(svg) {
+  if (!clothCache.has(svg)) clothCache.set(svg, [(svg.match(/fill="(#[0-9A-Fa-f]{3,8})"/) || [])[1], (svg.match(/stroke="(#[0-9A-Fa-f]{3,8})"/) || [])[1] || KB.line]);
+  return clothCache.get(svg);
+}
+const CLOTH = (id, svg) => `<path d="M31 55.5Q40 61 49 55.5" stroke="${clothColors(svg)[1]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <radialGradient id="${id}s" cx="40" cy="58" r="36" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
   <path d="M0 82V55.5Q22 51 31 55.5Q40 61 49 55.5Q58 51 80 55.5V82z" fill="url(#${id}s)"/><path d="M15 61q6-3.5 12-2.5" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-const sleeveCache = new Map();
+// Manga: un brazo corto que sale del costado; la pata (que se dibuja después) asoma por el puño.
 function SLEEVES(svg) {
-  if (!sleeveCache.has(svg)) {
-    const f = (svg.match(/fill="(#[0-9A-Fa-f]{3,8})"/) || [])[1], s = (svg.match(/stroke="(#[0-9A-Fa-f]{3,8})"/) || [])[1] || KB.line;
-    // Manga: un brazo corto que sale del costado; la pata (que se dibuja después) asoma por el puño.
-    const arm = (x, a) => `<g transform="rotate(${a} ${x} 62.5)"><rect x="${x - 6.2}" y="58.6" width="10.4" height="7.8" rx="3.9" fill="${f}" stroke="${s}" stroke-width="1.2"/><path d="M${x + (a < 0 ? 2.2 : -2.2)} 59.6v5.8" stroke="${s}" stroke-width="1" opacity=".7"/></g>`;
-    sleeveCache.set(svg, f ? arm(24.6, -28) + arm(55.4, 28).replace(`x="${55.4 - 6.2}"`, `x="${55.4 - 4.2}"`) : '');
-  }
-  return sleeveCache.get(svg);
+  const [f, s] = clothColors(svg); if (!f) return '';
+  const arm = (x, a, cuff) => `<g transform="rotate(${a} ${x + 4.6} 62.5)"><rect x="${x}" y="59.3" width="9.2" height="6.4" rx="3.2" fill="${f}" stroke="${s}" stroke-width="1.1"/><path d="M${cuff} 60.3v4.4" stroke="${s}" stroke-width=".9" opacity=".7"/></g>`;
+  return arm(18.6, -28, 25.8) + arm(52.2, 28, 54.2);
+}
+/* Disfraces de animal: capucha del color del traje (deja la cara al aire) y orejas o antenas a juego.
+   La capucha se recorta a la silueta de Kibi y sus orejas ocupan el mismo sitio que las de Kibi: su forma no cambia. */
+const EAR = (x, f, s, inner) => `<circle cx="${x}" cy="21" r="9" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="21" r="4.8" fill="${inner}"/>`;
+const HOODS = {
+  tiger: { ears: (f, s) => EAR(21, f, s, '#FCE8CC') + EAR(59, f, s, '#FCE8CC'), pat: '<path d="M33 17l2 6M40 15v7M47 17l-2 6M12 34l6 2M68 34l-6 2" stroke="#2B2F3A" stroke-width="2" stroke-linecap="round"/>' },
+  bee: { ears: (f, s) => EAR(21, f, s, '#1E2129') + EAR(59, f, s, '#1E2129'), pat: '<path d="M10 33Q40 21 70 33" stroke="#1E2129" stroke-width="3.2" fill="none"/>',
+    top: '<path d="M34 16Q31 6 26.5 3.5M46 16Q49 6 53.5 3.5" stroke="#1E2129" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="26.5" cy="3.5" r="2.6" fill="#1E2129"/><circle cx="53.5" cy="3.5" r="2.6" fill="#1E2129"/>' },
+  frog: { ears: (f, s) => [21, 59].map(x => `<circle cx="${x}" cy="19" r="8.5" fill="${f}" stroke="${s}" stroke-width="1.6"/><circle cx="${x}" cy="18" r="4.6" fill="#fff" stroke="${s}" stroke-width=".8"/><circle cx="${x + .6}" cy="18.6" r="2.3" fill="#14161C"/>`).join('') },
+};
+function HOOD(cid, svg, h) {
+  const [f, s] = clothColors(svg), face = 'M19 45.5a21 15.5 0 1 0 42 0a21 15.5 0 1 0-42 0z';
+  return `<radialGradient id="${cid}h" cx="40" cy="42" r="34" gradientUnits="userSpaceOnUse"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient>
+    <g clip-path="url(#${cid})"><path fill-rule="evenodd" fill="${f}" d="M0 0H80V57H0z${face}"/>${h.pat || ''}<path fill-rule="evenodd" fill="url(#${cid}h)" d="M0 0H80V57H0z${face}"/></g>
+    <path d="${face}" fill="none" stroke="${s}" stroke-width="1.4"/><path d="${KB_BODY}" fill="none" stroke="${KB.line}" stroke-width="1.6"/>${h.top || ''}`;
 }
 
 /* Disfraces de Kibi: piezas que se dibujan encima, sin cambiar su forma, su cara ni sus colores.
