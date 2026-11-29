@@ -237,6 +237,16 @@
       if (error) throw error;
       await this.client.auth.signOut({ scope: 'others' }).catch(() => {});
     },
+    /* Llama a una función de la base de datos (ligas y amigos, schema.sql sección 6). Necesita sesión.
+       Lanza Error con message: el hint del servidor ('name', 'code', 'self', 'limit', 'private', 'ref'),
+       'auth' sin sesión u 'offline' sin red. */
+    async rpc(name, args = {}) {
+      if (!this.user || !this.client) throw new Error('auth');
+      if (!navigator.onLine) throw new Error('offline');
+      const { data, error } = await this.client.rpc(name, args);
+      if (error) throw new Error(error.hint || error.message || 'error');
+      return data;
+    },
     // scope 'global' cierra la sesión en todos los dispositivos (invalida todas las sesiones de la cuenta).
     async signOut(scope = 'local') {
       if (this._timer) { clearTimeout(this._timer); await this.push(); }

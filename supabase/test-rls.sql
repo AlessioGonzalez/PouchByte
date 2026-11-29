@@ -220,5 +220,160 @@ do $$ begin
 end $$;
 reset role;
 
+-- 7. Ligas y amigos (bloque 21). C y D son usuarios nuevos: A y B ya tienen resultados de las pruebas anteriores.
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-00000000000c', 'prueba-c@nibble.test'),
+  ('00000000-0000-4000-8000-00000000000d', 'prueba-d@nibble.test');
+do $$ begin
+  assert public.name_ok('Kibi-AB12') and public.name_ok('Ana_99'), 'name_ok: rechaza nombres normales';
+  assert not public.name_ok('a'), 'name_ok: acepta un nombre de 1 letra';
+  assert not public.name_ok('<script>'), 'name_ok: acepta símbolos';
+  assert not public.name_ok('xFuCkx') and not public.name_ok('p0ll4z0'), 'name_ok: acepta palabras ofensivas';
+end $$;
+
+set local role anon;
+do $$ begin
+  begin
+    perform public.league_me();
+    raise exception 'ligas: anon puede llamar a league_me';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+set local role authenticated;
+-- A: perfil privado por defecto (no entra en ligas hasta activarlo), nombre con filtro.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$
+declare me record;
+begin
+  select * into me from public.league_me();
+  assert me.name like 'Kibi-%' and not me.public and me.tier = 0 and me.league_id is null, 'league_me: perfil nuevo mal creado';
+  begin
+    perform public.league_join();
+    raise exception 'ligas: un perfil privado ha entrado en una liga';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.league_set('Pu7a_Loca', null);
+    raise exception 'ligas: se ha aceptado un nombre ofensivo';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.league_set('Ana', true);
+  perform public.league_join();
+  assert (select public from public.league_me()), 'league_set: no ha activado las ligas';
+  begin
+    perform count(*) from public.players;
+    raise exception 'RLS ligas: se puede leer la tabla players';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.league_members;
+    raise exception 'RLS ligas: se puede leer la tabla league_members';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.week_points('00000000-0000-4000-8000-00000000000b', public.league_week());
+    raise exception 'ligas: se pueden pedir los puntos de otro usuario';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- B y D entran en la liga Bit (el mismo grupo que A); C está en otra liga y no debe verse.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$ begin
+  perform public.league_set('Bea', true); perform public.league_join();
+  perform set_config('nibble.code_b', (select invite_code from public.league_me()), false);
+end $$;
+reset role;
+do $$ begin perform public.player_ensure('00000000-0000-4000-8000-00000000000c'); end $$;
+update public.players set tier = 2 where user_id = '00000000-0000-4000-8000-00000000000c';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+do $$ begin perform public.league_set('Carla', true); perform public.league_join(); end $$;
+-- D juega: puntos con las reglas del servidor.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d","role":"authenticated"}', true);
+do $$ begin
+  perform public.league_set('Dani', true); perform public.league_join();
+  insert into public.level_results (course, locale, mode, day, day_id, level, sections, correct, mistakes, xp, seconds) values
+    ('python', 'es', 'practice', 1, 'intro', 1, 8, 8, 0, 5, 60),     -- 5
+    ('python', 'es', 'practice', 1, 'intro', 1, 8, 8, 0, 5, 60),     -- repetido: 5 / 2 = 2
+    ('python', 'es', 'test',     3, 'intro', null, 8, 8, 0, 20, 60), -- la prueba de nivel no da puntos
+    ('python', 'es', 'practice', 1, 'intro', 2, 8, 8, 0, 5, 20),     -- 20 s para 8 secciones: imposible, 0
+    ('python', 'es', 'diario',   1, 'intro', null, 1, 1, 0, 15, 30), -- 15 + 10 de bonus
+    ('python', 'es', 'diario',   1, 'intro', null, 1, 1, 0, 15, 30); -- segundo reto diario del día: 0
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+do $$
+declare names text;
+begin
+  select string_agg(name, ',' order by name) into names from public.league_standings();
+  assert names = 'Ana,Bea,Dani', 'league_standings: A ve a gente fuera de su grupo o le falta alguien: ' || coalesce(names, '');
+  assert (select points from public.league_standings() where name = 'Dani') = 32, 'week_points: los puntos de D deberían ser 32, son '
+    || (select points from public.league_standings() where name = 'Dani');
+  assert (select rank from public.league_standings() where name = 'Dani') = 1, 'league_standings: D debería ir primero';
+  -- Amigos: A añade a B con su código; los dos se ven, C no ve a nadie.
+  assert public.friend_add(current_setting('nibble.code_b')) = 'Bea', 'friend_add: no devuelve el nombre del amigo';
+  assert (select count(*) from public.friend_list()) = 1, 'friend_list: A debería tener 1 amigo';
+  begin
+    perform public.friend_add('ZZZZZZZZ');
+    raise exception 'friend_add: se ha aceptado un código que no existe';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.friend_add((select invite_code from public.league_me()));
+    raise exception 'friend_add: se ha aceptado el propio código';
+  exception when invalid_parameter_value then null;
+  end;
+  -- Reportes: solo de alguien de mi grupo, y nadie los lee desde la app.
+  perform public.league_report((select ref from public.league_standings() where name = 'Dani'), 'name');
+  begin
+    perform public.league_report('000000000000', 'score');
+    raise exception 'league_report: se ha reportado a alguien fuera del grupo';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform count(*) from public.reports;
+    raise exception 'RLS reports: se pueden leer los reportes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.league_close(public.league_week());
+    raise exception 'league_close: un usuario puede cerrar la semana';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+do $$ begin
+  assert (select name from public.friend_list()) = 'Ana', 'friend_list: B no ve a A como amiga';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c","role":"authenticated"}', true);
+do $$ begin
+  assert (select string_agg(name, ',') from public.league_standings()) = 'Carla', 'league_standings: C ve gente de otra liga';
+  assert (select count(*) from public.friend_list()) = 0, 'friend_list: C ve amigos que no son suyos';
+end $$;
+reset role;
+
+-- Resultados falsos en masa (sin pasar por el trigger, con fechas a elección): la semana nunca pasa de 7 × daily_cap.
+-- 280 niveles distintos (sin repetidos, que ya valen menos) más 1400 copias repetidas, repartidos en los 7 días.
+alter table public.level_results disable trigger level_results_guard;
+insert into public.level_results (user_id, course, locale, mode, day, level, sections, correct, mistakes, xp, seconds, created_at)
+  select '00000000-0000-4000-8000-00000000000c', (array['python', 'java'])[1 + (i % 280) / 240], 'es', 'practice',
+         1 + (i % 240) % 30, 1 + (i % 240) / 30, 8, 8, 0, 5, 60,
+         ((public.league_week() - 7)::timestamp at time zone 'Europe/Madrid') + (i % 7) * interval '1 day' + interval '12 hours'
+  from generate_series(0, 1679) i;
+alter table public.level_results enable trigger level_results_guard;
+do $$
+declare cap int := (select daily_cap from public.league_config);
+begin
+  assert public.week_points('00000000-0000-4000-8000-00000000000c', public.league_week() - 7) = 7 * cap,
+    'week_points: 1680 resultados falsos deberían quedarse en 7 × daily_cap';
+  -- Cierre de la semana: D (primera con puntos) sube; quien no tiene puntos no sube.
+  update public.league_config set promote = 1, demote = 1;
+  assert public.league_close(public.league_week()) = 2, 'league_close: debería cerrar los 2 grupos de la semana';
+  assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000d') = 1, 'league_close: D no ha subido de liga';
+  assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000a') = 0, 'league_close: A ha cambiado de liga';
+  assert (select count(*) from public.reports where kind = 'name') = 1, 'league_report: no se ha guardado el reporte';
+end $$;
+
 do $$ begin raise notice 'Nibble: todas las pruebas de la base de datos han pasado'; end $$;
 rollback;

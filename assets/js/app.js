@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.21.1';
+const VERSION = '4.22.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -131,6 +131,7 @@ const I = {
   repeat: sv('<path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4.6L4 15M4 20v-5h5"/>'),
   wifioff: sv('<path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2.4-1.8M2 9.5a15 15 0 0 1 4.5-2.9M22 9.5A15 15 0 0 0 10.5 5.1"/><circle cx="12" cy="20" r=".8"/>'),
   download: sv('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
+  flag: sv('<path d="M5.5 21V4h11l-2 4.5 2 4.5h-11"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 
@@ -426,6 +427,7 @@ function parseHash() {
   if ((m = h.match(/^day-(\d+)-code-(\d+)$/))) return { v: 'code', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), i: +m[2] };
   if ((m = h.match(/^day-(\d+)(?:-(guide|practice))?$/))) return { v: 'day', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), tab: m[2] || null };
   if (h === 'courses' || h === 'profile' || h === 'kibi') return { v: h };
+  if (h === 'liga') return { v: 'league' };
   const pt = h.match(/^profile-(logros|ajustes)$/); if (pt) return { v: 'profile', ptab: pt[1] };
   if (h === 'sugerencias') return { v: 'suggest' };
   return { v: 'map' };
@@ -509,6 +511,7 @@ function navItems() {
     ['courses', t('nav.courses'), I.grid, '#courses', 'var(--gem)'],
     ['workshop', t('nav.workshop'), I.store, '#taller', 'var(--heart)'],
     ['kibi', t('nav.kibi'), I.hanger, '#kibi', 'var(--kibi)'],
+    ['league', t('nav.league'), I.trophy, '#liga', 'var(--gold)'],
     ['profile', t('nav.profile'), I.user, '#profile', '#8B6CEF'],
     ['suggest', t('nav.suggest'), I.chat, '#sugerencias', 'var(--muted)'],
   ];
@@ -519,9 +522,9 @@ const navBtn = ([id, label, ic, href, c], cls = '') => { const on = navOn(id);
 // Lateral: por secciones. Móvil (compact): cinco botones con Continuar en el centro, destacado.
 function navHTML(compact) {
   const it = Object.fromEntries(navItems().map(r => [r[0], r]));
-  if (compact) return ['map', 'courses', 'today', 'kibi', 'profile'].map(id => navBtn(it[id], id === 'today' ? 'navcta' : '')).join('');
+  if (compact) return ['map', 'league', 'today', 'kibi', 'profile'].map(id => navBtn(it[id], id === 'today' ? 'navcta' : '')).join('');
   return `<p class="navsec">${t('nav.sec.learn')}</p>${['map', 'today', 'workshop', 'courses'].map(id => navBtn(it[id])).join('')}
-    <p class="navsec">${t('nav.sec.you')}</p>${['kibi', 'profile'].map(id => navBtn(it[id])).join('')}`;
+    <p class="navsec">${t('nav.sec.you')}</p>${['kibi', 'league', 'profile'].map(id => navBtn(it[id])).join('')}`;
 }
 // Selector de curso del lateral (en pantallas estrechas va en la barra superior).
 function sideCourseHTML() {
@@ -968,6 +971,8 @@ function hintsHTML(ex, key) {
   return h;
 }
 // Paso superado con Comprobar: lo marca, da XP (si no se vio la solución) y, si acaba el proyecto, una pieza.
+// Cuándo se abrió cada paso (para el tiempo que se envía al servidor).
+const wsOpenAt = {};
 function wsPassed() {
   const { pid, s } = route.ws, c = S.course, key = wsKey(c, pid, s), f = wsFind(pid);
   let msg = '';
@@ -975,9 +980,13 @@ function wsPassed() {
     S.ws[key] = Date.now();
     const xp = S.wsSol[key] ? 0 : WS_XP;
     if (xp) P.add(S, Store.dev, { xp, course: c, seeds: WS_SEEDS }, today());
+    const base = { course: c, locale: S.locale, day: f.w.day, day_id: pid, sections: 1, correct: 1, mistakes: 0 };
+    Store.logResult(Object.assign({ mode: 'taller', level: s + 1, xp, seconds: Math.max(2, Math.round((Date.now() - (wsOpenAt[key] || Date.now())) / 1000)) }, base));
     msg = `<p class="ws-xp">${xp ? `${I.bolt}${t('ws.xp', { n: xp })} · ${I.seed}${t('done.seeds', { n: WS_SEEDS })}` : t('ws.noXp')}</p>`;
     if (f.p.steps.every((_, i) => S.ws[wsKey(c, pid, i)]) && !S.ws[wsKey(c, pid)]) {
-      S.ws[wsKey(c, pid)] = Date.now(); // también sirve para el bonus de liga (bloque 21)
+      S.ws[wsKey(c, pid)] = Date.now();
+      // shortcut: el servidor no puede medir el proyecto entero; 60 s fijos (el bonus solo cuenta una vez por proyecto).
+      Store.logResult(Object.assign({ mode: 'proyecto', level: null, xp: 0, seconds: 60 }, base));
       msg += `<div class="ws-piece">${pieceIcon(pid)}<p>${t('ws.piece')}</p></div>`;
     }
     Store.save(); renderChrome();
@@ -1058,6 +1067,66 @@ function pokeAt(btn) {
   const p = btn.parentElement.closest('.kibistrip, .stage')?.querySelector('.bubble p');
   if (p) p.textContent = kibiSays(true);
   sfx('ok');
+}
+
+/* ---------- vista: liga semanal y amigos (bloque 21) ----------
+   Todo lo calcula el servidor (schema.sql, sección 6): aquí solo se muestra. Sin cuenta no hay liga.
+   La gente del grupo ve tu nombre visible y tus puntos; tus amigos, tu nombre, tu racha y tu liga. */
+const TIERS = ['Bit', 'Nibble', 'Byte', 'Word', 'DWord', 'QWord'];
+let LG = { st: 'idle' };
+async function loadLeague() {
+  if (!Store.user || LG.st === 'loading') return;
+  LG = { st: 'loading' };
+  try {
+    let [me] = await Store.rpc('league_me');
+    if (me.public && !me.league_id) { await Store.rpc('league_join'); [me] = await Store.rpc('league_me'); }
+    const [rows, friends] = await Promise.all([me.public ? Store.rpc('league_standings') : [], Store.rpc('friend_list')]);
+    LG = { st: 'ok', me, rows: rows || [], friends: friends || [] };
+  } catch (e) { LG = { st: e.message === 'offline' ? 'off' : 'err' }; }
+  if (route.v === 'league') render();
+}
+// Errores del servidor con texto propio; el resto, uno genérico.
+const LG_ERR = { name: 'lg.nameBad', code: 'fr.bad', self: 'fr.self', limit: 'lg.limit', offline: 'lg.offline' };
+async function lgAct(fn) {
+  try { await fn(); } catch (e) { toast(t(LG_ERR[e.message] || 'lg.err')); return; }
+  LG = { st: 'idle' }; render();
+}
+function renderLeague() {
+  let h = `<div class="page lgpage"><header class="phead">${kibi('happy', 72)}<div><p class="eyebrow">${t('nav.league')}</p><h1>${t('lg.title')}</h1>
+    <p class="lead">${t('lg.lead')}</p></div></header>`;
+  if (!Store.user) return h + `<div class="card lgnote"><p>${t(Store.configured ? 'lg.needAccount' : 'lg.noServer')}</p></div></div>`;
+  if (LG.st === 'idle') setTimeout(loadLeague);
+  if (LG.st !== 'ok') {
+    const bad = LG.st === 'err' || LG.st === 'off';
+    return h + `<div class="card lgnote" role="status"><p>${t(LG.st === 'off' ? 'lg.offline' : bad ? 'lg.err' : 'lg.loading')}</p>
+      ${bad ? `<button class="btn small ghost" data-act="lg-retry">${t('lg.retry')}</button>` : ''}</div></div>`;
+  }
+  const { me, rows, friends } = LG, n = rows.length;
+  h += `<ol class="lgladder" aria-label="${t('lg.ladder')}">${TIERS.map((x, i) => `<li class="${i === me.tier ? 'on' : i < me.tier ? 'past' : ''}" ${i === me.tier ? 'aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
+  if (!me.public) h += `<section class="card lgjoin"><p>${t('lg.private')}</p><button class="btn primary" data-act="lg-join">${I.trophy}${t('lg.join')}</button></section>`;
+  else {
+    h += `<section class="card lgtable"><div class="card-h"><h3>${t('lg.league', { t: TIERS[me.tier] })}</h3><span class="mono">${t('lg.ends', { d: fmtDate(me.week_end + 'T12:00') })}</span></div>
+      ${n <= 1 ? `<p class="note">${t('lg.empty')}</p>` : ''}<ol class="lgrows">${rows.map(r => {
+      const up = me.tier < 5 && r.rank <= me.promote && r.points > 0, down = me.tier > 0 && r.rank > Math.max(n - me.demote, me.promote);
+      return `<li class="${r.me ? 'me' : ''}${up ? ' up' : ''}${down ? ' down' : ''}"><span class="lgrank mono">${r.rank}</span><span class="lgname">${esc(r.name)}${r.me ? ` <small>${t('lg.you')}</small>` : ''}</span>
+        <b class="mono">${t('lg.pts', { n: r.points })}</b>${r.me ? '<span></span>' : `<button class="iconbtn" data-lgreport="${esc(r.ref)}" data-name="${esc(r.name)}" aria-label="${t('lg.report')}: ${esc(r.name)}" title="${t('lg.report')}">${I.flag}</button>`}</li>`;
+    }).join('')}</ol><p class="note">${me.tier < 5 ? t('lg.up', { n: me.promote }) : ''}${me.tier < 5 && me.tier > 0 ? ' · ' : ''}${me.tier > 0 ? t('lg.down', { n: me.demote }) : ''}</p></section>`;
+  }
+  h += `<section class="card lgme"><label for="lgName"><b>${t('lg.name')}</b></label><p class="note">${t('lg.nameDesc')}</p>
+    <div class="lgform"><input id="lgName" maxlength="20" value="${esc(me.name)}" autocomplete="off" spellcheck="false"><button class="btn small" data-act="lg-name">${t('lg.save')}</button></div>
+    ${me.public ? `<p class="note">${t('lg.leaveDesc')} <button class="linkbtn" data-act="lg-leave">${t('lg.leave')}</button></p>` : ''}</section>
+  <h2>${t('fr.title')}</h2><section class="card lgfriends"><p class="note">${t('fr.lead')}</p>
+    <div class="lgcode"><span>${t('fr.code')}</span><code>${esc(me.invite_code)}</code><button class="btn small ghost" data-act="fr-copy">${t('fr.copy')}</button></div>
+    <div class="lgform"><input id="frCode" maxlength="8" placeholder="${t('fr.placeholder')}" aria-label="${t('fr.placeholder')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="btn small" data-act="fr-add">${t('fr.add')}</button></div>
+    ${friends.length ? `<ul class="lgrows">${friends.map(f => `<li><span class="lgname">${esc(f.name)}</span><small class="mono">${I.flame}${t('fr.streak', { n: f.streak })} · ${TIERS[f.tier]}</small>
+      <button class="iconbtn" data-frremove="${esc(f.code)}" aria-label="${t('fr.remove')}: ${esc(f.name)}" title="${t('fr.remove')}">${I.x}</button></li>`).join('')}</ul>` : `<p class="note">${t('fr.none')}</p>`}</section>`;
+  return h + `</div>`;
+}
+function reportModal(ref, name) {
+  openModal(`<h2>${t('lg.reportTitle', { n: esc(name) })}</h2><div class="acts">
+    <button class="btn" data-act="lg-rep" data-kind="name" data-ref="${esc(ref)}">${t('lg.reportName')}</button>
+    <button class="btn" data-act="lg-rep" data-kind="score" data-ref="${esc(ref)}">${t('lg.reportScore')}</button>
+    <button class="btn ghost" data-act="close">${t('common.close')}</button></div>`);
 }
 
 /* ---------- vista: perfil ---------- */
@@ -1265,10 +1334,11 @@ function render(swap) {
   const m = $('#main');
   if (cm) { flushDraft(); cm.destroy(); cm = null; }
   m.classList.toggle('swap', !!swap && !firstRender);
-  if (!CUR.data && !['profile', 'courses', 'suggest', 'kibi', 'workshop'].includes(route.v) && !route.ws) m.innerHTML = `<div class="wrap"><div class="nextday">${kibi('sad', 90)}<h2>${t('content.missing')}</h2><button class="btn primary" data-go="courses">${t('nav.courses')}</button></div></div>`;
-  else m.innerHTML = route.v === 'day' ? renderDay() : route.v === 'code' ? renderCode() : route.v === 'courses' ? renderCourses() : route.v === 'profile' ? renderProfile() : route.v === 'kibi' ? renderWardrobe() : route.v === 'workshop' ? renderWorkshop() : route.v === 'suggest' ? renderSuggest() : renderMap();
+  if (!CUR.data && !['profile', 'courses', 'suggest', 'kibi', 'workshop', 'league'].includes(route.v) && !route.ws) m.innerHTML = `<div class="wrap"><div class="nextday">${kibi('sad', 90)}<h2>${t('content.missing')}</h2><button class="btn primary" data-go="courses">${t('nav.courses')}</button></div></div>`;
+  else m.innerHTML = route.v === 'day' ? renderDay() : route.v === 'code' ? renderCode() : route.v === 'courses' ? renderCourses() : route.v === 'profile' ? renderProfile() : route.v === 'league' ? renderLeague() : route.v === 'kibi' ? renderWardrobe() : route.v === 'workshop' ? renderWorkshop() : route.v === 'suggest' ? renderSuggest() : renderMap();
   firstRender = false;
   if (route.v === 'code' && CUR.data) mountEditor();
+  if (route.ws) { const k = wsKey(S.course, route.ws.pid, route.ws.s); if (!wsOpenAt[k]) wsOpenAt[k] = Date.now(); }
 }
 async function onRoute() {
   route = parseHash(); openPop = null; menuOpen = false; statOpen = null;
@@ -2089,7 +2159,7 @@ async function boot() {
   Store.on(ev => {
     if (ev === 'sync') document.querySelectorAll('[data-sync]').forEach(el => { el.outerHTML = syncHTML(); });
     if (ev === 'recovery') pwModal();
-    if (ev === 'signedout' && !$('#shell').hidden) { S = Store.state; showAuth(); }
+    if (ev === 'signedout' && !$('#shell').hidden) { S = Store.state; LG = { st: 'idle' }; showAuth(); }
   });
   const r = await Store.init();
   S = Store.state;
@@ -2142,6 +2212,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (d.wtab) { wTab = d.wtab; render(); return; }
+  if (d.lgreport) { reportModal(d.lgreport, d.name || ''); return; }
+  if (d.frremove) { lgAct(() => Store.rpc('friend_remove', { p_code: d.frremove })); return; }
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
   if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
@@ -2154,6 +2226,23 @@ document.addEventListener('click', async e => {
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
     case 'download': downloadCourse(); break;
+    case 'lg-retry': LG = { st: 'idle' }; render(); break;
+    case 'lg-join': lgAct(() => Store.rpc('league_set', { p_public: true })); break;
+    case 'lg-leave': lgAct(() => Store.rpc('league_set', { p_public: false })); break;
+    case 'lg-name': {
+      const v = ($('#lgName') || {}).value.trim();
+      if (!/^[A-Za-z0-9ÁÉÍÓÚÜÑÇÀÈÌÒÙáéíóúüñçàèìòù_-]{3,20}$/.test(v)) { toast(t('lg.nameBad')); break; }
+      lgAct(async () => { await Store.rpc('league_set', { p_name: v }); toast(t('lg.saved')); });
+      break;
+    }
+    case 'fr-copy': try { await navigator.clipboard.writeText(LG.me.invite_code); toast(t('fr.copied')); } catch (err) { toast(t('day.copyFail')); } break;
+    case 'fr-add': {
+      const v = ($('#frCode') || {}).value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8}$/.test(v)) { toast(t('fr.bad')); break; }
+      lgAct(async () => { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: v }) })); });
+      break;
+    }
+    case 'lg-rep': closeModal(); lgAct(async () => { await Store.rpc('league_report', { p_ref: d.ref, p_kind: d.kind }); toast(t('lg.reported')); }); break;
     case 'repaso': startRepaso(); break;
     case 'daily': startDaily(); break;
     case 'buy': {
