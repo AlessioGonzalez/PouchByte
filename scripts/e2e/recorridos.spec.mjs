@@ -153,8 +153,8 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  // Armario: 94 de logros, niveles, rachas y secretos; tienda: 6 destacados de hoy y el resto en el catálogo.
-  await expect(page.locator('.wslot .wtile')).toHaveCount(94);
+  // Armario: 104 de logros, niveles, rachas, ligas y secretos; tienda: 6 destacados de hoy y el resto en el catálogo.
+  await expect(page.locator('.wslot .wtile')).toHaveCount(104);
   await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
   await page.locator('[data-wtab="sign"]').click();
@@ -470,6 +470,7 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
         if (n === 'user_set') { if (a.p_username === 'pillado') return Promise.resolve({ data: null, error: { hint: 'taken', message: 'taken' } }); db.username = a.p_username; return ok(a.p_username); }
         if (n === 'friend_requests') return ok(db.reqs);
         if (n === 'friend_answer') { db.reqs = db.reqs.filter(q => q.username !== a.p_username); if (a.p_accept) db.friends.push({ code: 'BEAB1234', name: 'Bea', streak: 2, tier: 1, username: a.p_username }); return ok(null); }
+        if (n === 'league_awards') return ok(db.awards || []);
         if (n === 'friend_request') { if (a.p_username !== 'dani_d') return Promise.resolve({ data: null, error: { hint: 'nouser', message: 'nouser' } }); db.sent.push(a.p_username); return ok('sent'); }
         if (n === 'league_set') { if (a.p_name !== undefined) db.name = a.p_name; if (a.p_public !== undefined) db.public = a.p_public; return ok(null); }
         if (n === 'league_standings') return ok([{ ref: 'r1', name: db.name, points: 40, me: true, rank: 1 }, { ref: 'r2', name: 'Bea', points: 30, me: false, rank: 2 }]);
@@ -483,6 +484,8 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   await page.goto('/?e2e=1#map');
   await page.goto('/?e2e=1#liga');
   await page.locator('[data-act="lg-join"]').click();
+  await expect(page.locator('.lgladder li')).toHaveCount(10);
+  await expect(page.locator('.lgprize .trophy')).toHaveCount(3);
   await expect(page.locator('.lgtable .lgrows li')).toHaveCount(2);
   await expect(page.locator('.lgrows li.me')).toContainText('Kibi-AB12');
   // Nombre: el filtro del navegador rechaza lo que no cumple el formato antes de llamar al servidor.
@@ -509,10 +512,14 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   await expect(page.locator('#unIn')).toHaveValue('pillado');
   await page.locator('#unGo').click();
   await expect(page.locator('#unMsg')).toHaveClass(/bad/);
+  // Trofeos: el servidor da un top 3 (2.º en Brote); al recargar la liga sale el premio con el disfraz.
+  await page.evaluate(() => { window.__lgdb.awards = [{ week: '2026-11-23', tier: 1, rank: 2, points: 50 }]; });
   await page.locator('#unIn').fill('ana.dev');
   await page.locator('#unGo').click();
-  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('#modal .awardmodal')).toBeVisible();
+  await page.locator('#modal [data-act="close"]').click();
   await expect(page.locator('.lguser')).toContainText('@ana.dev');
+  expect(await page.evaluate(() => Object.keys(window.SintaxisStore.state.ach).filter(k => k.startsWith('lg:')))).toEqual(['lg:2026-11-23:1:2']);
   // Solicitudes: la de Bea se acepta y pasa a amigos; pedir amistad por @usuario envía una solicitud.
   await page.locator('[data-frans="bea_b"][data-ok="1"]').click();
   await expect(page.locator('.lgreqs')).toHaveCount(0);
