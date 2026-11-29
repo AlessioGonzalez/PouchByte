@@ -123,20 +123,74 @@ test('conceptos: aciertos por tema, sumados entre dispositivos', () => {
   assert.deepEqual(P.weak(m, 'java', 1), []);
 });
 
-test('repaso: un fallo queda pendiente hasta acertarlo, y se une entre dispositivos', () => {
-  const a = P.totals(P.upgrade(null)), b = P.totals(P.upgrade(null));
-  a.savedAt = b.savedAt = 1;
-  P.miss(a, 'python:3:2', 100);
-  P.miss(a, 'java:1:0', 110);
-  assert.deepEqual(P.pending(a, 'python'), ['python:3:2']);
-  P.fix(b, 'python:3:2', 200); // b no lo tenía: no inventa nada
-  assert.deepEqual(P.pending(P.merge(a, b), 'python'), ['python:3:2']);
-  P.fix(a, 'python:3:2', 150);
-  assert.deepEqual(P.pending(a, 'python'), []);
-  assert.equal(P.fixedCount(a), 1);
-  // Otro dispositivo lo vuelve a fallar más tarde: vuelve a estar pendiente.
-  P.miss(b, 'python:3:2', 300);
-  assert.deepEqual(P.pending(P.merge(a, b), 'python'), ['python:3:2']);
+/* ---------- repaso espaciado ---------- */
+// A las 10 de la mañana (hora local) del día n de noviembre de 2026.
+const at = (n, h = 10) => new Date(2026, 10, n, h).getTime();
+const fresh0 = () => { const s = P.totals(P.upgrade(null)); s.savedAt = 1; return s; };
+
+test('repaso: un fallo toca mañana y cada acierto lo aleja 1, 3, 7 y 14 días; después, aprendido', () => {
+  const s = fresh0(), ref = 'python:py-vars:2';
+  P.miss(s, ref, at(1));
+  assert.deepEqual(P.pending(s, 'python', at(1, 23)), [], 'el mismo día no toca');
+  assert.deepEqual(P.pending(s, 'python', at(2, 0)), [ref], 'al día siguiente, desde primera hora');
+  // Acertarlo antes de tiempo no adelanta el calendario.
+  P.fix(s, ref, at(1, 12));
+  assert.deepEqual(P.pending(s, 'python', at(2, 0)), [ref]);
+  let day = 2;
+  for (const gap of [1, 3, 7, 14]) {
+    P.fix(s, ref, at(day));
+    assert.deepEqual(P.pending(s, 'python', at(day + gap - 1, 23)), [], `tras el acierto del día ${day}, no toca antes de ${gap} días`);
+    assert.deepEqual(P.pending(s, 'python', at(day + gap)), [ref], `tras el acierto del día ${day}, toca a los ${gap} días`);
+    day += gap;
+  }
+  P.fix(s, ref, at(day));
+  assert.deepEqual(P.pending(s, 'python', at(day + 400)), [], 'tras el quinto acierto, aprendido');
+  assert.equal(P.fixedCount(s), 1);
+  // Un fallo de un ejercicio aprendido vuelve a empezar: mañana.
+  P.miss(s, ref, at(day + 1));
+  assert.deepEqual(P.pending(s, 'python', at(day + 2)), [ref]);
+  assert.equal(s.review[ref][3], 0);
+});
+
+test('repaso: un fallo a mitad del calendario lo devuelve a 1 día; los cursos no se mezclan', () => {
+  const s = fresh0();
+  P.miss(s, 'python:py-loops:0', at(1)); P.miss(s, 'java:java-intro:1', at(1));
+  P.fix(s, 'python:py-loops:0', at(2)); P.fix(s, 'python:py-loops:0', at(3));
+  assert.deepEqual(P.pending(s, 'python', at(4)), [], 'ahora toca a los 3 días');
+  P.miss(s, 'python:py-loops:0', at(4));
+  assert.deepEqual(P.pending(s, 'python', at(5)), ['python:py-loops:0']);
+  assert.deepEqual(P.pending(s, 'java', at(5)), ['java:java-intro:1']);
+  // Un acierto de algo que nunca se falló no crea un repaso.
+  P.fix(s, 'python:py-intro:0', at(5));
+  assert.equal(s.review['python:py-intro:0'], undefined);
+});
+
+test('repaso: merge() se queda con lo último de cada ejercicio sin perder repasos de otro dispositivo', () => {
+  const a = fresh0(), b = fresh0(), ref = 'python:py-vars:2';
+  P.miss(a, ref, at(1)); P.miss(b, ref, at(1));
+  // El móvil hace los repasos de los días 2 y 3; el PC no se entera.
+  P.fix(a, ref, at(2)); P.fix(a, ref, at(3));
+  assert.deepEqual(P.pending(P.merge(b, a), 'python', at(4)), [], 'el repaso hecho en el móvil cuenta en el PC');
+  assert.deepEqual(P.merge(b, a).review[ref], a.review[ref]);
+  assert.deepEqual(P.merge(a, b).review[ref], a.review[ref], 'en los dos sentidos');
+  // Después, el PC lo falla: lo último es el fallo, y vuelve a tocar al día siguiente.
+  P.miss(b, ref, at(5));
+  const m = P.merge(a, b);
+  assert.deepEqual(P.pending(m, 'python', at(6)), [ref]);
+  assert.equal(m.review[ref][1], a.review[ref][1], 'se conserva la fecha del último acierto');
+  // Lo que solo está en un lado se une.
+  P.miss(a, 'python:py-loops:1', at(5));
+  assert.deepEqual(Object.keys(P.merge(a, b).review).sort(), ['python:py-loops:1', ref]);
+});
+
+test('repaso: las copias antiguas [fallado, arreglado] se convierten, y se unen con las nuevas', () => {
+  const old = { v: 4, savedAt: 1, review: { 'python:py-vars:0': [at(1), 0], 'python:py-vars:1': [at(1), at(2)] } };
+  const s = P.totals(P.upgrade(old));
+  assert.deepEqual(P.pending(s, 'python', at(2)), ['python:py-vars:0'], 'el fallo sin arreglar toca al día siguiente');
+  assert.equal(s.review['python:py-vars:1'][2], 0, 'el arreglado queda aprendido');
+  const now = fresh0(); now.savedAt = 2;
+  P.miss(now, 'python:py-vars:1', at(3));
+  assert.deepEqual(P.pending(P.merge(old, now), 'python', at(4)), ['python:py-vars:0', 'python:py-vars:1']);
 });
 
 test('historial de actividad, tiempo y fechas de logros', () => {

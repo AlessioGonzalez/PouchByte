@@ -15,6 +15,8 @@ En el curso de Python, los programas del editor se ejecutan en el propio navegad
 
 El **Taller de Kibi** (pestaña Taller) tiene 12 proyectos por curso sobre la tienda de Kibi: 3 en cada uno de los días 7, 14, 21 y 30 (la caja registradora, la agenda de clientes, el informe de ventas y la tienda completa). Cada proyecto son 3 pasos encadenados: cada paso parte del código del anterior. Hay pistas en 3 niveles (la idea, la línea clave y la solución, que deja el paso sin XP) y cada proyecto terminado añade una pieza a la ilustración de la tienda. Los proyectos están en `content/workshop/` y `node scripts/check-code.mjs` ejecuta sus soluciones en los 4 lenguajes.
 
+El **Repaso de hoy** (tarjeta del mapa) trae los ejercicios del temario que fallaste cuando toca repasarlos: un fallo vuelve al día siguiente y cada acierto lo aleja 1, 3, 7 y 14 días; el siguiente acierto lo da por aprendido. Como mucho 10 por sesión, 3 XP por cada acierto a la primera y sin vidas en juego. La tarjeta solo sale si hay algo pendiente. El calendario y la unión entre dispositivos están en `assets/js/progress.js` (pruebas en `scripts/test-progress.mjs`).
+
 Si falta la traducción de un curso, la app muestra la versión en español.
 
 ## Pruebas

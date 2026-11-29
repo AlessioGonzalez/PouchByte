@@ -563,7 +563,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .lost svg{width:16px;height:16px}
 @keyframes lost{100%{transform:translateY(30px) rotate(20deg) scale(.6);opacity:0}}
 @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.ls-meta{font:500 .8125rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.ls-meta{font:500 .8125rem var(--f-mono);color:var(--muted);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ls-meta.reto{color:var(--gold-text)}
 .ls-body{overflow:auto;padding:24px max(16px, env(safe-area-inset-right,0px)) 28px max(16px, env(safe-area-inset-left,0px))}
 .ex{max-width:640px;margin-inline:auto;display:flex;flex-direction:column;gap:18px;animation:exIn .4s var(--ease)}
@@ -1034,6 +1034,9 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .wscard b{display:block}
 .wscard small{color:var(--muted);font-size:.8125rem}
 .wscard > svg:last-child{width:18px;height:18px;color:var(--muted)}
+.repcard{border-color:var(--gold)}
+.repico{display:grid;place-items:center;height:64px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-ink, var(--gold))}
+.repico svg{width:30px;height:30px}
 .wsbanner{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:var(--r-lg);border:1px solid var(--kibi-line);background:var(--kibi-soft);color:var(--ink);text-align:left}
 .wsbanner span{flex:1;font-size:.9375rem}
 .wsbanner b{color:var(--kibi-text);white-space:nowrap}

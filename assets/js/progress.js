@@ -10,8 +10,10 @@
      Fallar una sección la pone a 0. Una sección ya aprobada (state.passed, o su nivel completado) no suma.
    - Borrar el progreso (resetAt): al unir copias, la copia anterior al último borrado se descarta.
    - Conceptos (dev[].k): aciertos y respuestas por tema, con clave 'curso:día' (el día que enseña el tema).
-   - Repaso (state.review): ejercicios del temario fallados, { 'curso:día:índice': [fallado, arreglado] }
-     con las fechas de cada cosa; está pendiente mientras la última vez fue un fallo.
+   - Repaso espaciado (state.review): ejercicios del temario fallados,
+     { 'curso:día:índice': [último fallo, último acierto, próximo repaso, aciertos seguidos] } (fechas en ms).
+     Un fallo lo pone para mañana; cada acierto en un repaso pendiente lo lleva a 1, 3, 7 y 14 días, y el
+     siguiente lo da por aprendido (próximo repaso 0). Las copias antiguas guardaban solo [fallado, arreglado].
    - Logros (state.ach): fecha en que se consiguió cada uno.
    - Taller de Kibi (state.ws): fecha de cada paso ('curso:ws:proyecto:paso') y proyecto ('curso:ws:proyecto') terminados;
      state.wsSol: pasos en los que se vio la solución (ya no dan XP).
@@ -94,6 +96,7 @@
     st.passed = unalias(st.passed, (a, b) => a | b);
     for (const k in st.passed) if (st.done[k]) delete st.passed[k];
     st.review = unalias(st.review, null);
+    for (const k in st.review) st.review[k] = revEntry(st.review[k]);
     for (const id in st.dev) if (st.dev[id] && st.dev[id].k) st.dev[id].k = unalias(st.dev[id].k, sumPair);
     return st;
   }
@@ -145,7 +148,15 @@
     m.run = clone((A.run.at || 0) >= (B.run.at || 0) ? A.run : B.run);
     m.run.best = Math.max(A.run.best || 0, B.run.best || 0, m.run.cur || 0);
     m.maxStreak = Math.max(A.maxStreak || 0, B.maxStreak || 0);
-    m.review = maxPairs(A.review, B.review);
+    // Repaso: de cada ejercicio vale lo último que pasó en cualquiera de los dos dispositivos (un repaso hecho
+    // en el otro no se pierde); las fechas del último fallo y del último acierto, las más recientes.
+    m.review = {};
+    for (const k of new Set([...Object.keys(A.review), ...Object.keys(B.review)])) {
+      const a = A.review[k], b = B.review[k];
+      if (!a || !b) { m.review[k] = (a || b).slice(); continue; }
+      const last = r => Math.max(r[0], r[1]), w = last(b) > last(a) || (last(b) === last(a) && b[3] > a[3]) ? b : a;
+      m.review[k] = [Math.max(a[0], b[0]), Math.max(a[1], b[1]), w[2], w[3]];
+    }
     m.drafts = keepDrafts(Object.assign({}, A.drafts, ...Object.keys(B.drafts).filter(k => !A.drafts[k] || B.drafts[k][0] > A.drafts[k][0]).map(k => ({ [k]: B.drafts[k] }))));
     // Taller de Kibi: pasos y proyectos terminados (fecha) y soluciones vistas. Se une todo; la fecha, la más antigua.
     m.ws = {};
@@ -191,17 +202,38 @@
   // Al completar un nivel, state.done ya dice que todas sus secciones están aprobadas.
   function levelDone(s, key) { s.done[key] = true; delete s.passed[key]; }
 
-  /* ---------- repaso de fallos ---------- */
-  const REVIEW_MAX = 300;
-  function miss(s, ref, now = Date.now()) {
-    const r = s.review[ref] || (s.review[ref] = [0, 0]); r[0] = now;
-    const keys = Object.keys(s.review);
-    if (keys.length > REVIEW_MAX) keys.sort((a, b) => Math.max(...s.review[a]) - Math.max(...s.review[b])).slice(0, keys.length - REVIEW_MAX).forEach(k => delete s.review[k]);
+  /* ---------- repaso espaciado ---------- */
+  const REVIEW_MAX = 300, REVIEW_DAYS = [1, 3, 7, 14];
+  // Medianoche (hora local) de n días después de t: el repaso está listo desde primera hora de ese día.
+  const dayAfter = (t, n) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); };
+  // Entrada de cualquier versión -> [fallo, acierto, próximo, aciertos]. La antigua [fallado, arreglado]: pendiente
+  // desde el día siguiente al fallo si no se arregló; si se arregló, aprendida.
+  function revEntry(r) {
+    if (!Array.isArray(r)) return [0, 0, 0, REVIEW_DAYS.length + 1];
+    const [m = 0, f = 0] = r;
+    if (r.length >= 4) return [m, f, r[2] || 0, r[3] || 0];
+    return m > f ? [m, f, dayAfter(m, 1), 0] : [m, f, 0, REVIEW_DAYS.length + 1];
   }
-  function fix(s, ref, now = Date.now()) { if (s.review[ref]) s.review[ref][1] = now; }
-  // Fallos pendientes de un curso, del más antiguo al más reciente.
-  const pending = (s, course) => Object.keys(s.review).filter(k => k.startsWith(course + ':') && s.review[k][0] > s.review[k][1])
-    .sort((a, b) => s.review[a][0] - s.review[b][0]);
+  function miss(s, ref, now = Date.now()) {
+    const r = s.review[ref] = revEntry(s.review[ref]);
+    r[0] = now; r[2] = dayAfter(now, 1); r[3] = 0;
+    const keys = Object.keys(s.review);
+    // Si sobran, se van primero los aprendidos y después los de actividad más antigua.
+    const rank = k => (s.review[k][2] ? 1e15 : 0) + Math.max(s.review[k][0], s.review[k][1]);
+    if (keys.length > REVIEW_MAX) keys.sort((a, b) => rank(a) - rank(b)).slice(0, keys.length - REVIEW_MAX).forEach(k => delete s.review[k]);
+  }
+  // Acierto: si el repaso tocaba, pasa al siguiente plazo (o se da por aprendido). Antes de tiempo no adelanta nada.
+  function fix(s, ref, now = Date.now()) {
+    const r = s.review[ref];
+    if (!r || !r[2]) return;
+    r[1] = now;
+    if (r[2] > now) return;
+    r[3] += 1;
+    r[2] = r[3] > REVIEW_DAYS.length ? 0 : dayAfter(now, REVIEW_DAYS[r[3] - 1]);
+  }
+  // Repasos que tocan hoy en un curso: primero los que llevan más tiempo esperando.
+  const pending = (s, course, now = Date.now()) => Object.keys(s.review).filter(k => k.startsWith(course + ':') && s.review[k][2] && s.review[k][2] <= now)
+    .sort((a, b) => s.review[a][2] - s.review[b][2] || s.review[a][0] - s.review[b][0]);
   const fixedCount = s => Object.values(s.review).filter(r => r[1] > r[0]).length;
 
   // Temas con menos aciertos de un curso: [{ id, day, ok, n, acc }] (day: su número actual, de 1 a 30),
@@ -246,5 +278,5 @@
   function dropDraft(s, key) { delete s.drafts[key]; }
 
   g.NibbleProgress = { MAXH, saveDraft, draft, dropDraft, DRAFT_MAX, DRAFT_BYTES, STATS, V, fresh, upgrade, totals, merge, add, section, levelDone, dayStr, today,
-    miss, fix, pending, fixedCount, weak, history, studySeconds, unlock };
+    miss, fix, pending, fixedCount, REVIEW_DAYS, weak, history, studySeconds, unlock };
 })(typeof window !== 'undefined' ? window : globalThis);

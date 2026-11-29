@@ -77,14 +77,14 @@ revoke all on function public.save_progress(jsonb, bigint) from public, anon;
 grant execute on function public.save_progress(jsonb, bigint) to authenticated;
 
 -- =====================================================================
--- 2. Historial: una fila por cada nivel, reto, nivel extra o prueba terminados.
+-- 2. Historial: una fila por cada nivel, reto, nivel extra, prueba o repaso terminados.
 -- =====================================================================
 create table if not exists public.level_results (
   id         bigint generated always as identity primary key,
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
   course     text        not null check (course in ('python', 'java', 'javascript', 'cpp')),
   locale     text        not null check (locale in ('es', 'en', 'fr', 'it')),
-  mode       text        not null check (mode in ('practice', 'reto', 'extra', 'test')),
+  mode       text        not null,
   day        smallint    check (day between 1 and 30),
   level      smallint    check (level between 1 and 8),
   sections   smallint    not null check (sections between 1 and 50),
@@ -95,6 +95,9 @@ create table if not exists public.level_results (
   created_at timestamptz not null default now()
 );
 create index if not exists level_results_user_time on public.level_results (user_id, created_at desc);
+-- Modos (repaso: el "Repaso de hoy" del mapa). Se rehace para que las instalaciones anteriores acepten los nuevos.
+alter table public.level_results drop constraint if exists level_results_mode_check;
+alter table public.level_results add constraint level_results_mode_check check (mode in ('practice', 'reto', 'extra', 'test', 'repaso'));
 
 -- Identificador que pone la app a cada resultado. Si un envío llega pero se pierde la respuesta,
 -- o dos pestañas envían lo mismo, la fila repetida se ignora (upsert con ignoreDuplicates).
@@ -127,7 +130,7 @@ create policy "level_results: borrar las propias"
 -- porque la app envía su cola de resultados en un solo lote y un error atascaría la cola para siempre.
 --   - más de 120 resultados por usuario y hora;
 --   - menos de 2 segundos por sección;
---   - más aciertos que secciones, o más XP de la que da ese modo (práctica 5, reto 25, extra 10, prueba 20).
+--   - más aciertos que secciones, o más XP de la que da ese modo (práctica 5, reto 25, extra 10, prueba 20, repaso 30).
 -- security definer: cuenta las filas del usuario sin depender de RLS; nadie puede llamarla directamente.
 -- La fecha la pone el servidor: con una fecha antigua, la fila no contaría para el límite por hora.
 create or replace function public.level_results_guard()
@@ -136,7 +139,7 @@ begin
   new.created_at := now();
   if new.seconds < 2 * new.sections
      or new.correct > new.sections
-     or new.xp > (case new.mode when 'practice' then 5 when 'reto' then 25 when 'extra' then 10 else 20 end)
+     or new.xp > (case new.mode when 'practice' then 5 when 'reto' then 25 when 'extra' then 10 when 'repaso' then 30 else 20 end)
      or (select count(*) from public.level_results r
          where r.user_id = new.user_id and r.created_at > now() - interval '1 hour') >= 120 then
     return null;
