@@ -97,7 +97,7 @@ test('3. fallar hasta quedarse sin energía (cada sección gasta 1)', async ({ p
 
 test('4. cambiar a francés y a tema oscuro', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#profile');
+  await page.goto('/?e2e=1#profile-ajustes');
   await page.locator('.prow [data-locale="fr"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.page h1')).toHaveText('Ta progression');
@@ -143,9 +143,11 @@ test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recarg
   await page.locator('.kibistrip [data-go="kibi"]').click();
   await expect(page.locator('.wtile')).toHaveCount(83); // 77 de logros y niveles + los 6 de la tienda de hoy
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
+  await page.locator('[data-wtab="sign"]').click();
   await page.locator('[data-outfit="book"]').click();
   await expect(page.locator('[data-outfit="book"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.stage .kibi .card path[fill="#2F7DD1"]')).toHaveCount(1);
+  await page.locator('[data-wtab="head"]').click();
   await page.locator('[data-outfit="cap"]').click();
   await expect(page.locator('[data-outfit="cap"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-outfit="crown"]').click();
@@ -415,7 +417,7 @@ test.describe('sin conexión', () => {
     await start(page);
     // El service worker toma el control de la página al activarse (clients.claim).
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30000 }).toBe(true);
-    await page.goto('/?e2e=1#profile');
+    await page.goto('/?e2e=1#profile-ajustes');
     await page.locator('[data-act="download"]').click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('nibble.dl')), { timeout: 90000 }).toContain('"py":1');
     await expect(page.locator('[data-act="download"]')).toBeEnabled();

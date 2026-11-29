@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.20.0';
+const VERSION = '4.21.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -426,6 +426,7 @@ function parseHash() {
   if ((m = h.match(/^day-(\d+)-code-(\d+)$/))) return { v: 'code', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), i: +m[2] };
   if ((m = h.match(/^day-(\d+)(?:-(guide|practice))?$/))) return { v: 'day', d: Math.max(0, Math.min(DAYS - 1, +m[1] - 1)), tab: m[2] || null };
   if (h === 'courses' || h === 'profile' || h === 'kibi') return { v: h };
+  const pt = h.match(/^profile-(logros|ajustes)$/); if (pt) return { v: 'profile', ptab: pt[1] };
   if (h === 'sugerencias') return { v: 'suggest' };
   return { v: 'map' };
 }
@@ -532,10 +533,9 @@ function sideCourseHTML() {
 /* Indicadores de la barra superior: cada uno con su nombre accesible y una ficha al tocarlo que explica qué es. */
 let statOpen = null;
 function statsHTML() {
-  return [['streak', I.flame, S.streak, S.lastDay === today()], ['run', I.chain, S.run.cur, S.run.cur > 0],
-    ['xp', I.bolt, S.xp, true], ['seeds', I.seed, seedsLeft(), true], ['hearts', I.energy, S.hearts, S.hearts > 0]].map(([id, ic, n, on]) => {
+  return [['streak', I.flame, S.streak, S.lastDay === today()], ['xp', I.bolt, S.xp, true], ['seeds', I.seed, seedsLeft(), true], ['hearts', I.energy, S.hearts, S.hearts > 0]].map(([id, ic, n, on]) => {
     const unit = id === 'xp' ? 'XP' : id === 'hearts' ? `/${MAXH}` : t('stat.u.' + id, { n });
-    return `<button class="stat ${id} ${on ? 'on' : ''}" data-stat="${id}" aria-expanded="${statOpen === id}" aria-label="${esc(t('stat.' + id))}: ${n} ${esc(unit)}">${ic}<b>${n}</b><small>${esc(unit)}</small></button>`;
+    return `<button class="stat ${id} ${on ? 'on' : ''}" data-stat="${id}" aria-expanded="${statOpen === id}" aria-label="${esc(t('stat.' + id))}: ${n} ${esc(unit)}" title="${esc(t('stat.' + id))}">${ic}<b>${n}</b></button>`;
   }).join('');
 }
 function statPopHTML() {
@@ -543,7 +543,7 @@ function statPopHTML() {
   let body;
   if (id === 'hearts') body = `${heartsMeter()}<p>${t('hearts.desc', { n: EXTRA_HEARTS })}</p><p class="timer" data-timer>${timerText()}</p>
     <button class="btn gold small block" data-act="extra">${I.plus}${t('hearts.extraBtn', { n: EXTRA_HEARTS })}</button>`;
-  else if (id === 'streak') body = `<p>${t('stat.streak.d')}</p><p class="note">${S.lastDay === today() ? t('stat.streak.on') : t('stat.streak.off')}</p><p class="note shieldnote">${I.shield}${t('stat.shields', { n: P.shieldsHeld(S), m: P.SHIELD_MAX })}</p>`;
+  else if (id === 'streak') body = `<p>${t('stat.streak.d')}</p><p class="note">${S.lastDay === today() ? t('stat.streak.on') : t('stat.streak.off')}</p><p class="note shieldnote">${I.shield}${t('stat.shields', { n: P.shieldsHeld(S), m: P.SHIELD_MAX })}</p><p class="note">${I.chain} ${t('stat.run')}: <b>${S.run.cur}</b> · ${t('stat.run.best', { n: S.run.best || 0 })}</p>`;
   else if (id === 'seeds') body = `<p>${t('stat.seeds.d')}</p><button class="btn gold small block" data-go="kibi">${I.seed}${t('shop.open')}</button>`;
   else if (id === 'run') body = `<p>${t('stat.run.d')}</p><p class="note">${t('stat.run.best', { n: S.run.best || 0 })}</p>`;
   else body = `<p>${t('stat.xp.d')}</p><p class="note">${t('goal.today', { n: dailyXp(), m: S.goal })}</p>`;
@@ -558,28 +558,28 @@ function courseMenu() {
 let menuOpen = false;
 function topbarHTML() {
   return `<div class="dropwrap"><button class="cswitch" data-act="coursemenu" aria-haspopup="menu" aria-expanded="${menuOpen}">${badge(S.course)}<span class="cname">${META[S.course].name}</span>${I.caret}</button>${menuOpen ? courseMenu() : ''}</div>
-  <button class="searchbtn" data-act="palette" aria-label="${t('nav.search')}">${I.search}<span class="lbl">${t('nav.searchHint')}</span><span class="kbd">Ctrl K</span></button>
+  <button class="searchbtn" data-act="palette" aria-label="${t('nav.search')}">${I.search}<span class="lbl">${t('nav.search')}</span><span class="kbd">Ctrl K</span></button>
   <span class="grow"></span>${navigator.onLine ? '' : `<span class="offpill" data-offline role="status" title="${t('net.off')}" aria-label="${t('net.off')}">${I.wifioff}<span class="lbl">${t('net.off')}</span></span>`}<div class="stats">${statsHTML()}${statPopHTML()}</div>`;
 }
-function railHTML() {
-  const dx = dailyXp(), pct = Math.min(100, dx / S.goal * 100), n = OUTFITS.filter(([k]) => outfitOpen(k)).length;
-  return `<section class="card kibicard"><button class="kibi-poke" data-go="kibi" aria-label="${t('kibi.dress')}">${kibi('idle', 56)}</button><div><h3>${t('kibi.title')}</h3><p class="note">${t('kibi.count', { n, m: OUTFITS.length })}</p></div></section>
-  <section class="card"><div class="card-h"><h3>${t('hearts.title')}</h3><span class="timer" data-timer>${timerText()}</span></div>${heartsMeter()}
-    <p class="note">${t('hearts.desc', { n: EXTRA_HEARTS })}</p><button class="btn gold small block" data-act="extra">${I.plus}${t('hearts.extraBtn', { n: EXTRA_HEARTS })}</button></section>
-  <section class="card"><div class="card-h"><h3>${t('goal.title')}</h3><span class="mono">${dx}/${S.goal} XP</span></div>
+// "Hoy": la meta diaria y lo que toca hoy (reto diario, repaso, Taller). En pantalla ancha va en el panel derecho;
+// en estrecha, en el mapa. Nunca en los dos sitios a la vez.
+const WIDE = window.matchMedia ? matchMedia('(min-width: 1181px)') : { matches: false };
+function todayHTML() {
+  const dx = dailyXp(), pct = Math.min(100, dx / S.goal * 100);
+  return `<section class="card today"><div class="card-h"><h3>${t('today.title')}</h3><span class="mono">${dx}/${S.goal} XP</span></div>
     <span class="meter" role="progressbar" aria-label="${t('goal.title')}" aria-valuemin="0" aria-valuemax="${S.goal}" aria-valuenow="${dx}"><i style="width:${pct}%"></i></span>
-    <p class="note">${dx >= S.goal ? t('goal.done') : t('goal.left', { n: S.goal - dx })}</p></section>
-  <section class="card">${syncHTML()}${Store.user ? `<p class="note">${esc(Store.user.email || '')}</p>` : ''}</section>`;
+    <p class="note">${dx >= S.goal ? t('goal.done') : t('goal.left', { n: S.goal - dx })}</p>
+    <div class="tasks">${dailyCardHTML()}${repasoCardHTML()}${wsCardHTML(S.course)}</div></section>`;
 }
+const railHTML = () => (WIDE.matches ? todayHTML() : '');
 function renderChrome() {
   $('#brand').innerHTML = `${kibi('idle', 36)}<span class="lbl">Nibble</span>`;
   $('#sidenav').innerHTML = sideCourseHTML() + navHTML();
   $('#bottomnav').innerHTML = navHTML(true);
   $('#topbar').innerHTML = topbarHTML();
   $('#rail').innerHTML = railHTML();
-  // El estado del guardado está solo en el panel derecho (antes salía también aquí).
-  const who = Store.user ? `<div class="who"><span class="av">${esc((Store.user.email || '?')[0].toUpperCase())}</span><span class="em">${esc(Store.user.email || '')}</span><button class="iconbtn" data-act="signout" title="${t('profile.signout')}" aria-label="${t('profile.signout')}">${I.logout}</button></div>` : '';
-  $('#sidefoot').innerHTML = navBtn(navItems().find(r => r[0] === 'suggest'), 'small') + langPick() + who;
+  const who = Store.user ? `<div class="who"><span class="av">${esc((Store.user.email || '?')[0].toUpperCase())}</span><span class="em">${esc(Store.user.email || '')}${syncHTML()}</span><button class="iconbtn" data-act="signout" title="${t('profile.signout')}" aria-label="${t('profile.signout')}">${I.logout}</button></div>` : '';
+  $('#sidefoot').innerHTML = navBtn(navItems().find(r => r[0] === 'suggest'), 'small') + langPick() + (Store.user ? '' : syncHTML()) + who;
 }
 
 /* ---------- vista: mapa ---------- */
@@ -588,7 +588,7 @@ function dayRow(c, d, cur, cd) {
   const st = soon ? 'soon' : done ? 'done' : isCur ? 'cur' : !dayUnlocked(c, d) ? 'lock' : 'open';
   const end = st === 'done' ? I.check : st === 'lock' || st === 'soon' ? I.lock : st === 'cur' ? `<span class="go">${t('map.go')}</span>` : I.right;
   return `<button class="dayrow ${st}" data-go="${dayHash(d)}" style="--i:${d % 10}" aria-label="${t('day.n', { d: d + 1 })}: ${esc(dayTitle(d))}. ${t('bits.aria', { n, m: PER_DAY })}">
-    <span class="dnum">${st === 'cur' ? kibi('idle', 30, 'still') : String(d + 1).padStart(2, '0')}</span><span class="dtitle">${esc(dayTitle(d))}</span>${bitsHTML(c, d, st === 'cur' ? cur % PER_DAY : -1)}<code class="hex">${hex(byteOf(c, d))}</code><span class="dend">${end}</span></button>`;
+    <span class="dnum">${st === 'cur' ? kibi('idle', 30, 'still') : String(d + 1).padStart(2, '0')}</span><span class="dtitle">${esc(dayTitle(d))}</span>${st === 'lock' || st === 'soon' ? '<span class="nob"></span><span class="nob"></span>' : `${bitsHTML(c, d, st === 'cur' ? cur % PER_DAY : -1)}<code class="hex">${hex(byteOf(c, d))}</code>`}<span class="dend">${end}</span></button>`;
 }
 function renderMap() {
   const c = S.course, cur = currentIndex(c), cd = currentDay(c), dn = doneCount(c), all = cur >= DAYS * PER_DAY;
@@ -600,8 +600,8 @@ function renderMap() {
     <div class="row"><button class="btn primary" data-go="${dayHash(cd)}">${I.play}${dn ? t('map.continue', { d: cd + 1 }) : t('map.start')}</button><small class="mono">${t('map.levels', { n: dn, m: DAYS * PER_DAY })}</small></div></div>
     <div class="hero-visual">${registerHTML(c, cd, { cur: all ? -1 : cur % PER_DAY })}</div>
     <span class="meter course" role="progressbar" aria-label="${t('map.title', { c: META[c].name })}" aria-valuemin="0" aria-valuemax="${DAYS * PER_DAY}" aria-valuenow="${dn}"><i style="width:${dn / (DAYS * PER_DAY) * 100}%"></i></span></section>`;
-  h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(S.stats.lessons === 0 ? `<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}` : kibiSays())}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
-  h += dailyCardHTML() + repasoCardHTML() + wsCardHTML(c);
+  if (S.stats.lessons === 0) h += `<div class="kibistrip">${pokeKibi('idle', 64)}${bubble(`<b>${t('map.welcomeTitle')}</b> ${t('map.welcome')}`)}<button class="btn small ghost" data-go="kibi">${I.hanger}<span>${t('kibi.dress')}</span></button></div>`;
+  if (!WIDE.matches) h += todayHTML();
   // Un curso con semanas (NibbleWeeks) se agrupa por semana; el resto, en tres bloques de 10 días.
   const weeks = window.NibbleWeeks && NibbleWeeks[c];
   const groups = weeks ? weeks.map((b, i) => [i ? weeks[i - 1] : 0, b, t('phase.week', { n: i + 1 })]) : [0, 1, 2].map(p => [p * 10, p * 10 + 10, t('phase.' + p)]);
@@ -650,7 +650,7 @@ function renderDay() {
       const desc = st === 'locked' ? t('node.lockedDesc') : t(isReto ? 'node.retoDesc' : 'node.practiceDesc', { n: sectionsOf(k) }) + (st === 'done' ? ' ' + t('node.done') : '');
       h += `<li class="level ${st} ${isReto ? 'reto' : ''} ${justDone === key ? 'just' : ''} ${justUnlock === key ? 'unlock' : ''}">
         <span class="lbit" aria-hidden="true">${st === 'done' ? 1 : 0}</span>
-        <div class="linfo"><span class="lk">${isReto ? I.crown : ''}${t('level.bit', { n: k + 1 })}</span><b>${isReto ? t('node.reto') : t('node.practice', { n: k + 1 })}</b><p>${desc}</p></div>
+        <div class="linfo">${st === 'locked' ? '' : `<span class="lk">${isReto ? I.crown : ''}${t('level.bit', { n: k + 1 })}</span>`}<b>${st === 'locked' && isReto ? I.crown : ''}${isReto ? t('node.reto') : t('node.practice', { n: k + 1 })}</b>${st === 'locked' ? '' : `<p>${desc}</p>`}</div>
         ${st === 'locked' ? `<span class="lstate" role="img" aria-label="${t('node.locked')}">${I.lock}</span>` : `<button class="btn small ${st === 'current' ? (isReto ? 'gold' : 'primary') : 'ghost'}" data-start="${key}">${st === 'done' ? t('node.replay', { xp }) : t('node.go', { xp })}</button>`}</li>`;
     }
     h += `</ol>`;
@@ -931,7 +931,7 @@ function shopSVG(c, cls = '') {
     ${PIECES.map(([id, , g]) => `<g class="pc ${on(id) ? 'on' : 'off'}">${g}</g>`).join('')}</svg>`;
 }
 const pieceIcon = pid => { const pc = PIECES.find(p => p[0] === pid); return pc ? `<svg class="pieceic" viewBox="${pc[1]}" aria-hidden="true">${pc[2]}</svg>` : ''; };
-const wsCardHTML = c => `<button class="wscard" data-go="taller">${shopSVG(c, 'mini')}<span><b>${t('ws.title')}</b><small>${t('ws.cardDesc', { n: wsDoneCount(c), m: WS_TOTAL })}</small></span>${I.right}</button>`;
+const wsCardHTML = c => `<button class="task" data-go="taller"><span class="tico">${I.store}</span><span><b>${t('ws.title')}</b><small>${t('ws.cardDesc', { n: wsDoneCount(c), m: WS_TOTAL })}</small></span>${I.right}</button>`;
 
 function renderWorkshop() {
   if (!wsReady()) {
@@ -1000,28 +1000,31 @@ function renderCourses() {
 }
 
 /* ---------- vista: armario de Kibi ---------- */
+let wTab = 'shop';
 function renderWardrobe() {
-  const w = wearing(), n = OUTFITS.filter(([k]) => outfitOpen(k)).length;
+  const w = wearing(), n = OUTFITS.filter(([k]) => outfitOpen(k)).length, lv = S.stats.lessons || 0;
+  const nxt = OUTFITS.filter(r => lvOf(r[2]) > lv).sort((a, b) => lvOf(a[2]) - lvOf(b[2]))[0];
   let h = `<div class="page wardrobe"><section class="stage"><div class="stage-kibi">${pokeKibi('idle', 168)}</div>
     <div class="stage-copy"><p class="eyebrow">${t('nav.kibi')}</p><h1>${t('kibi.title')}</h1><p class="lead">${t('kibi.lead')}</p>${bubble(kibiSays())}
     <div class="row"><button class="btn primary" data-act="outfit-random">${I.sparkle}${t('kibi.random')}</button><button class="btn ghost" data-act="outfit-clear">${t('kibi.clear')}</button>
-    <small class="mono">${t('kibi.count', { n, m: OUTFITS.length })}</small></div></div></section>`;
+    </div><p class="note">${t('kibi.count', { n, m: OUTFITS.length })}${nxt ? ` · ${t('kibi.next', { o: t('outfit.' + nxt[0]) })}: ${t('kibi.nextIn', { k: lvOf(nxt[2]) - lv })}` : ''}</p></div></section>
+  <div class="tabs wtabs" role="tablist">${['shop', ...SLOTS].map(k => `<button role="tab" aria-selected="${wTab === k}" class="${wTab === k ? 'on' : ''}" data-wtab="${k}">${k === 'shop' ? I.seed + t('shop.tab') : t('kibi.slot.' + k)}</button>`).join('')}</div>`;
   // Tienda: disfraces que solo se compran con semillas. Uno comprado se pone y se quita aquí mismo.
   // Tienda del día: lo que se compra se queda en su hueco de abajo, para ponérselo cuando se quiera.
   const offer = shopToday();
-  h += `<section class="shop" id="tienda"><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div>
+  h += `<section class="shop" id="tienda" ${wTab === 'shop' ? '' : 'hidden'}><div class="shop-h"><h2>${t('shop.title')}</h2><span class="seedpill">${I.seed}${t('shop.balance', { n: seedsLeft() })}</span></div>
     <p class="note">${t('shop.lead')} <span class="mono" data-shoptimer>${t('shop.rotates', { t: fmtHM(msToMidnight()) })}</span></p>`;
   h += offer.length ? `<div class="wgrid">${offer.map(k => { const sl = OUTFITS.find(r => r[0] === k)[1];
     return `<button class="wtile shoptile forsale" data-outfit="${k}" data-price="${SHOP_PRICES[k]}" aria-pressed="false">${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${I.seed}${t('shop.price', { n: SHOP_PRICES[k] })}</small></button>`; }).join('')}</div>` : `<p class="note">${t('shop.allOwned')}</p>`;
   h += `</section>`;
   for (const sl of SLOTS) {
-    h += `<h2>${t('kibi.slot.' + sl)}</h2><div class="wgrid">`;
+    h += `<section class="wslot" ${wTab === sl ? '' : 'hidden'}><div class="wgrid">`;
     for (const [k, , a] of OUTFITS.filter(r => r[1] === sl && (!isShop(r) || S.shop[r[0]]))) {
       const on = w[sl] === k, op = outfitOpen(k);
       h += `<button class="wtile ${on ? 'on' : ''} ${op ? '' : 'locked'}" data-outfit="${k}" aria-pressed="${on}">
         ${kibi('idle', 76, 'still', { [sl]: k })}<b>${t('outfit.' + k)}</b><small>${op ? t(on ? 'kibi.wearing' : 'kibi.wear') : I.lock + esc(reqText(a))}</small></button>`;
     }
-    h += `</div>`;
+    h += `</div></section>`;
   }
   return h + `</div>`;
 }
@@ -1098,21 +1101,9 @@ function hexdumpHTML(c) {
   return `<div class="card wide"><div class="card-h"><h3>${t('profile.bytes', { c: META[c].name })}</h3><span class="mono">${full}/30</span></div>
     <div class="hexdump" role="img" aria-label="${t('profile.bytesAria', { n: full })}">${rows}</div><p class="note">${t('profile.bytesDesc')}</p></div>`;
 }
-// Tarjeta de Kibi en las estadísticas: con lo que lleva puesto, sus disfraces y cuánto falta para el siguiente de nivel.
-function kibiStatsHTML() {
-  const n = S.stats.lessons || 0, have = OUTFITS.filter(([k]) => outfitOpen(k)).length;
-  const nxt = OUTFITS.filter(r => lvOf(r[2]) > n).sort((a, b) => lvOf(a[2]) - lvOf(b[2]))[0];
-  const prev = Math.max(0, ...OUTFITS.map(r => lvOf(r[2])).filter(v => v && v <= n));
-  const pct = nxt ? Math.round((n - prev) / (lvOf(nxt[2]) - prev) * 100) : 100;
-  return `<div class="card kibistat"><div class="ks-kibi">${pokeKibi('happy', 104)}</div><div class="ks-body"><h3>${t('kibi.statsTitle')}</h3>
-    <p class="note">${t('kibi.statsLevels', { n })} · ${t('kibi.count', { n: have, m: OUTFITS.length })}</p>
-    ${nxt ? `<div class="ks-next">${kibi('idle', 40, 'still', { [nxt[1]]: nxt[0] })}<div><b>${t('kibi.next', { o: t('outfit.' + nxt[0]) })}</b><small>${t('kibi.nextIn', { k: lvOf(nxt[2]) - n })}</small>
-      <span class="meter" role="progressbar" aria-label="${t('kibi.next', { o: t('outfit.' + nxt[0]) })}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div></div>` : `<p>${t('kibi.allLv')}</p>`}
-    <button class="btn small ghost" data-go="kibi">${I.hanger}${t('kibi.dress')}</button></div></div>`;
-}
 function statsSection() {
   const td = P.history(S, 1)[0], weak = P.weak(S, S.course).slice(0, 4), due = P.pending(S, S.course).length;
-  return `<h2>${t('stats.title')}</h2><div class="sgrid">${kibiStatsHTML()}${activityHTML()}${hexdumpHTML(S.course)}
+  return `<h2>${t('stats.title')}</h2><div class="sgrid">${activityHTML()}${hexdumpHTML(S.course)}
     <div class="card"><h3>${t('stats.weak')} · ${META[S.course].name}</h3>${weak.length ? `<ul class="weak">${weak.map(w => `<li><button class="linkbtn" data-go="${dayHash(w.day - 1, 'guide')}">${t('day.n', { d: w.day })}: ${esc(dayTitle(w.day - 1))}</button><small>${t('stats.weakAcc', { p: Math.round(w.acc * 100), n: w.n })}</small></li>`).join('')}</ul>` : `<p class="note">${t('stats.weakNone')}</p>`}
       <p class="note">${due ? t('stats.review', { n: due }) : t('stats.reviewNone')}</p></div>
     <div class="card"><h3>${t('stats.time')}</h3><p class="bignum mono">${fmtTime(P.studySeconds(S))}</p>
@@ -1147,25 +1138,31 @@ async function downloadCourse() {
   } catch (e) { dlBusy = 'err'; }
   render();
 }
+const PTABS = [['progreso', 'profile.tab.progress', ''], ['logros', 'profile.ach', '-logros'], ['ajustes', 'profile.settings', '-ajustes']];
+const profileTabs = tab => `<div class="tabs" role="tablist">${PTABS.map(([k, key, suf]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-go="profile${suf}">${t(key)}</button>`).join('')}</div>`;
 function renderProfile() {
-  const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0;
+  const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0, tab = route.ptab || 'progreso';
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
-    <p class="lead">${Store.user ? esc(Store.user.email || '') : t('profile.localTitle')}</p></div></header>
-   <div class="ptiles">
+    <p class="lead">${Store.user ? esc(Store.user.email || '') : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
+  if (tab === 'progreso') {
+  h += `<div class="ptiles">
     <div class="ptile"><span>${t('profile.streak', { n: S.streak })}</span><b>${S.streak}</b></div>
     <div class="ptile"><span>${t('profile.xp')}</span><b>${S.xp}</b></div>
     <div class="ptile"><span>${t('profile.levels')}</span><b>${S.stats.lessons}</b></div>
     <div class="ptile"><span>${t('profile.acc')}</span><b>${acc}%</b></div>
-    <div class="ptile"><span>${t('profile.run')}</span><b>${S.run.cur}</b></div>
-    <div class="ptile"><span>${t('profile.runBest')}</span><b>${S.run.best}</b></div>
    </div>${statsSection()}<h2>${t('profile.courses')}</h2><div class="plist">`;
   for (const c of COURSES) {
     const p = Math.round(doneCount(c) / (DAYS * PER_DAY) * 100);
     h += `<div class="prow">${badge(c)}<div><b>${META[c].name}</b><p>${p === 100 ? t('courses.done') : t('courses.next', { d: currentDay(c) + 1 })}</p>${stripHTML(c)}</div><small class="mono">${p}%<br>${S.courseXp[c] || 0} XP</small></div>`;
   }
-  h += `</div><h2>${t('profile.ach')}</h2><div class="achgrid">`;
+  h += '</div>';
+  }
+  if (tab === 'logros') {
+  h += `<div class="achgrid">`;
   ACH.forEach(([id, f, ic]) => { const on = f(); h += `<div class="ach ${on ? 'on' : ''}"><span class="medal">${ic}</span><b>${t('ach.' + id)}</b><p>${t('ach.' + id + '.d')}</p><small>${on ? (S.ach[id] > 1 ? t('profile.achAt', { d: fmtDate(S.ach[id]) }) : t('profile.achieved')) : t('profile.pending')}</small></div>`; });
-  h += `</div><h2>${t('profile.settings')}</h2><div class="plist">
+  h += '</div>';
+  }
+  if (tab === 'ajustes') h += `<div class="plist">
     <div class="prow"><span class="medal">${I.globe}</span><div><b>${t('profile.lang')}</b><p>${t('profile.langDesc')}</p></div>${langPick()}</div>
     <div class="prow"><span class="medal">${I.sun}</span><div><b>${t('profile.theme')}</b><p>${t('profile.themeDesc')}</p></div>
       ${seg(t('profile.theme'), THEMES.map(th => [th, t('theme.' + th)]), S.theme || 'auto', 'theme-set')}</div>
@@ -1189,8 +1186,8 @@ function renderProfile() {
     ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
       <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>`
       : `<div class="prow"><span class="medal">${I.user}</span><div><b>${t('profile.localTitle')}</b><p>${t('profile.localMode')}</p>${syncHTML()}</div><span></span></div>`}
-   </div></div>`;
-  return h;
+   </div>`;
+  return h + '</div>';
 }
 
 /* ---------- bienvenida en 3 pasos (la primera vez) ---------- */
@@ -1547,7 +1544,7 @@ const REPASO_MAX = 10, REPASO_XP = 3;
 const repasoList = () => (CUR.data ? dueExercises(currentDay(S.course)).slice(0, REPASO_MAX) : []);
 function repasoCardHTML() {
   const n = repasoList().length;
-  return n ? `<button class="wscard repcard" data-act="repaso"><span class="repico">${I.repeat}</span><span><b>${t('rep.title')}</b><small>${t('rep.desc', { n, xp: n * REPASO_XP })}</small></span>${I.right}</button>` : '';
+  return n ? `<button class="task repcard" data-act="repaso"><span class="tico">${I.repeat}</span><span><b>${t('rep.title')}</b><small>${t('rep.desc', { n, xp: n * REPASO_XP })}</small></span>${I.right}</button>` : '';
 }
 function startRepaso() {
   const due = repasoList();
@@ -1561,7 +1558,7 @@ const DAILY_XP = 15, DAILY_SEEDS = 10;
 const dailyEx = () => (window.NibblePractice ? NibblePractice.daily(S.course, today(), currentDay(S.course) + 1, t) : null);
 function dailyCardHTML() {
   if (S.dch[today()] || !window.NibblePractice) return '';
-  return `<button class="wscard dcard" data-act="daily"><span class="repico">${I.target}</span><span><b>${t('daily.title')}</b><small>${t('daily.desc', { xp: DAILY_XP, s: DAILY_SEEDS })}</small></span>${I.right}</button>`;
+  return `<button class="task dcard" data-act="daily"><span class="tico">${I.target}</span><span><b>${t('daily.title')}</b><small>${t('daily.desc', { xp: DAILY_XP, s: DAILY_SEEDS })}</small></span>${I.right}</button>`;
 }
 function startDaily() {
   const ex = dailyEx();
@@ -2086,6 +2083,7 @@ async function boot() {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updateBar(); });
     navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
   }
+  if (WIDE.addEventListener) WIDE.addEventListener('change', () => { if (!$('#shell').hidden) render(); });
   const net = () => { const tb = $('#topbar'); if (tb && tb.innerHTML) tb.innerHTML = topbarHTML(); };
   addEventListener('online', net); addEventListener('offline', net);
   Store.on(ev => {
@@ -2143,6 +2141,7 @@ document.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(code); toast(t('day.copied')); } catch (err) { toast(t('day.copyFail')); }
     return;
   }
+  if (d.wtab) { wTab = d.wtab; render(); return; }
   if (d.sym !== undefined) { if (cm) cm.insert(d.sym); return; }
   if (d.act === 'code-run' || d.act === 'code-check') { runCode(d.act === 'code-check'); return; }
   if (d.act === 'code-reset') { const ex = labEx(); if (cm && ex) { cm.set(ex.start); cmPending = [curLabKey(), ex.start, ex.start]; flushDraft(); $('#draftNote').textContent = ''; cm.focus(); } return; }
@@ -2160,7 +2159,7 @@ document.addEventListener('click', async e => {
     case 'buy': {
       const id = d.id, r = OUTFITS.find(x => x[0] === id);
       if (r && shopToday().includes(id) && P.buy(S, id, SHOP_PRICES)) {
-        S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); Store.save(); closeModal(); render();
+        S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); wTab = r[1]; Store.save(); closeModal(); render();
         toast(t('shop.bought', { o: t('outfit.' + id) })); sfx('win');
       }
       break;
