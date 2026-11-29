@@ -1,4 +1,5 @@
 // Entrada del paquete de CodeMirror que genera scripts/build-vendor.mjs. Expone window.NibbleCM.
+/* global window */
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';

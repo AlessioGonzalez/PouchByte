@@ -59,6 +59,10 @@ jobs:
       - name: Instalar Playwright
         run: npm ci && npx playwright install --with-deps chromium firefox webkit
 
+      # ESLint: errores comunes y nombres sin definir, también entre los módulos de la interfaz (eslint.config.mjs).
+      - name: Revisar el código
+        run: npm run lint
+
       # schema.sql (dos veces) y test-rls.sql en PGlite, un Postgres sin servidor: seguridad por filas, límites y cuota.
       - name: Probar la base de datos
         run: npm run test:db

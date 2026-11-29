@@ -1,4 +1,5 @@
 /* JavaScript · Italiano */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('javascript', 'it', {
   tag: 'Dal primo console.log a un negozio sul web con dati, test e Node.js: quattro settimane, con un progetto alla fine di ognuna.',
   days: [
@@ -39,7 +40,7 @@
         mc('Come si mostra un messaggio nella console in JavaScript?', ['console.log("Ciao")', 'print("Ciao")', 'System.out.println("Ciao")', 'echo "Ciao"'], '`console.log` è il modo standard di scrivere nella console. `print` è di Python.'),
         mc('Come si scrive un commento di una riga?', ['// commento', '# commento', '<!-- commento -->', '-- commento'], 'Tutto ciò che segue `//` su quella riga viene ignorato. `/* */` serve per più righe.'),
         mc('Dove si può eseguire JavaScript?', ['Nel browser e fuori con Node.js', 'Solo nel browser', 'Solo su Windows', 'Solo dentro Java'], 'Tutti i browser lo eseguono, e Node.js lo porta sui server e nel terminale.'),
-        out(`console.log(2 + 3 * 4);`, ['14', '20', '24', '9'], 'La moltiplicazione si calcola prima dell’addizione: 3 * 4 = 12 e 2 + 12 = 14.'),
+        out(`console.log(2 + 3 * 4);`, ['14', '20', '24', '9'], 'La moltiplicazione si calcola prima dell’addizione: 3 * 4 = 12 e 2 + 12 = `14`.'),
         ord('Scrivi la riga che mostra Ciao, mondo nella console', ['console', '.', 'log', '(', '"Ciao, mondo"', ')'], ['print', 'echo'], 'Si chiama il metodo `log` dell’oggetto `console` con il testo tra parentesi.'),
         mc('In cosa si differenzia `console.error` da `console.log`?', ['Scrive nell’output degli errori e il browser lo segna come errore', 'Ferma il programma', 'Lancia un’eccezione', 'Non c’è nessuna differenza'], 'Per lanciare davvero un errore si usa `throw`.'),
         out(`const n = 5;\nconsole.log("Totale:", n, "articoli");`, ['Totale: 5 articoli', 'Totale:5articoli', 'Totale: n articoli', 'Totale: 5, articoli'], 'Gli argomenti si mostrano separati da uno spazio.'),
@@ -192,11 +193,11 @@
       x: [
         out(`for (let i = 0; i < 3; i++) {\n  console.log(i);\n}`, ['0\n1\n2', '1\n2\n3', '0\n1\n2\n3', '3'], '`i` inizia da 0 e il ciclo si ferma quando arriva a 3, senza eseguire quel giro.'),
         fill(`for (const frutto ___ ["pera", "uva"]) {\n  console.log(frutto);\n}`, ['of', 'in', 'from', 'at'], '`for...of` scorre i valori dell’array.'),
-        out(`let i = 0;\nwhile (i < 3) i++;\nconsole.log(i);`, ['3', '2', '4', '0'], 'Il ciclo termina quando `i` vale 3, ed è quel valore che si stampa.'),
+        out(`let i = 0;\nwhile (i < 3) i++;\nconsole.log(i);`, ['3', '2', '4', '0'], 'Il ciclo termina quando `i` vale `3`, ed è quel valore che si stampa.'),
         typ('Esci dal ciclo appena trovi il numero cercato', `for (const n of numeri) {\n  if (n === cercato) ___;\n}`, ['break', 'break;'], '`break` termina il ciclo immediatamente.'),
         out(`for (const i in ["a", "b"]) {\n  console.log(i);\n}`, ['0\n1', 'a\nb', '["a", "b"]', 'undefined'], '`for...in` scorre le chiavi (gli indici); `for...of` scorre i valori.'),
         out(`let s = "";\nfor (const c of "abc") {\n  s = c + s;\n}\nconsole.log(s);`, ['cba', 'abc', 'c', 'bca'], 'Ogni lettera si mette davanti a ciò che è stato accumulato, quindi il testo risulta invertito.'),
-        out(`let s = 0;\nfor (let i = 1; i <= 10; i++) {\n  if (i % 2) continue;\n  s += i;\n}\nconsole.log(s);`, ['30', '25', '55', '10'], '`i % 2` vale 1 (truthy) per i dispari, che vengono saltati: 2 + 4 + 6 + 8 + 10 = 30.'),
+        out(`let s = 0;\nfor (let i = 1; i <= 10; i++) {\n  if (i % 2) continue;\n  s += i;\n}\nconsole.log(s);`, ['30', '25', '55', '10'], '`i % 2` vale 1 (truthy) per i dispari, che vengono saltati: 2 + 4 + 6 + 8 + 10 = `30`.'),
         out(`const voti = [8, 3, 10, 6, 2];\nlet promossi = 0;\nlet somma = 0;\nfor (const v of voti) {\n  if (v < 5) continue;\n  promossi++;\n  somma += v;\n}\nconsole.log(promossi, somma / promossi);`, ['3 8', '5 5.8', '3 4.8', '2 9'], 'Si saltano il 3 e il 2. Restano 8, 10 e 6: tre promossi che sommano 24, e 24 / 3 = 8.'),
       ],
     },
@@ -231,7 +232,7 @@
         fill(`const doppio = (n) ___ n * 2;`, ['=>', '->', '=', ':'], 'Le funzioni freccia usano `=>`. Con una sola espressione, il `return` è implicito.'),
         out(`function saluta(n = "amico") {\n  return "Ciao " + n;\n}\nconsole.log(saluta());`, ['Ciao amico', 'Ciao undefined', 'Ciao', 'Errore'], 'Se non passi l’argomento, si usa il valore predefinito.'),
         typ('Fai in modo che la funzione restituisca l’area del cerchio', `function area(r) {\n  ___ Math.PI * r * r;\n}`, 'return', 'Senza `return`, la funzione calcolerebbe il valore ma restituirebbe `undefined`.'),
-        out(`const f = function (x) {\n  return x * x;\n};\nconsole.log(f(4));`, ['16', '8', 'x * x', 'undefined'], 'È un’espressione di funzione salvata in una variabile: 4 * 4 = 16.'),
+        out(`const f = function (x) {\n  return x * x;\n};\nconsole.log(f(4));`, ['16', '8', 'x * x', 'undefined'], 'È un’espressione di funzione salvata in una variabile: 4 * 4 = `16`.'),
         out(`console.log(f());\n\nfunction f() {\n  return "pronto";\n}`, ['pronto', 'undefined', 'Errore', 'f'], 'Le dichiarazioni `function` vengono sollevate: si possono usare prima di essere scritte.'),
         out(`let x = 1;\nfunction cambia() {\n  let x = 2;\n  return x;\n}\nconsole.log(cambia(), x);`, ['2 1', '2 2', '1 1', '1 2'], 'La `x` interna è un’altra variabile locale; la `x` esterna vale ancora 1.'),
         out(`function somma(...n) {\n  let t = 0;\n  for (const v of n) t += v;\n  return t;\n}\nconsole.log(somma(1, 2, 3), somma());`, ['6 0', '6 undefined', '[1, 2, 3] 0', '123 0'], '`...n` riunisce gli argomenti in un array. Senza argomenti l’array è vuoto e il totale resta 0.'),
@@ -302,7 +303,7 @@
           code: `const spesa = ["latte", "pane"];\nspesa.push("uova");\nif (!spesa.includes("caffè")) spesa.push("caffè");\nspesa.splice(spesa.indexOf("pane"), 1);  // il pane l’abbiamo già comprato\nconsole.log(spesa.length, spesa.join(", "));  // 3 latte, uova, caffè` },
       ],
       x: [
-        out(`const frutti = ["pera", "uva"];\nfrutti.push("kiwi");\nconsole.log(frutti.length);`, ['3', '2', 'kiwi', 'Errore'], '`push` aggiunge alla fine e la dimensione diventa 3.'),
+        out(`const frutti = ["pera", "uva"];\nfrutti.push("kiwi");\nconsole.log(frutti.length);`, ['3', '2', 'kiwi', 'Errore'], '`push` aggiunge alla fine e la dimensione diventa `3`.'),
         ord('Aggiungi il 4 alla fine dell’array nums', ['nums', '.', 'push', '(', '4', ')'], ['append', 'add'], 'Gli array di JavaScript usano `push`. `append` è di Python.'),
         fill(`const voti = [7, 9, 4];\nconst ultimo = voti[voti.___ - 1];`, ['length', 'size', 'count', 'length()'], '`length` è una proprietà, non un metodo: va senza parentesi. L’ultimo indice è `length - 1`.'),
         out(`const a = [1, 2, 3];\nconsole.log(a.indexOf(2), a.includes(5));`, ['1 false', '2 false', '1 true', '-1 false'], 'Il 2 è all’indice 1 e il 5 non c’è.'),
@@ -381,7 +382,7 @@
         out(`const nums = [1, 2, 3];\nconsole.log(nums.map((n) => n * 10));`, ['[10, 20, 30]', '[1, 2, 3]', '60', '[10]'], '`map` crea un nuovo array con ogni elemento trasformato.'),
         out(`console.log([5, 12, 8, 20].filter((n) => n > 10));`, ['[12, 20]', '[5, 8]', '2', '[true, false]'], '`filter` tiene gli elementi per cui il callback restituisce true.'),
         fill(`const prodotti = [{ prezzo: 5 }, { prezzo: 9 }];\nconst prezzi = prodotti.___((p) => p.prezzo);  // [5, 9]`, ['map', 'filter', 'forEach', 'reduce'], '`map` trasforma ogni oggetto nel suo prezzo. `forEach` non restituisce nulla.'),
-        out(`const totale = [1, 2, 3, 4].reduce((acc, n) => acc + n, 0);\nconsole.log(totale);`, ['10', '24', '[1, 2, 3, 4]', '0'], '`reduce` accumula partendo da 0: 0 + 1 + 2 + 3 + 4 = 10.'),
+        out(`const totale = [1, 2, 3, 4].reduce((acc, n) => acc + n, 0);\nconsole.log(totale);`, ['10', '24', '[1, 2, 3, 4]', '0'], '`reduce` accumula partendo da 0: 0 + 1 + 2 + 3 + 4 = `10`.'),
         out(`const nums = [1, 2, 3, 4];\nconsole.log(nums.find((n) => n > 2), nums.some((n) => n > 3));`, ['3 true', '[3, 4] true', '3 false', '4 true'], '`find` restituisce il primo elemento che soddisfa la condizione; `some` indica se almeno uno la soddisfa.'),
         out(`const persone = [{ n: "Ana", e: 30 }, { n: "Leo", e: 8 }, { n: "Eva", e: 45 }];\nconst ordine = persone.sort((a, b) => b.e - a.e).map((p) => p.n);\nconsole.log(ordine.join(", "));`, ['Eva, Ana, Leo', 'Leo, Ana, Eva', 'Ana, Leo, Eva', 'Ana, Eva, Leo'], '`b.e - a.e` ordina dal più grande al più giovane: 45, 30 e 8. Poi `map` tiene i nomi.'),
         out(`const parole = ["blu", "re", "luna", "blu", "re", "blu"];\nconst conta = parole.reduce((acc, p) => {\n  acc[p] = (acc[p] || 0) + 1;\n  return acc;\n}, {});\nconsole.log(conta.blu, Object.keys(conta).length, parole.filter((p) => p.length > 3).length);`, ['3 3 1', '3 6 1', '1 3 1', '3 3 4'], '"blu" compare 3 volte, ci sono 3 parole diverse e solo "luna" ha più di 3 lettere.'),
@@ -416,7 +417,7 @@
       x: [
         out(`const [a, , c] = [10, 20, 30];\nconsole.log(a, c);`, ['10 30', '10 20', '20 30', 'undefined'], 'Il buco tra le virgole salta la seconda posizione.'),
         fill(`const lista = [1, 2, 3];\nconst copia = [___lista];`, ['...', '..', '*', '&'], 'Lo spread `...` espande gli elementi dentro un nuovo array.'),
-        out(`const { x, y = 5 } = { x: 1 };\nconsole.log(x + y);`, ['6', '1', 'NaN', 'undefined'], '`y` non esiste nell’oggetto, quindi prende il valore predefinito: 1 + 5 = 6.'),
+        out(`const { x, y = 5 } = { x: 1 };\nconsole.log(x + y);`, ['6', '1', 'NaN', 'undefined'], '`y` non esiste nell’oggetto, quindi prende il valore predefinito: 1 + 5 = `6`.'),
         out(`const base = { colore: "rosso", taglia: "M" };\nconst nuovo = { ...base, taglia: "L" };\nconsole.log(nuovo.taglia, base.taglia);`, ['L M', 'L L', 'M M', 'M L'], 'Nel nuovo oggetto vince l’ultima `taglia`. L’originale non viene modificato.'),
         typ('Scambia i valori di a e b', `let a = 1, b = 2;\n[a, b] = [___];`, ['b, a', 'b,a'], 'L’array a destra si crea con i valori attuali e poi si distribuisce in ordine.'),
         mc('Qual è la differenza tra spread e rest?', ['Lo spread espande elementi; il rest raccoglie quelli che avanzano in un array o in un oggetto', 'Sono la stessa cosa con nomi diversi', 'Lo spread funziona solo con oggetti e il rest con array', 'Il rest fa una copia profonda'], 'Si scrivono uguali (`...`). Cambia il lato: a destra espande, a sinistra o nei parametri raccoglie.'),
@@ -499,7 +500,7 @@
         out(`console.log("a1b22c333".match(/\\d+/g));`, ['["1", "22", "333"]', '["1"]', '["1", "2", "2", "3", "3", "3"]', 'null'], '`\\d+` prende tutte le cifre consecutive che può, e `g` restituisce tutte le corrispondenze.'),
         out(`console.log("2024-05-01".replace(/-/g, "/"));`, ['2024/05/01', '2024/05-01', '2024-05-01', '/'], 'Con `g` si sostituiscono tutti i trattini, non solo il primo.'),
         mc('Cosa rappresenta `\\s` in un’espressione regolare?', ['Uno spazio bianco: spazio, tabulazione o a capo', 'La lettera s', 'Qualsiasi carattere', 'Una cifra'], 'Il suo opposto è `\\S`: qualsiasi carattere che non sia uno spazio.'),
-        out(`const d = new Date(2024, 0, 15);\nconsole.log(d.getMonth());`, ['0', '1', '15', '2024'], 'In `Date` i mesi iniziano da 0: gennaio è 0.'),
+        out(`const d = new Date(2024, 0, 15);\nconsole.log(d.getMonth());`, ['0', '1', '15', '2024'], 'In `Date` i mesi iniziano da 0: gennaio è `0`.'),
         out(`console.log("uno, due,tre".split(/,\\s*/));`, ['["uno", "due", "tre"]', '["uno", " due", "tre"]', '["uno, due,tre"]'], 'Il separatore è una virgola seguita da zero o più spazi, quindi nessun pezzo conserva spazi.'),
         out(`const testo = "Ordini: A-12, B-7, A-30, C-5";\nconst codici = testo.match(/A-\\d+/g);\nconst somma = codici.map((c) => Number(c.slice(2))).reduce((a, b) => a + b, 0);\nconsole.log(codici.length, somma, /c-5/i.test(testo));`, ['2 42 true', '2 42 false', '4 54 true', '3 42 true'], 'Solo "A-12" e "A-30" iniziano con A. `slice(2)` toglie "A-": 12 + 30 = 42. Con `i`, "c-5" trova "C-5".'),
       ],
@@ -534,7 +535,7 @@
           code: `function scheda({ nome, telefono, acquisti }) {\n  const livello = acquisti >= 10 ? "oro" : acquisti >= 5 ? "argento" : "nuovo";\n  const tel = telefono.replace(/(\\d{3})(\\d{3})(\\d{3})/, "$1 $2 $3");\n  return \`\${nome.padEnd(6)} \${tel}  \${livello}\`;\n}\n\nclienti.forEach((c) => console.log(scheda(c)));\n// Lucía  600 111 222  oro\n// Marco  600 333 444  nuovo\n// Aiko   600 555 666  argento` },
       ],
       x: [
-        out(`const c = { nome: "Aiko", acquisti: 7 };\nconsole.log(c.acquisti + 1);`, ['8', '71', '7', 'undefined'], '`c.acquisti` è il numero 7; aggiungendo 1 si ottiene 8.'),
+        out(`const c = { nome: "Aiko", acquisti: 7 };\nconsole.log(c.acquisti + 1);`, ['8', '71', '7', 'undefined'], '`c.acquisti` è il numero 7; aggiungendo 1 si ottiene `8`.'),
         out(`const clienti = [{ n: "Ana" }, { n: "Leo" }];\nconsole.log(clienti[1].n);`, ['Leo', 'Ana', 'undefined', '[object Object]'], '`clienti[1]` è il secondo oggetto e `.n` legge il suo nome.'),
         fill(`const lista = [{ n: "Ana" }];\nconst altra = [___lista, { n: "Eva" }];\nconsole.log(altra.length);  // 2`, ['...', '..', '*', '&'], 'I tre punti dello spread copiano gli elementi di `lista` nel nuovo array.'),
         out(`const clienti = [{ k: 2 }, { k: 5 }];\nconsole.log(clienti.reduce((s, c) => s + c.k, 0));`, ['7', '25', '[2, 5]', 'NaN'], '`reduce` parte da 0 e somma il `k` di ogni cliente: 2 + 5.'),
@@ -876,7 +877,7 @@
         out(`console.log("A");\nsetTimeout(() => console.log("B"), 0);\nconsole.log("C");`, ['A\nC\nB', 'A\nB\nC', 'B\nA\nC', 'C\nA\nB'], 'Il timer si esegue quando termina il codice sincrono, anche con 0 ms.'),
         out(`console.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);`, ['1\n4\n3\n2', '1\n2\n3\n4', '1\n4\n2\n3', '1\n3\n4\n2'], 'Prima il codice sincrono (1 e 4), poi le promise (3) e infine i timer (2).'),
         fill(`const p = Promise.___(new Error("ko"));\np.catch((e) => console.log(e.message));  // ko`, ['reject', 'fail', 'error', 'catch'], '`Promise.reject` crea una promise già rifiutata, come `Promise.resolve` ne crea una già mantenuta.'),
-        out(`Promise.resolve(2)\n  .then((n) => n * 3)\n  .then((n) => console.log(n + 1));`, ['7', '6', '3', 'undefined'], 'Il primo `then` restituisce 6 e il secondo lo riceve: 6 + 1 = 7.'),
+        out(`Promise.resolve(2)\n  .then((n) => n * 3)\n  .then((n) => console.log(n + 1));`, ['7', '6', '3', 'undefined'], 'Il primo `then` restituisce 6 e il secondo lo riceve: 6 + 1 = `7`.'),
         mc('Cosa fa `Promise.all` se una delle promise viene rifiutata?', ['Viene rifiutata appena una fallisce', 'Ignora quella che fallisce', 'Le aspetta tutte e restituisce gli errori', 'La riprova'], 'Se ti serve il risultato di tutte anche quando falliscono, usa `Promise.allSettled`.'),
         typ('Cattura l’errore della catena', `chiediDati()\n  .then(mostra)\n  .___((errore) => console.log(errore.message));`, 'catch', 'Un `catch` alla fine cattura l’errore di qualsiasi passaggio precedente.'),
         out(`Promise.reject(new Error("x"))\n  .then(() => console.log("A"))\n  .catch((e) => console.log("B", e.message))\n  .finally(() => console.log("C"));`, ['B x\nC', 'A\nB x\nC', 'B x', 'A\nC'], 'La promise rifiutata salta il `then` e arriva al `catch`. `finally` si esegue sempre.'),

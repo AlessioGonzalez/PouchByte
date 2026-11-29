@@ -1,4 +1,5 @@
 /* C++ · Français */
+/* global Sintaxis */
 (({ mc, out, fill, ord, typ, code, addCourse }) => addCourse('cpp', 'fr', {
   tag: 'Performance et contrôle direct de la mémoire.',
   days: [
@@ -82,7 +83,7 @@
         out(`std::cout << 7.0 / 2;`, ['3.5', '3', '4', '3.50'], 'Si un opérande est un `double`, la division garde les décimales.'),
         out(`int x = 3.9;\nstd::cout << x;`, ['3', '3.9', '4', 'Erreur'], 'Ranger un décimal dans un `int` tronque la partie décimale ; il n’y a pas d’arrondi.'),
         fill(`int somme = 17, n = 4;\ndouble moyenne = static_cast<___>(somme) / n;  // 4.25`, ['double', 'int', 'char', 'bool'], 'En convertissant `somme` en `double`, la division n’est plus entière.'),
-        out(`char c = 'A';\nc = c + 2;\nstd::cout << c;`, ['C', 'A2', '67', 'B'], 'Un `char` est un nombre : A (65) + 2 = 67, c’est-à-dire la lettre C.'),
+        out(`char c = 'A';\nc = c + 2;\nstd::cout << c;`, ['C', 'A2', '67', 'B'], 'Un `char` est un nombre : A (65) + 2 = 67, c’est-à-dire la lettre `C`.'),
         // Défi final
         out(`int a = 9;\ndouble b = a / 2;\ndouble c = a / 2.0;\nstd::cout << b << " " << c;`, ['4 4.5', '4.5 4.5', '4 4', '4.5 4'], '`a / 2` est calculé entre entiers (4) avant d’être rangé dans `b` ; `a / 2.0` est déjà une division décimale (4.5).'),
       ],
@@ -118,12 +119,12 @@
       ],
       x: [
         typ('Écris l’opérateur qui donne le reste de la division', `int reste = 17 ___ 5;  // 2`, '%', '`%` renvoie ce qui reste : 17 contient 3 fois 5 et il reste 2.'),
-        out(`int x = 10;\nx -= 3;\nx *= 2;\nstd::cout << x;`, ['14', '7', '20', '17'], '10 - 3 = 7 et 7 * 2 = 14.'),
+        out(`int x = 10;\nx -= 3;\nx *= 2;\nstd::cout << x;`, ['14', '7', '20', '17'], '10 - 3 = 7 et 7 * 2 = `14`.'),
         mc('Dans `v.size() > 0 && v[0] == 1`, que se passe-t-il si le vecteur est vide ?', ['`v[0]` n’est jamais évalué', 'Le programme plante en lisant `v[0]`', 'Les deux parties sont évaluées quand même', 'Ça ne compile pas'], '`&&` fonctionne en court-circuit : si la première partie est fausse, la seconde n’est pas calculée.'),
         out(`int x = 5;\nint y = x++;\nstd::cout << x << " " << y;`, ['6 5', '6 6', '5 6', '5 5'], '`x++` renvoie l’ancienne valeur (5) puis incrémente `x` à 6.'),
         fill(`std::cout << std::___ << (2 < 3);  // affiche : true`, ['boolalpha', 'booltext', 'showbool', 'truefalse'], '`std::boolalpha` fait afficher les `bool` comme `true` et `false`.'),
         out(`bool a = true, b = false;\nstd::cout << (a && !b) << (a && b);`, ['10', '11', '01', 'truefalse'], '`a && !b` est vrai (1) et `a && b` est faux (0).'),
-        out(`std::cout << 2 + 3 * 4 % 5;`, ['4', '0', '2', '14'], '`*` et `%` passent d’abord, de gauche à droite : 3 * 4 = 12, 12 % 5 = 2, et 2 + 2 = 4.'),
+        out(`std::cout << 2 + 3 * 4 % 5;`, ['4', '0', '2', '14'], '`*` et `%` passent d’abord, de gauche à droite : 3 * 4 = 12, 12 % 5 = 2, et 2 + 2 = `4`.'),
         // Défi final
         out(`int a = 1900, b = 2024;\nbool ba = (a % 4 == 0 && a % 100 != 0) || a % 400 == 0;\nbool bb = (b % 4 == 0 && b % 100 != 0) || b % 400 == 0;\nstd::cout << ba << bb << " " << 387 / 100 << ":" << 387 % 100;`, ['01 3:87', '11 3:87', '01 3.87:87', '10 3:87'], '1900 est divisible par 100 mais pas par 400, donc ce n’est pas une année bissextile (0) ; 2024 l’est (1). Ensuite, 387 / 100 = 3 et 387 % 100 = 87.'),
       ],
@@ -202,7 +203,7 @@
         out(`int n = 0;\ndo {\n    n++;\n} while (n < 0);\nstd::cout << n;`, ['1', '0', 'Boucle infinie', '-1'], '`do-while` exécute le bloc une fois avant de vérifier la condition.'),
         mc('Avec deux boucles imbriquées, de quoi sort un `break` écrit dans la boucle intérieure ?', ['Seulement de la boucle intérieure', 'Des deux boucles', 'De la boucle extérieure', 'De toute la fonction'], '`break` ne sort que de la boucle la plus proche. Pour sortir de toutes, place le code dans une fonction et utilise `return`.'),
         out(`for (int i = 0; i < 5; i++) {\n    if (i % 2 == 0) continue;\n    std::cout << i;\n}`, ['13', '024', '01234', '1'], '`continue` saute les pairs, donc seuls 1 et 3 sont affichés.'),
-        out(`int c = 0;\nfor (int i = 0; i < 3; i++)\n    for (int j = i; j < 3; j++) c++;\nstd::cout << c;`, ['6', '9', '3', '5'], 'La boucle intérieure fait 3, 2 puis 1 tours : 3 + 2 + 1 = 6.'),
+        out(`int c = 0;\nfor (int i = 0; i < 3; i++)\n    for (int j = i; j < 3; j++) c++;\nstd::cout << c;`, ['6', '9', '3', '5'], 'La boucle intérieure fait 3, 2 puis 1 tours : 3 + 2 + 1 = `6`.'),
         // Défi final
         out(`int n = 1234, somme = 0, chiffres = 0;\nwhile (n > 0) {\n    somme += n % 10;\n    n /= 10;\n    chiffres++;\n}\nstd::cout << somme << " " << chiffres;`, ['10 4', '4 10', '10 3', '1234 4'], '`n % 10` extrait le dernier chiffre et `n /= 10` le retire. On additionne 4 + 3 + 2 + 1 = 10 en 4 tours.'),
       ],
@@ -278,7 +279,7 @@
         out(`int a[] = {3, 1, 2};\nint s = 0;\nfor (int x : a) s += x;\nstd::cout << s;`, ['6', '3', '312', 'Erreur'], 'La boucle range-for additionne 3 + 1 + 2.'),
         mc('Que se passe-t-il si on lit `a[10]` dans un tableau classique de 5 éléments ?', ['Comportement indéfini : C++ ne vérifie pas les limites', 'Une exception est lancée', 'Ça renvoie 0', 'Ça ne compile pas'], 'Avec `std::array` ou `std::vector`, tu peux utiliser `at()`, qui vérifie.'),
         fill(`std::array<int, 3> a = {1, 2, 3};\nstd::cout << a.___();  // 3`, ['size', 'length', 'count', 'len'], '`size()` renvoie le nombre d’éléments de n’importe quel conteneur standard.'),
-        out(`int m[2][2] = {{1, 2}, {3, 4}};\nstd::cout << m[1][0];`, ['3', '2', '4', '1'], 'Ligne 1 (la deuxième) et colonne 0 (la première) : le 3.'),
+        out(`int m[2][2] = {{1, 2}, {3, 4}};\nstd::cout << m[1][0];`, ['3', '2', '4', '1'], 'Ligne 1 (la deuxième) et colonne 0 (la première) : le `3`.'),
         out(`int a[] = {4, 8, 15, 16};\nstd::cout << sizeof(a) / sizeof(a[0]);`, ['4', '16', '1', '8'], '`sizeof(a)` est la taille de tout le tableau en octets et `sizeof(a[0])` celle d’un élément : le quotient est le nombre d’éléments.'),
         // Défi final
         out(`std::array<int, 5> v = {3, 8, 1, 9, 4};\nint mx = v[0], pos = 0;\nfor (int i = 1; i < 5; i++)\n    if (v[i] > mx) { mx = v[i]; pos = i; }\nstd::cout << mx << " à " << pos;`, ['9 à 3', '9 à 4', '8 à 1', '9 à 2'], 'La boucle garde la plus grande valeur vue et son indice. Le 9 est à l’indice 3 car on compte à partir de 0.'),
@@ -313,9 +314,9 @@
       x: [
         out(`std::vector<int> v = {1, 2, 3};\nv.push_back(4);\nstd::cout << v.size();`, ['4', '3', '5', 'Erreur'], '`push_back` ajoute un élément à la fin.'),
         fill(`std::vector<std::string> noms;\nnoms.___("Léa");`, ['push_back', 'add', 'append', 'push'], 'En C++, on ajoute à la fin d’un vecteur avec `push_back`.'),
-        out(`std::vector<int> v = {2, 4, 6};\nint s = 0;\nfor (int n : v) s += n;\nstd::cout << s;`, ['12', '246', '6', '3'], 'La boucle range-for parcourt chaque élément : 2 + 4 + 6 = 12.'),
+        out(`std::vector<int> v = {2, 4, 6};\nint s = 0;\nfor (int n : v) s += n;\nstd::cout << s;`, ['12', '246', '6', '3'], 'La boucle range-for parcourt chaque élément : 2 + 4 + 6 = `12`.'),
         out(`std::vector<int> v = {1, 2, 3};\nv.pop_back();\nstd::cout << v.back();`, ['2', '3', '1', 'Erreur'], '`pop_back` retire le 3 et `back` renvoie le nouveau dernier élément.'),
-        out(`std::vector<int> v(3, 7);\nstd::cout << v[0] + v[2];`, ['14', '7', '10', '21'], '`v(3, 7)` crée 3 éléments valant 7, donc 7 + 7 = 14.'),
+        out(`std::vector<int> v(3, 7);\nstd::cout << v[0] + v[2];`, ['14', '7', '10', '21'], '`v(3, 7)` crée 3 éléments valant 7, donc 7 + 7 = `14`.'),
         mc('Quelle est la différence entre `v[i]` et `v.at(i)` ?', ['at() vérifie l’indice et lance une exception s’il n’existe pas', 'Aucune', '[] est plus sûr', 'at() renvoie une copie'], '`[]` ne vérifie rien et est un peu plus rapide ; `at()` lance `std::out_of_range`.'),
         out(`std::vector<int> v = {10, 20, 30, 40};\nv.erase(v.begin() + 1);\nstd::cout << v[1] << " " << v.size();`, ['30 3', '20 3', '30 4', '40 3'], '`erase` supprime l’indice 1 (le 20) et les suivants se décalent : il reste {10, 30, 40}.'),
         // Défi final
@@ -352,8 +353,8 @@
         out(`std::set<int> s = {3, 1, 3, 2};\nstd::cout << s.size();`, ['3', '4', '2', 'Erreur'], 'Le 3 répété est ignoré : il reste 1, 2 et 3.'),
         fill(`std::set<int> s;\ns.___(7);`, ['insert', 'push_back', 'add', 'append'], 'Un set n’a pas de « fin » ; on ajoute avec `insert`.'),
         out(`std::set<int> s = {5, 1, 4};\nfor (int x : s) std::cout << x;`, ['145', '514', '541', '154'], '`std::set` garde ses éléments triés du plus petit au plus grand.'),
-        out(`std::set<std::string> s = {"b", "a"};\nstd::cout << s.count("a");`, ['1', '0', '2', 'a'], '`count` renvoie 1 si l’élément existe et 0 sinon.'),
-        out(`std::set<int> s = {1, 2, 3};\ns.erase(2);\nstd::cout << s.size();`, ['2', '3', '1', '0'], '`erase` supprime le 2 et il reste deux éléments.'),
+        out(`std::set<std::string> s = {"b", "a"};\nstd::cout << s.count("a");`, ['1', '0', '2', 'a'], '`count` renvoie `1` si l’élément existe et 0 sinon.'),
+        out(`std::set<int> s = {1, 2, 3};\ns.erase(2);\nstd::cout << s.size();`, ['2', '3', '1', '0'], '`erase` supprime le `2` et il reste deux éléments.'),
         mc('Quel conteneur stocke des valeurs uniques sans ordre, avec une recherche très rapide ?', ['std::unordered_set', 'std::set', 'std::vector', 'std::array'], 'Il utilise une table de hachage en interne, donc il ne garde aucun ordre.'),
         out(`std::set<int> s = {1, 2};\nauto r = s.insert(2);\nstd::cout << r.second << s.size();`, ['02', '13', '12', '03'], 'Le 2 existait déjà : `insert` renvoie `second == false` (0) et la taille reste à 2.'),
         // Défi final
@@ -425,10 +426,10 @@
           code: `#include <iostream>\n\ndouble prix_final(double prix, double remise = 0, double tva = 0.21) {\n    return prix * (1 - remise) * (1 + tva);\n}\n\nint main() {\n    std::cout << prix_final(100) << "\\n";            // 121\n    std::cout << prix_final(100, 0.2) << "\\n";       // 96.8\n    std::cout << prix_final(100, 0, 0.10) << "\\n";   // 110\n}` },
       ],
       x: [
-        out(`int fois2(int x) { return x * 2; }\nstd::cout << fois2(fois2(3));`, ['12', '6', '9', 'Erreur'], '`fois2(3)` vaut 6 et `fois2(6)` vaut 12.'),
+        out(`int fois2(int x) { return x * 2; }\nstd::cout << fois2(fois2(3));`, ['12', '6', '9', 'Erreur'], '`fois2(3)` vaut 6 et `fois2(6)` vaut `12`.'),
         mc('Quel type de retour utilise une fonction qui ne renvoie rien ?', ['void', 'null', 'none', 'empty'], '`void` indique que la fonction ne renvoie aucune valeur.'),
         fill(`int additionner(int a, int b) {\n    ___ a + b;\n}`, ['return', 'yield', 'give', 'break'], '`return` renvoie le résultat au code qui a appelé la fonction.'),
-        out(`void f(int a, int b = 10) {\n    std::cout << a + b;\n}\nf(5);`, ['15', '5', '510', 'Erreur'], 'Comme `b` n’est pas passé, il prend sa valeur par défaut : 5 + 10 = 15.'),
+        out(`void f(int a, int b = 10) {\n    std::cout << a + b;\n}\nf(5);`, ['15', '5', '510', 'Erreur'], 'Comme `b` n’est pas passé, il prend sa valeur par défaut : 5 + 10 = `15`.'),
         out(`void genre(int) { std::cout << "int "; }\nvoid genre(double) { std::cout << "double "; }\ngenre(3);\ngenre(3.0);`, ['int double ', 'int int ', 'double double ', 'Erreur'], 'Surcharge : `3` est un `int` et `3.0` un `double`, donc une version différente est appelée à chaque fois.'),
         typ('Complète le cas de base de la factorielle', `int fact(int n) {\n    if (n <= 1) return ___;\n    return n * fact(n - 1);\n}`, '1', 'La factorielle de 0 et de 1 vaut 1. Sans ce cas de base, la récursivité ne s’arrêterait jamais.'),
         mc('Où doivent se trouver les paramètres avec une valeur par défaut ?', ['À la fin de la liste', 'Au début de la liste', 'N’importe où', 'Seulement dans les fonctions void'], 'Si un paramètre a une valeur par défaut, tous ceux qui le suivent doivent en avoir une aussi.'),
@@ -466,7 +467,7 @@
       x: [
         mc('Que contient généralement un fichier `.h` ?', ['Des déclarations de fonctions et de classes', 'La fonction main', 'Le programme déjà compilé', 'Seulement des commentaires'], 'L’en-tête dit ce qui existe ; le `.cpp` contient comment ça fonctionne.'),
         fill(`// utilitaires.h\n#___ once\nint maximum(int a, int b);`, ['pragma', 'define', 'include', 'ifndef'], '`#pragma once` empêche l’en-tête d’être inclus deux fois dans le même fichier.'),
-        out(`namespace a { int x = 1; }\nnamespace b { int x = 2; }\nstd::cout << a::x + b::x;`, ['3', '12', '2', 'Erreur'], 'Chaque `x` vit dans son namespace, donc pas de conflit : 1 + 2 = 3.'),
+        out(`namespace a { int x = 1; }\nnamespace b { int x = 2; }\nstd::cout << a::x + b::x;`, ['3', '12', '2', 'Erreur'], 'Chaque `x` vit dans son namespace, donc pas de conflit : 1 + 2 = `3`.'),
         mc('Quelle différence entre `#include <vector>` et `#include "utils.h"` ?', ['Avec < >, on cherche les en-têtes du système ; avec " ", on cherche d’abord dans ton projet', 'Aucune', 'Avec " ", on n’inclut que des en-têtes de la STL', 'Avec < >, le fichier est inclus deux fois'], 'Utilise les guillemets pour tes propres en-têtes et `< >` pour ceux de la bibliothèque standard.'),
         typ('Écris l’opérateur qui accède à un nom d’un namespace', `std___cout << "Bonjour";`, '::', '`::` est l’opérateur de portée : `std::cout` est le `cout` du namespace `std`.'),
         mc('Pourquoi éviter `using namespace std;` dans un fichier `.h` ?', ['Il s’impose à tous les fichiers qui l’incluent et peut provoquer des conflits de noms', 'Il ralentit le programme', 'Il ne compile pas dans un .h', 'Il efface tes propres namespaces'], 'Quiconque inclut ton en-tête recevrait tous les noms de `std` sans l’avoir demandé.'),
@@ -587,7 +588,7 @@
         mc('Qu’est-ce qu’un pointeur pendant ?', ['Un pointeur vers une mémoire déjà libérée', 'Un pointeur qui vaut nullptr', 'Un pointeur vers un autre pointeur', 'Un pointeur vers une constante'], 'L’utiliser est un comportement indéfini.'),
         ord('Réserve sur le tas un tableau de n entiers', ['int*', 'donnees', '=', 'new', 'int[n]', ';'], ['malloc', 'delete'], '`new int[n]` réserve `n` entiers et renvoie un pointeur vers le premier.'),
         // Défi final
-        out(`int n = 4;\nint* a = new int[n];\nfor (int i = 0; i < n; i++) a[i] = i * i;\nint* b = a + 1;\nint s = 0;\nfor (int i = 0; i < 3; i++) s += b[i];\ndelete[] a;\nstd::cout << s;`, ['14', '13', '5', 'Erreur'], 'Le tableau vaut {0, 1, 4, 9}. `b` pointe sur `a[1]`, donc on additionne 1 + 4 + 9 = 14. `s` est calculé avant la libération.'),
+        out(`int n = 4;\nint* a = new int[n];\nfor (int i = 0; i < n; i++) a[i] = i * i;\nint* b = a + 1;\nint s = 0;\nfor (int i = 0; i < 3; i++) s += b[i];\ndelete[] a;\nstd::cout << s;`, ['14', '13', '5', 'Erreur'], 'Le tableau vaut {0, 1, 4, 9}. `b` pointe sur `a[1]`, donc on additionne 1 + 4 + 9 = `14`. `s` est calculé avant la libération.'),
       ],
     },
     // ───────────── Jour 16 ─────────────
@@ -619,9 +620,9 @@
       ],
       x: [
         fill(`struct Point {\n    int x, y;\n}___`, [';', ':', ',', '.'], 'La définition d’un struct se termine par un point-virgule après l’accolade.'),
-        out(`struct P { int x; int y; };\n\nP p{2, 5};\np.y += p.x;\nstd::cout << p.y;`, ['7', '5', '2', '25'], '`p{2, 5}` donne x = 2 et y = 5 ; ensuite y passe à 5 + 2 = 7.'),
+        out(`struct P { int x; int y; };\n\nP p{2, 5};\np.y += p.x;\nstd::cout << p.y;`, ['7', '5', '2', '25'], '`p{2, 5}` donne x = 2 et y = 5 ; ensuite y passe à 5 + 2 = `7`.'),
         mc('Quel avantage a `enum class` sur l’`enum` classique ?', ['Ses noms ne se mélangent pas aux autres et il ne devient pas un int par accident', 'Il occupe moins de mémoire', 'Il accepte des valeurs décimales', 'On peut l’utiliser comme un std::string'], 'C’est pourquoi on écrit `Couleur::Rouge` et on utilise `static_cast<int>` pour obtenir le nombre.'),
-        out(`enum class Taille { S, M, L, XL };\nstd::cout << static_cast<int>(Taille::L);`, ['2', '3', 'L', 'Erreur'], 'Les valeurs sont numérotées à partir de 0 : S = 0, M = 1, L = 2.'),
+        out(`enum class Taille { S, M, L, XL };\nstd::cout << static_cast<int>(Taille::L);`, ['2', '3', 'L', 'Erreur'], 'Les valeurs sont numérotées à partir de 0 : S = 0, M = 1, L = `2`.'),
         typ('Accède à la valeur Vert de l’enum class', `enum class Feu { Rouge, Orange, Vert };\nFeu f = Feu___Vert;`, '::', 'Les valeurs d’un `enum class` s’écrivent avec l’opérateur de portée : `Feu::Vert`.'),
         out(`struct Config {\n    int volume = 50;\n    bool muet = false;\n};\n\nConfig c;\nc.volume += 10;\nstd::cout << c.volume << c.muet;`, ['600', '60false', '500', '6001'], 'Les valeurs par défaut donnent 50 et `false`. 50 + 10 = 60 et le `bool` s’affiche 0.'),
         out(`struct Paire { std::string k; int v; };\n\nPaire p{"age", 30};\nauto [cle, valeur] = p;\nstd::cout << cle << "=" << valeur;`, ['age=30', 'k=v', '30=age', 'Erreur'], 'Le structured binding copie les membres dans l’ordre : `cle` reçoit "age" et `valeur` reçoit 30.'),
@@ -657,11 +658,11 @@
       x: [
         mc('Quel est l’accès par défaut des membres d’une `class` ?', ['private', 'public', 'protected', 'Aucun'], 'Dans une `class`, tout est privé sauf indication contraire ; dans un `struct`, public.'),
         fill(`class Chat {\n___:\n    void miauler() { std::cout << "Miaou"; }\n};`, ['public', 'open', 'export', 'global'], '`public:` rend ce qui suit utilisable depuis l’extérieur de la classe.'),
-        out(`class C {\npublic:\n    void ajouter(int n) { total += n; }\n    int lire() const { return total; }\nprivate:\n    int total = 0;\n};\n\nC c;\nc.ajouter(4);\nc.ajouter(-1);\nstd::cout << c.lire();`, ['3', '4', '5', 'Erreur'], 'L’objet conserve son `total` entre les appels : 0 + 4 - 1 = 3.'),
+        out(`class C {\npublic:\n    void ajouter(int n) { total += n; }\n    int lire() const { return total; }\nprivate:\n    int total = 0;\n};\n\nC c;\nc.ajouter(4);\nc.ajouter(-1);\nstd::cout << c.lire();`, ['3', '4', '5', 'Erreur'], 'L’objet conserve son `total` entre les appels : 0 + 4 - 1 = `3`.'),
         mc('Que signifie le `const` final dans `int lire() const` ?', ['La méthode ne modifie pas l’objet', 'Elle renvoie une constante', 'Elle ne peut pas être redéfinie', 'Elle ne peut être appelée qu’une fois'], 'Ainsi, la méthode peut aussi être utilisée avec des objets `const`.'),
         typ('Appelle la méthode via un pointeur', `Compte c;\nCompte* p = &c;\np___deposer(50);`, '->', '`p->deposer(50)` équivaut à `(*p).deposer(50)`.'),
         mc('Que se passe-t-il avec `c.total = 99;` si `total` est privé ?', ['Ça ne compile pas', 'La valeur change', 'Une exception est lancée', 'C’est ignoré en silence'], 'Le compilateur interdit l’accès aux membres privés depuis l’extérieur de la classe.'),
-        out(`class Thermostat {\npublic:\n    void regler(int d) { degres = d < 15 ? 15 : (d > 30 ? 30 : d); }\n    int lire() const { return degres; }\nprivate:\n    int degres = 20;\n};\n\nThermostat t;\nt.regler(42);\nstd::cout << t.lire();`, ['30', '42', '20', '15'], 'La méthode limite la valeur à la plage 15-30, donc 42 devient 30.'),
+        out(`class Thermostat {\npublic:\n    void regler(int d) { degres = d < 15 ? 15 : (d > 30 ? 30 : d); }\n    int lire() const { return degres; }\nprivate:\n    int degres = 20;\n};\n\nThermostat t;\nt.regler(42);\nstd::cout << t.lire();`, ['30', '42', '20', '15'], 'La méthode limite la valeur à la plage 15-30, donc 42 devient `30`.'),
         // Défi final
         out(`class Compte {\npublic:\n    bool deposer(double x) {\n        if (x <= 0) return false;\n        solde += x;\n        return true;\n    }\n    bool retirer(double x) {\n        if (x > solde) return false;\n        solde -= x;\n        return true;\n    }\n    double lire() const { return solde; }\nprivate:\n    double solde = 0;\n};\n\nCompte c;\nc.deposer(100);\nc.deposer(-20);\nbool a = c.retirer(30);\nbool b = c.retirer(80);\nstd::cout << a << b << " " << c.lire();`, ['10 70', '11 -10', '10 50', '11 70'], 'Le dépôt négatif est refusé : le solde vaut 100. Retirer 30 fonctionne (1) et laisse 70 ; retirer 80 échoue (0) car cela dépasse le solde.'),
       ],
@@ -699,7 +700,7 @@
         typ('Complète la liste d’initialisation', `class Point {\npublic:\n    Point(int x, int y) ___ x(x), y(y) {}\nprivate:\n    int x, y;\n};`, ':', 'La liste d’initialisation commence par deux-points après les paramètres.'),
         mc('Qu’empêche `explicit` sur un constructeur à un paramètre ?', ['Les conversions implicites comme `Temperature t = 30;`', 'L’appel du constructeur', 'La copie de l’objet', 'L’exécution du destructeur'], 'Avec `explicit`, il faut écrire `Temperature t(30);`.'),
         mc('Que signifie RAII ?', ['Le constructeur acquiert une ressource et le destructeur la libère', 'Toutes les classes doivent hériter d’une autre', 'La mémoire est libérée par un ramasse-miettes', 'Les attributs doivent être publics'], 'Comme le destructeur s’exécute toujours, la ressource n’est jamais oubliée.'),
-        out(`class Boite {\npublic:\n    Boite() : largeur(1), hauteur(1) {}\n    Boite(int l, int h) : largeur(l), hauteur(h) {}\n    int aire() const { return largeur * hauteur; }\nprivate:\n    int largeur, hauteur;\n};\n\nBoite a;\nBoite b(3, 4);\nstd::cout << a.aire() + b.aire();`, ['13', '12', '7', 'Erreur'], '`a` utilise le constructeur par défaut (1 × 1) et `b` celui à deux paramètres (3 × 4) : 1 + 12 = 13.'),
+        out(`class Boite {\npublic:\n    Boite() : largeur(1), hauteur(1) {}\n    Boite(int l, int h) : largeur(l), hauteur(h) {}\n    int aire() const { return largeur * hauteur; }\nprivate:\n    int largeur, hauteur;\n};\n\nBoite a;\nBoite b(3, 4);\nstd::cout << a.aire() + b.aire();`, ['13', '12', '7', 'Erreur'], '`a` utilise le constructeur par défaut (1 × 1) et `b` celui à deux paramètres (3 × 4) : 1 + 12 = `13`.'),
         // Défi final
         out(`struct P {\n    char id;\n    P(char id) : id(id) { std::cout << "+" << id; }\n    ~P() { std::cout << "-" << id; }\n};\n\nstruct Voiture {\n    P moteur{'m'};\n    P roues{'r'};\n    Voiture() { std::cout << "+C"; }\n    ~Voiture() { std::cout << "-C"; }\n};\n\nint main() {\n    Voiture v;\n}`, ['+m+r+C-C-r-m', '+C+m+r-r-m-C', '+m+r+C-C-m-r', '+C+m+r-C-r-m'], 'Les attributs sont construits dans l’ordre de déclaration avant le corps du constructeur. À la destruction, le corps du destructeur s’exécute d’abord, puis les attributs dans l’ordre inverse.'),
       ],
@@ -737,7 +738,7 @@
         mc('Quelle relation l’héritage public représente-t-il bien ?', ['« Est un » : un chien est un animal', '« A un » : une voiture a un moteur', '« Utilise un » : un programme utilise un fichier', '« Contient plusieurs » : une liste contient des nombres'], 'Pour « a un », on utilise un attribut, pas l’héritage.'),
         ord('Déclare une classe Moto qui hérite publiquement de Vehicule', ['class', 'Moto', ':', 'public', 'Vehicule', '{', '};'], ['extends', 'private'], 'D’abord le nom de la nouvelle classe, puis `: public` et la classe de base.'),
         // Défi final
-        out(`class Compte {\npublic:\n    Compte(double s) : solde(s) {}\n    double lire() const { return solde; }\nprotected:\n    double solde;\n};\n\nclass Epargne : public Compte {\npublic:\n    Epargne(double s, double taux) : Compte(s), taux(taux) {}\n    void annee() { solde += solde * taux; }\nprivate:\n    double taux;\n};\n\nEpargne e(1000, 0.1);\ne.annee();\ne.annee();\nstd::cout << e.lire();`, ['1210', '1200', '1100', '1000'], '`Epargne` peut modifier `solde` car il est `protected`. Les intérêts sont composés : 1000 → 1100 → 1210.'),
+        out(`class Compte {\npublic:\n    Compte(double s) : solde(s) {}\n    double lire() const { return solde; }\nprotected:\n    double solde;\n};\n\nclass Epargne : public Compte {\npublic:\n    Epargne(double s, double taux) : Compte(s), taux(taux) {}\n    void annee() { solde += solde * taux; }\nprivate:\n    double taux;\n};\n\nEpargne e(1000, 0.1);\ne.annee();\ne.annee();\nstd::cout << e.lire();`, ['1210', '1200', '1100', '1000'], '`Epargne` peut modifier `solde` car il est `protected`. Les intérêts sont composés : 1000 → 1100 → `1210`.'),
       ],
     },
     // ───────────── Jour 20 ─────────────
@@ -806,7 +807,7 @@
         mc('Comment s’appelle la fonction qui définit l’opérateur `+` d’une classe ?', ['operator+', 'plus', 'add', '__add__'], 'On écrit `operator` suivi du symbole. `__add__`, c’est Python.'),
         out(`struct Vec2 {\n    int x, y;\n    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }\n};\n\nVec2 a{1, 2}, b{3, 4};\nVec2 c = a + b;\nstd::cout << c.x << c.y;`, ['46', '13', '24', 'Erreur'], '`a + b` appelle `operator+` : x = 1 + 3 = 4 et y = 2 + 4 = 6.'),
         fill(`std::ostream& operator___(std::ostream& os, const Point& p) {\n    return os << p.x << "," << p.y;\n}`, ['<<', '>>', '+', '()'], 'Pour écrire `std::cout << p`, il faut surcharger `operator<<`.'),
-        out(`struct Additionneur {\n    int base;\n    int operator()(int x) const { return base + x; }\n};\n\nAdditionneur a{10};\nstd::cout << a(5) << a(a(1));`, ['1521', '1511', '1520', 'Erreur'], '`a(5)` = 15. `a(1)` = 11 et `a(11)` = 21. Ils s’affichent à la suite : 1521.'),
+        out(`struct Additionneur {\n    int base;\n    int operator()(int x) const { return base + x; }\n};\n\nAdditionneur a{10};\nstd::cout << a(5) << a(a(1));`, ['1521', '1511', '1520', 'Erreur'], '`a(5)` = 15. `a(1)` = 11 et `a(11)` = 21. Ils s’affichent à la suite : `1521`.'),
         mc('Pourquoi `operator<<` renvoie-t-il `std::ostream&` ?', ['Pour pouvoir enchaîner plusieurs <<', 'Parce que le compilateur l’exige toujours', 'Pour aller plus vite', 'Pour lire au clavier'], '`std::cout << a << b` fonctionne parce que `(std::cout << a)` renvoie de nouveau le flux.'),
         typ('Demande au compilateur de générer la comparaison == (C++20)', `struct P {\n    int x, y;\n    bool operator==(const P&) const = ___;\n};`, 'default', '`= default` génère une comparaison membre par membre.'),
         out(`struct Tache {\n    std::string nom;\n    int priorite;\n    bool operator<(const Tache& o) const { return priorite < o.priorite; }\n};\n\nstd::vector<Tache> v = {{"b", 3}, {"a", 1}, {"c", 2}};\nstd::sort(v.begin(), v.end());\nfor (const auto& t : v) std::cout << t.nom;`, ['acb', 'abc', 'bca', 'cab'], '`std::sort` utilise `operator<`, qui trie par priorité : 1 (a), 2 (c), 3 (b).'),
@@ -846,7 +847,7 @@
         typ('Crée une Boite qui stocke un double', `template <typename T>\nclass Boite { /* ... */ };\n\nBoite<___> b(3.14);`, 'double', 'Le type concret s’indique entre `< >` quand on utilise le template de classe.'),
         out(`template <typename T>\nT somme3(T a, T b, T c) { return a + b + c; }\n\nstd::cout << somme3(1, 2, 3) << " " << somme3<std::string>("a", "b", "c");`, ['6 abc', '6 6', '123 abc', 'Erreur'], 'Avec `int`, on additionne des nombres ; avec `std::string`, `+` concatène.'),
         mc('Quand le compilateur génère-t-il le code d’un template ?', ['Quand il est utilisé avec un type concret', 'En lisant le mot template', 'Pendant l’exécution du programme', 'Jamais : les templates sont interprétés'], 'Pour chaque type différent avec lequel tu l’utilises, il génère une version.'),
-        out(`template <int N>\nint puissance(int base) {\n    int r = 1;\n    for (int i = 0; i < N; i++) r *= base;\n    return r;\n}\n\nstd::cout << puissance<3>(2) + puissance<2>(5);`, ['33', '13', '31', 'Erreur'], '`puissance<3>(2)` = 8 et `puissance<2>(5)` = 25 : total 33.'),
+        out(`template <int N>\nint puissance(int base) {\n    int r = 1;\n    for (int i = 0; i < N; i++) r *= base;\n    return r;\n}\n\nstd::cout << puissance<3>(2) + puissance<2>(5);`, ['33', '13', '31', 'Erreur'], '`puissance<3>(2)` = 8 et `puissance<2>(5)` = 25 : total `33`.'),
         // Défi final
         out(`template <typename T>\nclass Pile {\npublic:\n    void empiler(T x) { donnees.push_back(x); }\n    T depiler() { T x = donnees.back(); donnees.pop_back(); return x; }\n    bool vide() const { return donnees.empty(); }\nprivate:\n    std::vector<T> donnees;\n};\n\nPile<std::string> p;\np.empiler("a");\np.empiler("b");\np.empiler("c");\nstd::string r;\nwhile (!p.vide()) r += p.depiler();\nPile<int> q;\nq.empiler(r.size());\nstd::cout << r << q.depiler();`, ['cba3', 'abc3', 'cba0', 'abc0'], 'Une pile rend d’abord ce qui est entré en dernier : c, b, a. Le texte "cba" a 3 caractères, stockés dans la `Pile<int>`.'),
       ],
@@ -921,7 +922,7 @@
         out(`std::vector<int> v = {3, 1, 2};\nstd::sort(v.begin(), v.end());\nstd::cout << v[0] << v[2];`, ['13', '32', '31', '12'], 'Une fois trié, on a {1, 2, 3} : le premier est 1 et le dernier 3.'),
         fill(`std::vector<int> v = {4, 5, 6};\nint total = std::___(v.begin(), v.end(), 0);  // 15`, ['accumulate', 'sum', 'add_all', 'total'], '`std::accumulate` additionne la plage à partir de la valeur initiale.'),
         out(`std::vector<int> v = {4, 9, 2, 9};\nauto it = std::max_element(v.begin(), v.end());\nstd::cout << *it << " " << it - v.begin();`, ['9 1', '9 3', '4 0', '9 2'], 'En cas d’égalité, `max_element` renvoie le premier : le 9 en position 1.'),
-        out(`std::vector<double> v = {0.5, 0.5, 0.5};\nstd::cout << std::accumulate(v.begin(), v.end(), 0);`, ['0', '1.5', '1', 'Erreur'], 'La valeur initiale `0` est un `int` : chaque somme partielle (0 + 0.5) est tronquée à 0.'),
+        out(`std::vector<double> v = {0.5, 0.5, 0.5};\nstd::cout << std::accumulate(v.begin(), v.end(), 0);`, ['0', '1.5', '1', 'Erreur'], 'La valeur initiale `0` est un `int` : chaque somme partielle (0 + 0.5) est tronquée à `0`.'),
         typ('Vérifie si find n’a pas trouvé la valeur', `auto it = std::find(v.begin(), v.end(), 7);\nif (it == v.___()) std::cout << "absent";`, 'end', 'S’il ne trouve pas la valeur, `find` renvoie `end()`.'),
         out(`std::string s = "radar";\nstd::string r = s;\nstd::reverse(r.begin(), r.end());\nstd::cout << (r == s) << std::count(s.begin(), s.end(), 'a');`, ['12', '02', '11', 'Erreur'], '"radar" est un palindrome : à l’envers, il est identique (1). Il contient deux lettres a.'),
         // Défi final
@@ -1143,7 +1144,7 @@
       ],
       x: [
         mc('Quelle option de g++ active la plupart des avertissements utiles ?', ['-Wall', '-O2', '-g', '-o'], '`-Wall` (et `-Wextra`) signalent des erreurs comme les variables inutilisées ou un `=` dans une condition.'),
-        out(`int a = 2;\nint& r = a;\nint* p = &a;\nr *= 3;\n*p += 1;\nstd::cout << a;`, ['7', '6', '3', '9'], '`r` et `*p` désignent tous deux `a` : 2 × 3 = 6 et 6 + 1 = 7.'),
+        out(`int a = 2;\nint& r = a;\nint* p = &a;\nr *= 3;\n*p += 1;\nstd::cout << a;`, ['7', '6', '3', '9'], '`r` et `*p` désignent tous deux `a` : 2 × 3 = 6 et 6 + 1 = `7`.'),
         mc('Quel conteneur utiliserais-tu pour compter combien de fois apparaît chaque mot, triés par ordre alphabétique ?', ['std::map<std::string, int>', 'std::vector<std::string>', 'std::set<std::string>', 'std::array<int, 26>'], 'Une `map` relie chaque mot à son compteur et garde les clés triées.'),
         fill(`auto p = std::make_unique<Cercle>(2.0);\nstd::cout << p___aire();`, ['->', '.', '::', '*'], 'Avec un pointeur (intelligent ou non), on accède aux méthodes avec `->`.'),
         typ('Trie le vecteur du plus grand au plus petit', `std::sort(v.begin(), v.end(), [](int a, int b) { return a ___ b; });`, '>', 'La lambda doit renvoyer `true` quand `a` doit passer avant `b`.'),

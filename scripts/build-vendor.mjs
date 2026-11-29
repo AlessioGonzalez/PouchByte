@@ -1,6 +1,6 @@
 // Prepara las librerías que la web sirve ella misma (no tiene paso de compilación). Lo generado se sube al repositorio.
 // Uso: node scripts/build-vendor.mjs
-//  - CodeMirror 6 en un solo archivo: assets/vendor/codemirror-<versión>.js (CM_SRC en assets/js/app.js).
+//  - CodeMirror 6 en un solo archivo: assets/vendor/codemirror-<versión>.js (CM_SRC en assets/js/app/learn.js).
 //  - Pyodide, copiado tal cual: assets/vendor/pyodide-<versión>/ (PY_VER en assets/js/py-worker.js).
 // Al cambiar de versión, actualiza esas constantes y THIRD_PARTY_NOTICES.md.
 import { build } from 'esbuild';
