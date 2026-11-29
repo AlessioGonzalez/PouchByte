@@ -153,7 +153,9 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  await expect(page.locator('.wtile')).toHaveCount(83); // 77 de logros y niveles + los 6 de la tienda de hoy
+  // Armario: 94 de logros, niveles, rachas y secretos; tienda: 6 destacados de hoy y el resto en el catálogo.
+  await expect(page.locator('.wslot .wtile')).toHaveCount(94);
+  await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
   await page.locator('[data-wtab="sign"]').click();
   await page.locator('[data-outfit="book"]').click();
@@ -263,13 +265,17 @@ test('10. @motores JavaScript en el editor: Comprobar y un bucle infinito cortad
   await expect(out.locator('.stdout')).toHaveText('otra vez');
 });
 
-test('11. Java sin cuenta: Ejecutar explica que hacen falta conexión y cuenta, sin llamar al servidor', async ({ page }) => {
+test('11. Java en obras: avisa antes de entrar y Ejecutar lo explica sin llamar al servidor', async ({ page }) => {
   const calls = [];
   page.on('request', r => { if (r.url().includes('/functions/v1/')) calls.push(r.url()); });
   await start(page);
   await page.goto('/?e2e=1#courses');
+  await expect(page.locator('.ccard.wip')).toHaveCount(2);
   await page.locator('[data-course="java"][data-open]').click();
+  await expect(page.locator('#modal .wipmodal')).toBeVisible();
+  await page.locator('#modal [data-wipok]').click();
   await expect(page.locator('.hero .eyebrow')).toContainText('Java');
+  await expect(page.locator('.wipbanner')).toBeVisible();
   await page.goto('/?e2e=1#day-1-code-0');
   await expect(page.locator('#editor .cm-content')).toBeVisible();
   await expect(page.locator('#outpanel .note')).toBeVisible();
@@ -452,7 +458,7 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   await expect(page.locator('.lgnote')).toBeVisible();
   // Servidor simulado: responde a las funciones de schema.sql (sección 6) como lo haría Supabase.
   await page.evaluate(() => {
-    const db = window.__lgdb = { name: 'Kibi-AB12', public: false, friends: [], reports: 0 };
+    const db = window.__lgdb = { name: 'Kibi-AB12', public: false, friends: [], reports: 0, username: null, reqs: [{ username: 'bea_b', name: 'Bea' }], sent: [] };
     const ok = data => Promise.resolve({ data, error: null });
     const chain = { upsert: () => ok(null), insert: () => ok(null), select: () => chain, eq: () => chain, maybeSingle: () => ok(null) };
     const S = window.SintaxisStore;
@@ -460,7 +466,11 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
     S.client = {
       from: () => chain,
       rpc: (n, a) => {
-        if (n === 'league_me') return ok([{ name: db.name, public: db.public, tier: 1, invite_code: 'ABCD1234', league_id: db.public ? 1 : null, week_end: '2026-12-06', promote: 5, demote: 5 }]);
+        if (n === 'league_me') return ok([{ name: db.name, public: db.public, tier: 1, invite_code: 'ABCD1234', league_id: db.public ? 1 : null, week_end: '2026-12-06', promote: 5, demote: 5, username: db.username }]);
+        if (n === 'user_set') { if (a.p_username === 'pillado') return Promise.resolve({ data: null, error: { hint: 'taken', message: 'taken' } }); db.username = a.p_username; return ok(a.p_username); }
+        if (n === 'friend_requests') return ok(db.reqs);
+        if (n === 'friend_answer') { db.reqs = db.reqs.filter(q => q.username !== a.p_username); if (a.p_accept) db.friends.push({ code: 'BEAB1234', name: 'Bea', streak: 2, tier: 1, username: a.p_username }); return ok(null); }
+        if (n === 'friend_request') { if (a.p_username !== 'dani_d') return Promise.resolve({ data: null, error: { hint: 'nouser', message: 'nouser' } }); db.sent.push(a.p_username); return ok('sent'); }
         if (n === 'league_set') { if (a.p_name !== undefined) db.name = a.p_name; if (a.p_public !== undefined) db.public = a.p_public; return ok(null); }
         if (n === 'league_standings') return ok([{ ref: 'r1', name: db.name, points: 40, me: true, rank: 1 }, { ref: 'r2', name: 'Bea', points: 30, me: false, rank: 2 }]);
         if (n === 'friend_list') return ok(db.friends);
@@ -485,14 +495,34 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   // Amigos: un código que no existe da aviso; uno bueno aparece en la lista con su racha y su liga.
   await page.locator('#frCode').fill('ZZZZZZZZ');
   await page.locator('[data-act="fr-add"]').click();
-  await expect(page.locator('.lgfriends .lgrows li')).toHaveCount(0);
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toHaveCount(0);
   await page.locator('#frCode').fill('carl1234');
   await page.locator('[data-act="fr-add"]').click();
-  await expect(page.locator('.lgfriends .lgrows li')).toContainText('Carla');
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toContainText('Carla');
   // Reportar a alguien del grupo.
   await page.locator('[data-lgreport="r2"]').click();
   await page.locator('#modal [data-act="lg-rep"][data-kind="name"]').click();
   await expect.poll(() => page.evaluate(() => window.__lgdb.reports)).toBe(1);
+  // @usuario: se elige (en minúsculas, sin símbolos); uno ocupado da aviso dentro de la ventana.
+  await page.locator('.lguser [data-act="un-edit"]').click();
+  await page.locator('#unIn').fill('Pillado!');
+  await expect(page.locator('#unIn')).toHaveValue('pillado');
+  await page.locator('#unGo').click();
+  await expect(page.locator('#unMsg')).toHaveClass(/bad/);
+  await page.locator('#unIn').fill('ana.dev');
+  await page.locator('#unGo').click();
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('.lguser')).toContainText('@ana.dev');
+  // Solicitudes: la de Bea se acepta y pasa a amigos; pedir amistad por @usuario envía una solicitud.
+  await page.locator('[data-frans="bea_b"][data-ok="1"]').click();
+  await expect(page.locator('.lgreqs')).toHaveCount(0);
+  await expect(page.locator('.lgfriends .lgrows:not(.lgreqs) li')).toContainText(['@bea_b']);
+  await page.locator('#frCode').fill('@nadie');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect(page.locator('.toast').filter({ hasText: '@' }).last()).toBeVisible();
+  await page.locator('#frCode').fill('@Dani_D');
+  await page.locator('[data-act="fr-add"]').click();
+  await expect.poll(() => page.evaluate(() => window.__lgdb.sent)).toEqual(['dani_d']);
 });
 
 test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y se elimina la cuenta (servidor simulado)', async ({ page }) => {
@@ -540,4 +570,30 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await page.locator('#delYes').click();
   await expect(page.locator('#auth')).toBeVisible();
   expect(await page.evaluate(() => window.__del)).toEqual([['delete-account', { confirm: true }]]);
+});
+
+test('22. Tienda con catálogo completo y piezas secretas de Kibi', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
+  await page.goto('/?e2e=1#kibi');
+  // Además de los 6 destacados del día, el catálogo tiene el resto (disfraces y accesorios) y se compra igual.
+  await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
+  const cat = page.locator('.cattile');
+  expect(await cat.count()).toBeGreaterThan(20);
+  const id = await cat.first().getAttribute('data-outfit');
+  await cat.first().click();
+  await page.locator('#modal [data-act="buy"]').click();
+  await expect(page.locator(`.cattile[data-outfit="${id}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-outfit="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+  // Secretos: sin descubrir salen como «???»; tocar a Kibi 5 veces y escribir 1987 los desbloquean.
+  await page.locator('[data-wtab="sign"]').click();
+  await expect(page.locator('.wslot:not([hidden]) .wtile.secret[data-outfit="mic"] b')).toHaveText('???');
+  for (let i = 0; i < 5; i++) await page.locator('.stage [data-act="poke"]').click();
+  await page.locator('body').press('1'); await page.locator('body').press('9'); await page.locator('body').press('8'); await page.locator('body').press('7');
+  await expect(page.locator('[data-outfit="mic"]')).not.toHaveClass(/locked/);
+  await expect(page.locator('[data-outfit="cupcake"]')).not.toHaveClass(/locked/);
+  // El Kibi de las obras: tres toques dan el chaleco y el cono.
+  await page.goto('/?e2e=1#courses');
+  for (let i = 0; i < 3; i++) await page.locator('.ccard.wip [data-act="wip-poke"]').first().click();
+  expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_wip)).toBe(true);
 });
