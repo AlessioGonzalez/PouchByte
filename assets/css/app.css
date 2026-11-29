@@ -1379,7 +1379,7 @@ h2{font-weight:650;letter-spacing:-.02em}
 .podium-fit small{color:var(--muted);font-size:.75rem;max-width:96px}
 .lgrank.r1,.lgrank.r2,.lgrank.r3{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:700;color:#3B2A06}
 .lgrank.r1{background:#F2C230}.lgrank.r2{background:#D5DCE4;color:#2E3742}.lgrank.r3{background:#DB9256;color:#3A1E08}
-.shelf{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end;padding:12px 12px 0;border-bottom:8px solid #B07A47;border-radius:4px;background:linear-gradient(transparent 70%,color-mix(in srgb,#B07A47 14%,transparent))}
+.shelf{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-end;padding:12px 12px 0;border-bottom:8px solid #B07A47;background:linear-gradient(transparent 70%,color-mix(in srgb,#B07A47 14%,transparent))}
 .shelf-tr{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
 .shelf-tr figcaption{font-size:.6875rem;color:var(--muted);text-align:center}
 .trophycase{margin-bottom:16px}.trophycase h2,.wsshelf h2{font-size:1.0625rem;margin:0 0 10px}
