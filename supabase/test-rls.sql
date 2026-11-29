@@ -97,13 +97,14 @@ begin
   assert (select count(*) from public.level_results) = 120, 'level_results_guard: el límite de 120 por hora no se aplica';
 end $$;
 
--- 4. Sugerencias: nadie las lee desde la app y hay como mucho 5 por hora.
+-- 4. Sugerencias: cada uno ve solo las suyas y hay como mucho 5 por hora.
 do $$
 begin
   for i in 1..5 loop
     insert into public.suggestions (kind, message) values ('idea', 'Sugerencia de prueba número ' || i);
   end loop;
-  assert (select count(*) from public.suggestions) = 0, 'RLS suggestions: un usuario puede leer las sugerencias';
+  assert (select count(*) from public.suggestions) = 5 and (select count(*) from public.suggestions where user_id <> '00000000-0000-4000-8000-00000000000a') = 0,
+    'RLS suggestions: A debería ver solo sus 5 sugerencias';
   begin
     insert into public.suggestions (kind, message) values ('idea', 'La sexta sugerencia de la hora');
     raise exception 'suggestions: la sexta sugerencia en una hora debería rechazarse';
@@ -373,6 +374,22 @@ begin
   assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000d') = 1, 'league_close: D no ha subido de liga';
   assert (select tier from public.players where user_id = '00000000-0000-4000-8000-00000000000a') = 0, 'league_close: A ha cambiado de liga';
   assert (select count(*) from public.reports where kind = 'name') = 1, 'league_report: no se ha guardado el reporte';
+end $$;
+
+-- 8. Eliminar la cuenta (bloque 22): al borrar el usuario no queda ninguna fila suya en ninguna tabla.
+reset role;
+delete from auth.users where id = '00000000-0000-4000-8000-00000000000a';
+do $$
+declare a uuid := '00000000-0000-4000-8000-00000000000a';
+begin
+  assert (select count(*) from public.progress where user_id = a) = 0, 'eliminar cuenta: queda progreso';
+  assert (select count(*) from public.level_results where user_id = a) = 0, 'eliminar cuenta: queda historial';
+  assert (select count(*) from public.suggestions where user_id = a) = 0, 'eliminar cuenta: quedan sugerencias';
+  assert (select count(*) from public.run_quota where user_id = a) = 0, 'eliminar cuenta: queda cuota de ejecución';
+  assert (select count(*) from public.players where user_id = a) = 0, 'eliminar cuenta: queda el perfil de liga';
+  assert (select count(*) from public.league_members where user_id = a) = 0, 'eliminar cuenta: queda en un grupo de liga';
+  assert (select count(*) from public.friends where user_id = a or friend_id = a) = 0, 'eliminar cuenta: quedan amistades';
+  assert (select count(*) from public.reports where reporter = a or target = a) = 0, 'eliminar cuenta: quedan reportes';
 end $$;
 
 do $$ begin raise notice 'Nibble: todas las pruebas de la base de datos han pasado'; end $$;

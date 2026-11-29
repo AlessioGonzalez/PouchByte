@@ -221,7 +221,7 @@
     },
     async signUp(email, password) {
       const { data, error } = await this.client.auth.signUp({
-        email, password, options: { emailRedirectTo: location.origin + location.pathname, captchaToken: this.takeCaptcha() },
+        email, password, options: { emailRedirectTo: location.origin + location.pathname, captchaToken: this.takeCaptcha(), data: this.gateData() },
       });
       if (error) throw error;
       if (data.session) { await this.startUser(data.user); return 'in'; }
@@ -246,6 +246,42 @@
       const { data, error } = await this.client.rpc(name, args);
       if (error) throw new Error(error.hint || error.message || 'error');
       return data;
+    },
+    // Aceptación de las condiciones y de la edad mínima (pantalla de edad de app.js): se guarda con la cuenta, sin la edad.
+    gateData() {
+      try { const g = JSON.parse(localStorage.getItem('nibble.gate') || 'null'); return g ? { terms_v: g.v, terms_at: g.at, age_ok: true } : {}; } catch (e) { return {}; }
+    },
+    /* Descargar mis datos: el progreso y, con cuenta, el historial de niveles, las sugerencias propias y el perfil de liga. */
+    async exportData(state) {
+      const out = { app: 'Nibble', exported_at: new Date().toISOString(), progress: state };
+      if (!this.user || !this.client) return out;
+      out.account = { email: this.user.email, created_at: this.user.created_at, terms: this.user.user_metadata || {} };
+      const rows = [];
+      for (let i = 0; ; i += 1000) {
+        const { data, error } = await this.client.from('level_results').select('*').order('id').range(i, i + 999);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 1000) break;
+      }
+      out.level_results = rows;
+      const sug = await this.client.from('suggestions').select('kind, message, course, locale, day, status, created_at').order('created_at');
+      if (sug.error) throw sug.error;
+      out.suggestions = sug.data;
+      try { out.league = (await this.rpc('league_me'))[0]; out.friends = await this.rpc('friend_list'); } catch (e) { /* base de datos sin ligas */ }
+      return out;
+    },
+    /* Eliminar mi cuenta: la Edge Function delete-account borra el usuario y, en cascada, todas sus filas.
+       Después se borra también lo que había de esa cuenta en este navegador. */
+    async deleteAccount() {
+      if (!navigator.onLine) throw new Error('offline');
+      if (!this.user || !this.client) throw new Error('auth');
+      const { error } = await this.client.functions.invoke('delete-account', { body: { confirm: true } });
+      if (error) throw error;
+      try { localStorage.removeItem(this.resultsKey()); localStorage.removeItem(this.key()); localStorage.removeItem(LAST_USER); } catch (e) { /* */ }
+      if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+      await this.client.auth.signOut({ scope: 'local' }).catch(() => {});
+      this.user = null;
+      this.use(this.readLocal());
     },
     // scope 'global' cierra la sesión en todos los dispositivos (invalida todas las sesiones de la cuenta).
     async signOut(scope = 'local') {

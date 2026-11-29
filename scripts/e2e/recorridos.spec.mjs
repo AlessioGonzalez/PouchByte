@@ -1,14 +1,25 @@
 // Recorridos principales de Nibble en el navegador (móvil 375 px y escritorio 1280 px), sin Supabase.
 // La app se abre con ?e2e=1: cada sección de la lección deja su solución en #lesson[data-sol].
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const exact = w => new RegExp('^' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+
+// Pantalla de edad y condiciones (bloque 22): mueve la barra, acepta y entra.
+async function passGate(page, age = 20) {
+  await expect(page.locator('.gate')).toBeVisible();
+  await page.locator('#gateAge').fill(String(age));
+  await page.locator('#gateTerms').check();
+  await page.locator('#gateGo').click();
+  await expect(page.locator('.gate')).toHaveCount(0);
+}
 
 // Entra desde la portada, salta la bienvenida y deja el mapa a la vista.
 async function start(page) {
   await page.goto('/?e2e=1');
   await expect(page.locator('#landing h1')).toBeVisible();
   await page.locator('#landing [data-land="start"]').first().click();
+  await passGate(page);
   await page.locator('[data-ob="skip"]').click();
   await expect(page.locator('#modal')).toBeHidden();
   await expect(page.locator('.dayrow')).toHaveCount(30);
@@ -59,6 +70,7 @@ test('1. portada, ejercicio de prueba y bienvenida', async ({ page }) => {
   await page.locator('[data-trial="1"]').click();
   await expect(page.locator('.trial-fb.ok')).toBeVisible();
   await page.locator('#landing [data-land="start"]').first().click();
+  await passGate(page);
   await page.locator('[data-obgoal="10"]').click();
   await page.locator('[data-ob="next"]').click();
   await page.locator('[data-ob="next"]').click();
@@ -481,4 +493,51 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
   await page.locator('[data-lgreport="r2"]').click();
   await page.locator('#modal [data-act="lg-rep"][data-kind="name"]').click();
   await expect.poll(() => page.evaluate(() => window.__lgdb.reports)).toBe(1);
+});
+
+test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y se elimina la cuenta (servidor simulado)', async ({ page }) => {
+  await page.goto('/?e2e=1');
+  await page.locator('#landing [data-land="start"]').first().click();
+  const go = page.locator('#gateGo');
+  await expect(go).toBeDisabled();
+  await page.locator('#gateAge').fill('12');
+  await page.locator('#gateTerms').check();
+  await expect(page.locator('.gate.under')).toBeVisible();
+  await expect(page.locator('#gateMsg')).not.toBeEmpty();
+  await expect(go).toBeDisabled();
+  await page.locator('#gateAge').fill('14');
+  await expect(go).toBeEnabled();
+  await go.click();
+  await page.locator('[data-ob="skip"]').click();
+  // Solo se guarda la aceptación y la versión, nunca la edad; al recargar no se vuelve a preguntar.
+  const gate = await page.evaluate(() => localStorage.getItem('nibble.gate'));
+  expect(gate).not.toContain('14');
+  await page.reload();
+  await expect(page.locator('.dayrow').first()).toBeVisible();
+  await expect(page.locator('.gate')).toHaveCount(0);
+  // Descargar mis datos (sin cuenta: el progreso de este navegador).
+  await page.goto('/?e2e=1#profile-ajustes');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act="data-export"]').click()]);
+  const data = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+  expect(data.app).toBe('Nibble');
+  expect(data.progress).toBeTruthy();
+  // Eliminar la cuenta: hay que escribir la palabra exacta; después se llama a delete-account y se vuelve al acceso.
+  await page.evaluate(() => {
+    const ok = data => Promise.resolve({ data, error: null }), chain = { upsert: () => ok(null), insert: () => ok(null), select: () => chain, eq: () => chain, maybeSingle: () => ok(null) };
+    window.__del = [];
+    const S = window.SintaxisStore;
+    S.user = { id: '00000000-0000-4000-8000-0000000000e3', email: 'e2e@nibble.test', user_metadata: {} };
+    S.client = { from: () => chain, rpc: () => ok(1), functions: { invoke: (n, o) => { window.__del.push([n, o.body]); return ok({ ok: true }); } },
+      auth: { signOut: () => ok(null), updateUser: () => ok(null) } };
+  });
+  await page.goto('/?e2e=1#map');
+  await page.goto('/?e2e=1#profile-ajustes');
+  await page.locator('[data-act="del-open"]').click();
+  const word = await page.locator('#modal label b').textContent();
+  await page.locator('#delIn').fill('no');
+  await expect(page.locator('#delYes')).toBeDisabled();
+  await page.locator('#delIn').fill(word.toLowerCase());
+  await page.locator('#delYes').click();
+  await expect(page.locator('#auth')).toBeVisible();
+  expect(await page.evaluate(() => window.__del)).toEqual([['delete-account', { confirm: true }]]);
 });
