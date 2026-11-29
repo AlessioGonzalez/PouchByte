@@ -1426,7 +1426,7 @@ function renderProfile() {
     <div class="prow"><span class="medal">${I.chat}</span><div><b>${t('nav.suggest')}</b><p>${t('sug.lead')}</p></div><button class="btn small ghost" data-go="sugerencias">${t('sug.send')}</button></div>
     <div class="prow"><span class="medal">${I.book}</span><div><b>${t('legal.title')}</b><p>${legalLinks()}</p></div><span></span></div>
    </div><h2>${t('profile.account')}</h2><div class="plist">
-    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${UN ? '@' + esc(UN) : t('un.none')}</b><small>${t('un.label')}</small></div><button class="btn small ghost" data-act="un-edit">${t(UN ? 'un.change' : 'un.choose')}</button></div>
+    ${Store.user ? `<div class="prow"><span class="medal">${I.user}</span><div><b>${UN ? '@' + esc(UN) : UN === null ? t('un.none') : '…'}</b><small>${t('un.label')}</small></div><button class="btn small ghost" data-act="un-edit">${t(UN ? 'un.change' : 'un.choose')}</button></div>
     <div class="prow"><span class="medal">${I.user}</span><div><b>${esc(Store.user.email || '')}</b>${syncHTML()}</div><button class="btn small ghost" data-act="signout">${t('profile.signout')}</button></div>
       <div class="prow"><span class="medal">${I.logout}</span><div><b>${t('profile.signoutAll')}</b><p>${t('profile.signoutAllDesc')}</p></div><button class="btn small ghost" data-act="signout-all">${t('profile.signoutAllBtn')}</button></div>
       <div class="prow"><span class="medal">${I.x}</span><div><b>${t('del.title')}</b><p>${t('del.desc')}</p></div><button class="btn small danger" data-act="del-open">${t('del.btn')}</button></div>`
@@ -2302,7 +2302,7 @@ function mountCaptcha() {
   });
 }
 function showAuth() { $('#landing').hidden = true; $('#shell').hidden = true; $('#bottomnav').hidden = true; $('#auth').hidden = false; renderAuth(); }
-async function doSignOut() { await Store.signOut(); S = Store.state; showAuth(); }
+async function doSignOut() { await Store.signOut(); S = Store.state; UN = undefined; LG = { st: 'idle' }; showAuth(); }
 
 /* ---------- arranque ---------- */
 function detectLocale() {
@@ -2366,6 +2366,7 @@ function ageGate() {
   });
 }
 async function enterApp() {
+  UN = undefined; LG = { st: 'idle' }; // puede ser otra cuenta que la de antes
   if (!gateOk()) await ageGate();
   S = Store.state;
   if (!S.locale) S.locale = detectLocale();
