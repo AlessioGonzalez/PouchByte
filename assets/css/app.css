@@ -1094,3 +1094,11 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .dcard .repico{background:color-mix(in srgb,var(--gem) 16%,transparent);color:var(--gem)}
 .shieldnote{display:flex;align-items:center;gap:6px}
 .shieldnote svg{width:16px;height:16px;color:var(--gem)}
+
+/* Sin conexión y versión nueva (bloque 20) */
+.offpill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--bad);color:#fff;font-size:.8125rem;font-weight:700;margin-right:8px;flex:none}
+.offpill svg{width:16px;height:16px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.8125rem;color:var(--muted);margin-top:6px}
+.updbar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;
+  padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+@media (max-width:1440px){.offpill .lbl{display:none}.offpill{padding:6px}}

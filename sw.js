@@ -6,7 +6,7 @@
    - assets/vendor/ (CodeMirror, Pyodide: unos 13 MB) va a otra caché que no se borra al cambiar de versión: sus archivos
      llevan la versión en el nombre y no cambian. Se guardan la primera vez que se piden; después funcionan sin conexión.
    - Todo lo demás (la API de Supabase, inicio de sesión, envíos) va siempre a la red y nunca se guarda. */
-const VERSION = '4.19.0';
+const VERSION = '4.20.0';
 const CACHE = 'nibble-' + VERSION;
 // shortcut: las versiones viejas de assets/vendor/ se quedan en esta caché; si se actualiza Pyodide a menudo, borrar las que no usa la app.
 const VENDOR = 'nibble-vendor';
@@ -16,7 +16,16 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/css/app.css', 
   'assets/js/store.js', 'assets/js/practice.js', 'assets/js/app.js', 'assets/js/py-worker.js', 'sandbox.html', 'assets/js/sandbox.js', 'assets/vendor/supabase-js-2.45.4.min.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(CORE);
+    // Temario y Taller llevan ?v=VERSION: los que había en la caché anterior se piden con la versión nueva.
+    const old = (await caches.keys()).filter(k => k.startsWith('nibble-') && k !== CACHE && k !== VENDOR), want = new Set();
+    for (const k of old) for (const r of await (await caches.open(k)).keys()) {
+      const u = new URL(r.url);
+      if (u.pathname.includes('/content/')) want.add(u.pathname + '?v=' + VERSION);
+    }
+    await Promise.allSettled([...want].map(u => c.add(u)));
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VENDOR).map(k => caches.delete(k))))

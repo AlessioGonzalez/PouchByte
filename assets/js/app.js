@@ -1,7 +1,7 @@
 /* Nibble: interfaz. Depende de content-api.js, i18n.js y store.js. */
 (function () {
 'use strict';
-const VERSION = '4.19.0';
+const VERSION = '4.20.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -129,6 +129,8 @@ const I = {
   seed: sv('<path d="M5 19C3.6 12.4 8.6 4.6 19 5c.4 10.4-7.4 15.4-14 14z"/><path d="M5.5 18.5 16 8M9 15.5l-.6-3.6M12.4 12.2l-.5-3.4"/>'),
   shield: sv('<path d="M12 2.8 19.5 6v5.6c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>'),
   repeat: sv('<path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4.6L4 15M4 20v-5h5"/>'),
+  wifioff: sv('<path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2.4-1.8M2 9.5a15 15 0 0 1 4.5-2.9M22 9.5A15 15 0 0 0 10.5 5.1"/><circle cx="12" cy="20" r=".8"/>'),
+  download: sv('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
   bulb: sv('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 
@@ -557,7 +559,7 @@ let menuOpen = false;
 function topbarHTML() {
   return `<div class="dropwrap"><button class="cswitch" data-act="coursemenu" aria-haspopup="menu" aria-expanded="${menuOpen}">${badge(S.course)}<span class="cname">${META[S.course].name}</span>${I.caret}</button>${menuOpen ? courseMenu() : ''}</div>
   <button class="searchbtn" data-act="palette" aria-label="${t('nav.search')}">${I.search}<span class="lbl">${t('nav.searchHint')}</span><span class="kbd">Ctrl K</span></button>
-  <span class="grow"></span><div class="stats">${statsHTML()}${statPopHTML()}</div>`;
+  <span class="grow"></span>${navigator.onLine ? '' : `<span class="offpill" data-offline role="status" title="${t('net.off')}" aria-label="${t('net.off')}">${I.wifioff}<span class="lbl">${t('net.off')}</span></span>`}<div class="stats">${statsHTML()}${statPopHTML()}</div>`;
 }
 function railHTML() {
   const dx = dailyXp(), pct = Math.min(100, dx / S.goal * 100), n = OUTFITS.filter(([k]) => outfitOpen(k)).length;
@@ -1117,6 +1119,34 @@ function statsSection() {
       <p class="note">${t('stats.today')}: <b>${fmtTime(td.sec)}</b>, ${td.n ? Math.round(td.ok / td.n * 100) : 0}% ${t('profile.acc')}</p><p class="note">${t('stats.since')}</p></div></div>`;
 }
 const seg = (label, items, cur, attr) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(([v, txt, off, tip]) => `<button class="${cur === v ? 'on' : ''}" data-${attr}="${v}" aria-pressed="${cur === v}" ${off ? `disabled title="${esc(tip)}"` : ''}>${off ? I.lock : ''}${txt}</button>`).join('')}</div>`;
+/* ---------- Sin conexión: descargar el curso e idioma actuales ----------
+   Se guardan en las mismas cachés que usa sw.js: el temario y el Taller en la de esta versión (sw.js los vuelve a bajar
+   al instalar una versión nueva) y CodeMirror y Pyodide en la de assets/vendor/, que no se borra. */
+const PY_FILES = ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json'].map(f => 'assets/vendor/pyodide-314.0.7/' + f);
+let dlBusy = '';
+// shortcut: la marca de "descargado" vive en localStorage; si el navegador vacía la caché, sigue diciendo descargado hasta volver a pulsar.
+function dlDone() { try { return JSON.parse(localStorage.getItem('nibble.dl')) || {}; } catch (e) { return {}; } }
+function offlineRow() {
+  if (!('caches' in window)) return '';
+  const k = S.course + ':' + S.locale, done = dlDone()[k], py = S.course === 'python';
+  const note = dlBusy === 'busy' ? t('dl.busy') : dlBusy === 'err' ? t('dl.err') : done ? t('dl.done', { c: META[S.course].name, l: S.locale }) : t('dl.desc', { c: META[S.course].name });
+  return `<div class="prow"><span class="medal">${I.download}</span><div><b>${t('dl.title')}</b><p data-dlnote>${note}</p>
+    ${py ? `<label class="chk"><input type="checkbox" id="dlPy" ${done && !done.py ? '' : 'checked'}> ${t('dl.py')}</label>` : ''}</div>
+    <button class="btn small ghost" data-act="download" ${dlBusy === 'busy' ? 'disabled' : ''}>${done ? t('dl.again') : t('dl.btn')}</button></div>`;
+}
+async function downloadCourse() {
+  const py = S.course === 'python' && !!($('#dlPy') || {}).checked, k = S.course + ':' + S.locale;
+  dlBusy = 'busy'; render();
+  try {
+    const own = [`content/${S.course}/${S.locale}.js?v=${VERSION}`, ...['code-1', 'code-2', 'text'].map(f => `content/workshop/${f}.js?v=${VERSION}`)];
+    await (await caches.open('nibble-' + VERSION)).addAll(own);
+    await (await caches.open('nibble-vendor')).addAll([CM_SRC, ...(py ? PY_FILES : [])]);
+    const all = dlDone(); all[k] = { v: VERSION, py: py ? 1 : 0 };
+    try { localStorage.setItem('nibble.dl', JSON.stringify(all)); if (py) localStorage.setItem('nibble.py', '1'); } catch (e) { /* */ }
+    dlBusy = '';
+  } catch (e) { dlBusy = 'err'; }
+  render();
+}
 function renderProfile() {
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0;
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
@@ -1149,6 +1179,7 @@ function renderProfile() {
       <button class="switch" role="switch" aria-checked="${S.sound}" aria-label="${t('profile.sound')}" data-act="sound"></button></div>
     <div class="prow"><span class="medal">${I.bolt}</span><div><b>${t('profile.motion')}</b><p>${t('profile.motionDesc')}</p></div>
       <button class="switch" role="switch" aria-checked="${S.motion === 'reduce'}" aria-label="${t('profile.motion')}" data-act="motion"></button></div>
+    ${offlineRow()}
     <div class="prow"><span class="medal">${I.star}</span><div><b>${t('ob.again')}</b><p>${t('ob.againDesc')}</p></div><button class="btn small ghost" data-act="onboard">${t('ob.againBtn')}</button></div>
     <div class="prow"><span class="medal">${I.x}</span><div><b>${t('profile.reset')}</b><p>${confirmReset ? t('profile.resetConfirm') : t('profile.resetDesc')}</p></div>
       ${confirmReset ? `<div class="btnrow"><button class="btn small ghost" data-act="reset-cancel">${t('common.cancel')}</button><button class="btn small danger" data-act="reset-yes">${t('profile.resetBtn')}</button></div>` : `<button class="btn small ghost" data-act="reset">${t('profile.resetBtn')}</button>`}</div>
@@ -2039,10 +2070,24 @@ async function enterApp() {
   if (route.v === 'map' && currentIndex(S.course) > 0) setTimeout(scrollToCurrent, 100);
   if (!S.onboarded && !S.stats.lessons && CUR.data) setTimeout(() => { if ($('#modal').hidden && !L) openOnboard(); }, 250);
 }
+function updateBar() {
+  if ($('#updbar')) return;
+  const el = document.createElement('div'); el.id = 'updbar'; el.className = 'updbar'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${t('upd.msg')}</span><button class="btn small primary">${t('upd.btn')}</button>`;
+  el.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(el);
+}
 async function boot() {
   const loc = detectLocale(); window.I18N.set(loc);
   const skip = document.querySelector('.skip'); if (skip) skip.textContent = t('a11y.skip');
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    // Una versión nueva toma el control al instalarse: se avisa para recargar (no la primera vez, cuando no había ninguna).
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) updateBar(); });
+    navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
+  }
+  const net = () => { const tb = $('#topbar'); if (tb && tb.innerHTML) tb.innerHTML = topbarHTML(); };
+  addEventListener('online', net); addEventListener('offline', net);
   Store.on(ev => {
     if (ev === 'sync') document.querySelectorAll('[data-sync]').forEach(el => { el.outerHTML = syncHTML(); });
     if (ev === 'recovery') pwModal();
@@ -2109,6 +2154,7 @@ document.addEventListener('click', async e => {
     case 'coursemenu': menuOpen = !menuOpen; renderChrome(); break;
     case 'palette': openPalette(); break;
     case 'extra': startExtra(); break;
+    case 'download': downloadCourse(); break;
     case 'repaso': startRepaso(); break;
     case 'daily': startDaily(); break;
     case 'buy': {
