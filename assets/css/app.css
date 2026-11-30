@@ -860,6 +860,8 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .expect{display:flex;flex-direction:column;gap:6px}
 .expect span{font:500 .8125rem var(--f-mono);color:var(--muted)}
 .expect pre{margin:0;padding:12px 14px;border-radius:var(--r);background:var(--sunk);font:450 .9375rem/1.6 var(--f-mono);color:var(--ink);white-space:pre-wrap}
+.tryin textarea{width:100%;padding:12px 14px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--line);font:450 .9375rem/1.6 var(--f-mono);color:var(--ink);resize:vertical}
+.trylocal{margin-top:8px;font-size:.8125rem}
 .editor{min-height:220px;border-radius:var(--r);border:1px solid var(--code-border);background:var(--code-bg);overflow:hidden}
 .editor-msg{padding:16px;color:var(--code-ln);font:450 .875rem var(--f-mono)}
 .editor .cm-editor{min-height:220px;background:var(--code-bg);color:var(--code-fg);font:450 .9375rem/1.65 var(--f-mono)}

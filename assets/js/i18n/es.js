@@ -781,6 +781,8 @@ window.I18N.add('es', {
   "ex.ranOut": "Al ejecutarlo, sale:",
   "try.btn": "Pruébalo",
   "try.q": "Cambia el ejemplo y ejecútalo para ver qué pasa. Tus cambios se guardan solos.",
+  "try.local": "Este ejemplo no se puede probar aquí: usa la página, la red, archivos o paquetes, o es una parte de un programa más grande. Pruébalo en tu ordenador.",
+  "try.inPh": "Una línea por cada dato que pide el programa",
   "gen.bug.q": "Este programa no hace lo que debe. Encuentra la línea con el error y arréglala.",
   "gen.bug.e.print": "Un texto va entre comillas iguales al principio y al final, y el paréntesis se cierra.",
   "gen.bug.e.arith": "El total es el precio por la cantidad: hace falta multiplicar, no sumar.",

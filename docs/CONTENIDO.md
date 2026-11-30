@@ -75,6 +75,13 @@ Cada día es una lección completa, como un capítulo de un libro corto. `guide`
 { h: 'Ejemplo real: ...', real: true, p: ['Contexto del problema.'], code: `...` }
 ```
 
+Cada `code` tiene el botón **Pruébalo**, que lo abre en el editor. `node scripts/check-guide.mjs` (también en el CI) ejecuta todos los de Python y JavaScript como la app y falla si alguno da error. Si un ejemplo no puede funcionar tal cual, se marca (igual en los 4 idiomas):
+
+- `run: false`: no se puede probar en el navegador (comandos, HTML, JSON, la página, la red, paquetes, archivos o varios módulos). La app quita el botón y explica que se prueba en el ordenador.
+- `run: 'prev'`: sigue a los pasos anteriores del mismo día; se abre con su código delante.
+- `in: '30\n1.68'`: entrada de ejemplo para `input()` o `prompt()`, una línea por dato.
+- `err: 'NameError'`: el ejemplo enseña ese error a propósito; tiene que saltar justo ese.
+
 Requisitos (el validador los comprueba):
 
 - Al menos 4 secciones; al menos 2 con `code`.
