@@ -781,6 +781,8 @@ window.I18N.add('en', {
   "ex.ranOut": "When run, it shows:",
   "try.btn": "Try it",
   "try.q": "Change the example and run it to see what happens. Your changes save themselves.",
+  "try.local": "This example can’t run here: it uses the page, the network, files or packages, or it’s part of a bigger program. Try it on your computer.",
+  "try.inPh": "One line for each value the program asks for",
   "gen.bug.q": "This program doesn’t do what it should. Find the line with the error and fix it.",
   "gen.bug.e.print": "A text goes between matching quotes at the start and end, and the bracket is closed.",
   "gen.bug.e.arith": "The total is the price times the quantity: you need to multiply, not add.",

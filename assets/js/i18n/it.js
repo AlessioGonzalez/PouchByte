@@ -781,6 +781,8 @@ window.I18N.add('it', {
   "ex.ranOut": "Eseguendolo, mostra:",
   "try.btn": "Provalo",
   "try.q": "Cambia l’esempio ed eseguilo per vedere cosa succede. Le modifiche si salvano da sole.",
+  "try.local": "Questo esempio non si può provare qui: usa la pagina, la rete, file o pacchetti, oppure è parte di un programma più grande. Provalo sul tuo computer.",
+  "try.inPh": "Una riga per ogni dato che chiede il programma",
   "gen.bug.q": "Questo programma non fa quello che dovrebbe. Trova la riga con l’errore e correggila.",
   "gen.bug.e.print": "Un testo va tra virgolette uguali all’inizio e alla fine, e la parentesi si chiude.",
   "gen.bug.e.arith": "Il totale è il prezzo per la quantità: bisogna moltiplicare, non sommare.",

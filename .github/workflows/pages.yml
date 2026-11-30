@@ -41,6 +41,10 @@ jobs:
       - name: Comprobar el generador de ejercicios
         run: node scripts/check-practice.mjs
 
+      # Ejemplos de la guía ("Pruébalo"): todos los de Python (en Pyodide) y JavaScript se ejecutan como en la app.
+      - name: Ejecutar los ejemplos de la guía
+        run: node scripts/check-guide.mjs
+
       # Java y C++: compila y ejecuta los ejercicios generados (el runner de GitHub trae javac y g++).
       - name: Compilar los ejercicios de Java y C++
         run: node scripts/check-compiled.mjs
