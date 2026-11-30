@@ -11,7 +11,7 @@ const SNIPS = {
 let typerTimer = null;
 function seenLanding() { try { return !!localStorage.getItem(SEEN); } catch (e) { return true; } }
 // Enlaces a la política de privacidad y a las condiciones de uso (páginas en español).
-const legalLinks = () => `<a href="privacidad.html">${t('legal.privacy')}</a> · <a href="terminos.html">${t('legal.terms')}</a> · <a href="aviso-legal.html">${t('legal.notice')}</a>`;
+const legalLinks = () => `<a href="privacidad.html">${t('legal.privacy')}</a>`;
 /* Ejercicio de prueba en la portada, sin registrarse: el mismo tipo de pregunta que en los niveles.
    La respuesta se comprueba con la solución escrita aquí (no se ejecuta código). */
 const TRIAL = { code: 'bits = 4\nprint(bits * 2)', opts: ['44', '8', 'bits * 2'], ok: '8' };
@@ -130,7 +130,7 @@ function renderAuth() {
     </form>
     ${reset ? `<button class="linkbtn" data-auth="signin">${t('auth.toSignin')}</button>` : `<button class="linkbtn" data-auth="${authMode === 'signup' ? 'signin' : 'signup'}">${authMode === 'signup' ? t('auth.toSignin') : t('auth.toSignup')}</button>
     ${authMode === 'signin' ? `<button class="linkbtn" data-auth="reset">${t('auth.forgot')}</button>` : ''}`}
-    ${reset ? '' : `<p class="legal-note">${t('legal.accept', { t: `<a href="terminos.html">${t('legal.terms')}</a>`, p: `<a href="privacidad.html">${t('legal.privacy')}</a>` })}</p>`}
+    ${reset ? '' : `<p class="legal-note">${t('legal.accept', { p: `<a href="privacidad.html">${t('legal.privacy')}</a>` })}</p>`}
     ${langPick()}</div>`;
   $('#authForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -202,7 +202,7 @@ function ageGate() {
       <input type="range" id="gateAge" min="${AGE_MIN}" max="${AGE_MAX}" step="1" value="${AGE_MIN}" aria-label="${t('gate.title')}">
       <div class="gate-ticks" aria-hidden="true"><span>${AGE_MIN}</span><span class="min" style="--at:${(MIN_AGE - AGE_MIN) / (AGE_MAX - AGE_MIN)}">${MIN_AGE}</span><span>${AGE_MAX}</span></div>
       <p class="gate-msg" id="gateMsg" role="status"></p>
-      <label class="gate-terms"><input type="checkbox" id="gateTerms"><span>${t('gate.accept', { t: link('terminos.html', 'gate.terms'), p: link('privacidad.html', 'gate.privacy') })}</span></label>
+      <label class="gate-terms"><input type="checkbox" id="gateTerms"><span>${t('gate.accept', { p: link('privacidad.html', 'gate.privacy') })}</span></label>
       <button class="btn primary big block" id="gateGo" type="button" disabled>${t('gate.go')}</button>
       <p class="note">${t('gate.note', { n: MIN_AGE })}</p></div>`;
     document.body.appendChild(el);

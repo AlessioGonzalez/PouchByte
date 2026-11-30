@@ -18,28 +18,10 @@
 /index.html
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
-/terminos
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-/terminos.html
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
 /privacidad
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 /privacidad.html
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-/aviso-legal
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-/aviso-legal.html
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-/condiciones-centros
-  X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
-/condiciones-centros.html
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 /sandbox
