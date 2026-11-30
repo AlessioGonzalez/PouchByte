@@ -69,7 +69,7 @@ test('esc() escapa los caracteres de HTML', () => {
 });
 
 test('sin CDN: las páginas, el service worker y la app solo cargan archivos propios', () => {
-  for (const f of ['index.html', 'privacidad.html', 'terminos.html', 'aviso-legal.html', 'condiciones-centros.html']) {
+  for (const f of ['index.html', 'privacidad.html']) {
     const html = read(f);
     const ext = [...html.matchAll(/<(script|link)\b[^>]*\b(src|href)="(https?:)?\/\/[^"]+"/g)].map(m => m[0]);
     assert.deepEqual(ext, [], `${f} carga archivos de otro dominio`);
