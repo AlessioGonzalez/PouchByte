@@ -7,6 +7,7 @@
     "test": "node --test scripts/test-progress.mjs scripts/test-app.mjs scripts/test-kibi.mjs scripts/test-security.mjs scripts/test-run-code.mjs scripts/test-delete-account.mjs scripts/test-backup.mjs",
     "test:db": "node scripts/test-db.mjs",
     "e2e": "playwright test --config scripts/e2e/playwright.config.mjs",
+    "check:guide": "node scripts/check-guide.mjs",
     "lint": "eslint assets sw.js content scripts supabase eslint.config.mjs"
   },
   "devDependencies": {

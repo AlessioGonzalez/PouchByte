@@ -679,3 +679,21 @@ test('24. Secretos de noche y, con cuenta, el @usuario y los trofeos se piden al
   await page.locator('[data-wtab="body"]').click();
   await expect(page.locator('[data-outfit="lg_honey"]')).not.toHaveClass(/locked/);
 });
+
+test('25. Pruébalo: sin botón en los ejemplos que no funcionan en el navegador, y con su entrada en los que piden datos', async ({ page }) => {
+  test.setTimeout(90000);
+  await start(page);
+  // Día 13 de Python (módulos y pip): 6 ejemplos, solo 2 se pueden probar aquí; los otros 4 llevan la nota.
+  await page.goto('/?e2e=1#day-13-guide');
+  await expect(page.locator('.codewrap')).toHaveCount(6);
+  await expect(page.locator('.copybtn.try')).toHaveCount(2);
+  await expect(page.locator('.trylocal')).toHaveCount(4);
+  // Día 2, sección 5: input() con la entrada de ejemplo, que se puede cambiar.
+  await page.goto('/?e2e=1#day-2-try-4');
+  await expect(page.locator('#tryIn')).toHaveValue('30');
+  await page.locator('[data-act="code-run"]').click();
+  await expect(page.locator('#outpanel')).toContainText('31', { timeout: 60000 });
+  await page.locator('#tryIn').fill('41');
+  await page.locator('[data-act="code-run"]').click();
+  await expect(page.locator('#outpanel')).toContainText('42', { timeout: 30000 });
+});
