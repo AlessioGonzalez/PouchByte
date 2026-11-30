@@ -781,6 +781,8 @@ window.I18N.add('fr', {
   "ex.ranOut": "À l’exécution, ça affiche :",
   "try.btn": "Essaie",
   "try.q": "Modifie l’exemple et exécute-le pour voir ce qui se passe. Tes changements s’enregistrent tout seuls.",
+  "try.local": "Cet exemple ne peut pas s’exécuter ici : il utilise la page, le réseau, des fichiers ou des paquets, ou fait partie d’un programme plus grand. Essaie-le sur ton ordinateur.",
+  "try.inPh": "Une ligne pour chaque donnée demandée par le programme",
   "gen.bug.q": "Ce programme ne fait pas ce qu’il devrait. Trouve la ligne qui contient l’erreur et corrige-la.",
   "gen.bug.e.print": "Un texte va entre des guillemets identiques au début et à la fin, et la parenthèse se ferme.",
   "gen.bug.e.arith": "Le total, c’est le prix fois la quantité : il faut multiplier, pas additionner.",

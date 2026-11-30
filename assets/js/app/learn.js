@@ -53,7 +53,7 @@ function renderDay() {
     h += `<div class="readbar" aria-hidden="true"><i></i></div><div class="guide">${day.guide.map((s, i) => `<section class="gsec ${s.real ? 'real' : ''}">
       <h2>${esc(s.h)}${s.real ? `<span class="tag-real">${I.bulb}${t('day.real')}</span>` : ''}</h2>
       ${s.p.map(p => `<p>${rich(p)}</p>`).join('')}
-      ${s.code ? `<div class="codewrap">${codeBlock(s.code, c)}<div class="codebtns"><button class="copybtn" data-copy="${d}:${i}">${t('day.copy')}</button><button class="copybtn try" data-go="day-${d + 1}-try-${i}">${I.play}${t('try.btn')}</button></div></div>` : ''}</section>`).join('')}
+      ${s.code ? `<div class="codewrap">${codeBlock(s.code, c)}<div class="codebtns"><button class="copybtn" data-copy="${d}:${i}">${t('day.copy')}</button>${s.run === false ? '' : `<button class="copybtn try" data-go="day-${d + 1}-try-${i}">${I.play}${t('try.btn')}</button>`}</div></div>${s.run === false ? `<p class="note trylocal">${t('try.local')}</p>` : ''}` : ''}</section>`).join('')}
       ${(day.lab || []).map((ex, i) => `<section class="labcard"><span class="ex-kind write">${I.code}${t('code.kind')}</span><h2>${t('code.title')}</h2><p>${rich(ex.q)}</p>
         <button class="btn" data-go="${dayHash(d)}-code-${i}">${I.code}${t('code.open')}</button></section>`).join('')}
       <div class="guide-end">${kibi('happy', 64)}<p>${t('day.guideEnd')}</p><button class="btn primary" data-go="${dayHash(d, 'practice')}">${I.target}${t('day.startPractice')}</button></div></div>
@@ -86,9 +86,20 @@ const labKey = (c, d, i) => `${c}:${dayId(c, d)}:lab:${i}`;
 const labEx = () => {
   if (route.ws) return wsReady() ? wsExercise(route.ws.pid, route.ws.s) : null;
   const day = dayData(route.d);
-  if (route.tryI !== undefined) { const g = day && day.guide[route.tryI]; return g && g.code ? { q: t('try.q'), start: runnable(g.code, S.course), tests: [], sol: '', e: '', h: g.h } : null; }
+  if (route.tryI !== undefined) {
+    const g = day && day.guide[route.tryI];
+    if (!g || !g.code || g.run === false) return null;
+    const x = tryEx(day.guide, route.tryI), asks = /\binput\(|\bprompt\(|\bScanner\b|\bcin\s*>>/.test(x.code);
+    return { q: t('try.q'), start: runnable(x.code, S.course), tests: [], sol: '', e: '', h: g.h, input: x.input || asks ? x.input : undefined };
+  }
   return day && day.lab ? day.lab[route.i] : null;
 };
+// "Pruébalo" de la sección i: su código (con el de los pasos anteriores delante si los sigue, run: 'prev') y su entrada
+// de ejemplo (in). Lo mismo comprueba scripts/check-guide.mjs (tryCode): si cambia uno, cambia el otro.
+function tryEx(guide, i) {
+  const parts = [...(guide[i].run === 'prev' ? guide.slice(0, i).filter(g => g.code && g.run !== false) : []), guide[i]];
+  return { code: parts.map(g => g.code).join('\n\n'), input: parts.map(g => g.in || '').filter(Boolean).join('\n') };
+}
 // Los ejemplos de Java y C++ de la guía suelen ser fragmentos: se meten en un programa completo para poder ejecutarlos.
 // Las definiciones (clases y funciones, que empiezan en la columna 0) van fuera de main.
 function runnable(code, lang) {
@@ -135,6 +146,7 @@ function renderCode() {
     : `<header class="dayhead"><div class="top"><button class="crumb" data-go="${dayHash(d, 'guide')}">${I.left}${esc(dayData(d).t)}</button></div>
       <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t(ex.h ? 'try.btn' : 'code.kind')}</p><h1>${ex.h ? esc(ex.h) : t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>`;
   return `<div class="wrap codeview">${head}
+    ${ex.input !== undefined ? `<label class="expect tryin"><span>${t('run.input')}</span><textarea id="tryIn" rows="${Math.min(6, Math.max(2, ex.input.split('\n').length))}" spellcheck="false" autocapitalize="off" placeholder="${t('try.inPh')}">${esc(ex.input)}</textarea></label>` : ''}
     ${ex.tests.length && ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}${ex.tests.length ? `<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>` : ''}
     ${route.ws ? `<section class="hints" id="hints">${hintsHTML(ex, curLabKey())}</section>` : ''}
     <div class="editor" id="editor"><p class="editor-msg">${t('code.loading')}</p></div>

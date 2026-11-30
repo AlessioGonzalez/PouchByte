@@ -98,7 +98,7 @@ async function runCode(check) {
   setOut(`<p class="runstate busy">${t(server ? 'run.srv.running' : 'run.running')}</p>`);
   try {
   if (!check) {
-    const t0 = performance.now(), r = await run(code, (ex.tests[0] && ex.tests[0].in) || ''), ms = Math.round(performance.now() - t0);
+    const t0 = performance.now(), r = await run(code, $('#tryIn') ? $('#tryIn').value : (ex.tests[0] && ex.tests[0].in) || ''), ms = Math.round(performance.now() - t0);
     setOut(`<p class="runstate ${r.type ? 'bad' : 'ok'}">${r.type ? t('run.failed') : t('run.done', { ms })}</p>${r.out ? preOut(r.out, 'stdout') : ''}${r.err ? preOut(r.err, 'stderr') : ''}
       ${r.cut ? `<p class="note">${t('run.cut')}</p>` : ''}${r.type ? errHelp(r) : r.out ? '' : `<p class="note">${t('run.empty', { fn: py ? 'print()' : S.course === 'javascript' ? 'console.log()' : S.course === 'java' ? 'System.out.println()' : 'std::cout' })}</p>`}${server && r.remaining !== undefined ? `<p class="note">${t('run.srv.left', { n: r.remaining })}</p>` : ''}`);
   } else {

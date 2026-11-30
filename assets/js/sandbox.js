@@ -49,7 +49,13 @@
       };
       const fail = e => { if (!type) { type = (e && e.name) || 'Error'; line = lineOf(e); } add(e instanceof Error ? `${e.name}: ${e.message}` : `Uncaught ${show(e, 1)}`, true); };
       const log = (...a) => add(a.map(x => show(x)).join(' ')), warn = (...a) => add(a.map(x => show(x)).join(' '), true);
-      scope.console = { log, info: log, debug: log, table: log, dir: log, warn, error: warn };
+      // time/timeEnd, count, group y assert como en el navegador (los usan los ejemplos de la guía).
+      const marks = new Map(), counts = new Map(), now = () => (scope.performance ? scope.performance.now() : Date.now());
+      scope.console = { log, info: log, debug: log, table: log, dir: log, warn, error: warn, group: log, groupCollapsed: log, groupEnd: () => {},
+        time: (k = 'default') => { marks.set(String(k), now()); },
+        timeEnd: (k = 'default') => { k = String(k); if (marks.has(k)) { log(`${k}: ${(now() - marks.get(k)).toFixed(0)} ms`); marks.delete(k); } },
+        count: (k = 'default') => { k = String(k); counts.set(k, (counts.get(k) || 0) + 1); log(`${k}: ${counts.get(k)}`); },
+        assert: (ok, ...a) => { if (!ok) warn('Assertion failed:', ...a); } };
       scope.prompt = () => (lines.length ? lines.shift() : null); // la entrada del caso, línea a línea
       // Se cuentan los temporizadores para esperar a que terminen (la página corta a los 5 s).
       const timers = new Set();

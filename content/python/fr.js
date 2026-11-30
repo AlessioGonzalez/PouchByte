@@ -71,10 +71,10 @@
         { h: 'input() renvoie toujours du texte', p: [
           '`input()` affiche un message, attend que l’utilisateur tape et renvoie ce qu’il a tapé sous forme de `str`, même s’il n’y a que des chiffres.',
           'L’erreur classique est `input() + 1` : Python lève `TypeError` car il ne peut pas additionner du texte et un nombre. Convertis d’abord avec `int()` ou `float()`.' ],
-          code: `texte = input("Quel âge as-tu ? ")  # l'utilisateur tape 30\nage = int(texte)                     # "30" -> 30\nprint("L'an prochain tu auras", age + 1)  # L'an prochain tu auras 31` },
+          code: `texte = input("Quel âge as-tu ? ")  # l'utilisateur tape 30\nage = int(texte)                     # "30" -> 30\nprint("L'an prochain tu auras", age + 1)  # L'an prochain tu auras 31`, in: "30" },
         { h: 'Exemple réel : calculer l’IMC', real: true, p: [
           'L’indice de masse corporelle est le poids divisé par la taille au carré. On demande les données, on les convertit en `float` et on arrondit le résultat.' ],
-          code: `nom = input("Prénom : ")                  # Lucie\npoids = float(input("Poids en kg : "))    # 62.5\ntaille = float(input("Taille en m : "))   # 1.68\nimc = poids / taille ** 2\nprint(nom, "a un IMC de", round(imc, 1))  # Lucie a un IMC de 22.1` },
+          code: `nom = input("Prénom : ")                  # Lucie\npoids = float(input("Poids en kg : "))    # 62.5\ntaille = float(input("Taille en m : "))   # 1.68\nimc = poids / taille ** 2\nprint(nom, "a un IMC de", round(imc, 1))  # Lucie a un IMC de 22.1`, in: "Lucie\n62.5\n1.68" },
       ],
       x: [
         out(`x = 5\ny = 3\nprint(x + y)`, ['8', '53', 'x + y', 'Erreur'], 'Les deux variables sont des entiers, donc `+` les additionne.'),
@@ -254,11 +254,11 @@
         { h: 'Étape 1 : demander des prix jusqu’à ce qu’on tape 0', p: [
           'On ne sait pas combien d’articles il y aura, donc on utilise `while True` et on sort avec `break` quand le caissier tape 0.',
           'On tient deux comptes à la fois : le total en euros et le nombre d’articles. `+=` ajoute à la valeur qui était déjà là.' ],
-          code: `total = 0\narticles = 0\nwhile True:\n    prix = float(input("Prix (0 pour terminer) : "))\n    if prix == 0:\n        break\n    total += prix\n    articles += 1\nprint(f"{articles} articles, total {total:.2f} €")` },
+          code: `total = 0\narticles = 0\nwhile True:\n    prix = float(input("Prix (0 pour terminer) : "))\n    if prix == 0:\n        break\n    total += prix\n    articles += 1\nprint(f"{articles} articles, total {total:.2f} €")`, in: "12.5\n8\n0" },
         { h: 'Étape 2 : résister à ce que les gens tapent', p: [
           'Si le caissier tape `2,50` ou `bonjour`, `float()` échoue et le programme s’arrête. D’abord on remplace la virgule par un point, puis on vérifie qu’il ne reste que des chiffres avec au plus un point.',
           '`continue` revient au début de la boucle sans rien ajouter. Au jour 15, tu verras `try` et `except`, la façon habituelle de gérer ces erreurs.' ],
-          code: `while True:\n    texte = input("Prix (0 pour terminer) : ").replace(",", ".")\n    if not texte.replace(".", "", 1).isdigit():\n        print("Ce n'est pas un prix, réessaie")\n        continue\n    prix = float(texte)\n    if prix == 0:\n        break` },
+          code: `while True:\n    texte = input("Prix (0 pour terminer) : ").replace(",", ".")\n    if not texte.replace(".", "", 1).isdigit():\n        print("Ce n'est pas un prix, réessaie")\n        continue\n    prix = float(texte)\n    if prix == 0:\n        break`, in: "abc\n4,5\n0" },
         { h: 'Étape 3 : des remises par paliers', p: [
           'La boutique fait 10 % de remise dès 50 € et 5 % dès 20 €. Avec `elif`, l’ordre compte : on vérifie d’abord le palier le plus haut, car 60 € respecte aussi `>= 20`.',
           'Le format `:.2f` affiche toujours deux décimales, comme sur n’importe quel ticket.' ],
@@ -266,7 +266,7 @@
         { h: 'Exemple réel : le ticket complet', real: true, p: [
           'On assemble les trois étapes. `:<10` aligne le texte à gauche sur 10 caractères et `:>8.2f` aligne le nombre à droite, pour que les chiffres forment une colonne.',
           'Idées pour aller plus loin : demander aussi la quantité de chaque article, ou calculer la monnaie à rendre à partir de ce que donne le client.' ],
-          code: `total = 0\narticles = 0\nwhile True:\n    texte = input("Prix (0 pour terminer) : ").replace(",", ".")\n    if not texte.replace(".", "", 1).isdigit():\n        print("Ce n'est pas un prix")\n        continue\n    prix = float(texte)\n    if prix == 0:\n        break\n    total += prix\n    articles += 1\n\nremise = total * 0.10 if total >= 50 else total * 0.05 if total >= 20 else 0\nprint("-" * 18)\nprint(f"{'Articles':<10}{articles:>8}")\nprint(f"{'Total':<10}{total:>8.2f}")\nprint(f"{'Remise':<10}{remise:>8.2f}")\nprint(f"{'À payer':<10}{total - remise:>8.2f}")` },
+          code: `total = 0\narticles = 0\nwhile True:\n    texte = input("Prix (0 pour terminer) : ").replace(",", ".")\n    if not texte.replace(".", "", 1).isdigit():\n        print("Ce n'est pas un prix")\n        continue\n    prix = float(texte)\n    if prix == 0:\n        break\n    total += prix\n    articles += 1\n\nremise = total * 0.10 if total >= 50 else total * 0.05 if total >= 20 else 0\nprint("-" * 18)\nprint(f"{'Articles':<10}{articles:>8}")\nprint(f"{'Total':<10}{total:>8.2f}")\nprint(f"{'Remise':<10}{remise:>8.2f}")\nprint(f"{'À payer':<10}{total - remise:>8.2f}")`, in: "12,5\nabc\n30\n0" },
       ],
       x: [
         mc('Que fait `break` dans le `while True` de la caisse ?', ['Il sort de la boucle et continue avec ce qui suit', 'Il revient au début de la boucle', 'Il ferme tout le programme', 'Il saute seulement le tour en cours'], '`break` termine la boucle ; le programme reprend à la première ligne après elle. Sauter le tour en cours, c’est ce que fait `continue`.'),
@@ -484,7 +484,7 @@
         { h: 'Qu’est-ce qu’un module ?', p: [
           'Un module est tout simplement un fichier `.py`. Tout ce que tu y définis (fonctions, variables, classes) peut être utilisé depuis un autre fichier avec `import`.',
           'Découper un programme en modules le rend plus facile à maintenir : chaque fichier s’occupe d’une seule chose.' ],
-          code: `# fichier : outils.py\nTVA = 0.20\n\ndef avec_tva(prix):\n    return round(prix * (1 + TVA), 2)\n\n# fichier : main.py (dans le même dossier)\nimport outils\nprint(outils.avec_tva(50))  # 60.0` },
+          code: `# fichier : outils.py\nTVA = 0.20\n\ndef avec_tva(prix):\n    return round(prix * (1 + TVA), 2)\n\n# fichier : main.py (dans le même dossier)\nimport outils\nprint(outils.avec_tva(50))  # 60.0`, run: false },
         { h: 'Façons d’importer', p: [
           '`import math` charge le module et tu utilises ses noms avec le préfixe : `math.sqrt()`. `from math import sqrt` n’importe que ce nom et tu l’utilises sans préfixe.',
           '`import statistics as st` lui donne un alias court. Évite `from module import *` : cela remplit ton code de noms et tu ne sauras plus d’où vient chacun.' ],
@@ -496,14 +496,14 @@
         { h: 'pip et PyPI', p: [
           'La bibliothèque standard est vaste, mais la vraie puissance de Python se trouve sur PyPI (Python Package Index), un dépôt de centaines de milliers de paquets : `requests`, `pandas`, `flask`, `numpy`...',
           'pip est le programme qui les télécharge et les installe. Il est fourni avec Python. Si tu as plusieurs versions de Python, `python -m pip` garantit que tu installes dans celle que tu exécutes.' ],
-          code: `pip --version\npip install requests\npip install requests==2.32.3   # une version exacte\npip install --upgrade requests\npip uninstall requests\npython -m pip install requests  # le pip de CE Python` },
+          code: `pip --version\npip install requests\npip install requests==2.32.3   # une version exacte\npip install --upgrade requests\npip uninstall requests\npython -m pip install requests  # le pip de CE Python`, run: false },
         { h: 'requirements.txt', p: [
           '`pip freeze > requirements.txt` enregistre la liste exacte des paquets et versions du projet. Ce fichier va dans le dépôt avec le code.',
           'Quiconque clone le projet lance `pip install -r requirements.txt` et obtient exactement les mêmes versions. Tu évites ainsi le classique « ça marche sur ma machine ».' ],
-          code: `# requirements.txt\nrequests==2.32.3\npython-dateutil==2.9.0\n\n# sur un autre ordinateur\npip install -r requirements.txt` },
+          code: `# requirements.txt\nrequests==2.32.3\npython-dateutil==2.9.0\n\n# sur un autre ordinateur\npip install -r requirements.txt`, run: false },
         { h: 'Exemple réel : taux de change avec requests', real: true, p: [
           'Avec `requests`, tu peux interroger une API publique de devises en trois lignes. `timeout` évite que le programme reste bloqué et `raise_for_status()` lève une erreur si la réponse n’est pas correcte.' ],
-          code: `# pip install requests\nimport requests\n\nr = requests.get("https://api.frankfurter.app/latest?from=EUR&to=USD", timeout=10)\nr.raise_for_status()\ndonnees = r.json()\nprint("1 EUR =", donnees["rates"]["USD"], "USD")` },
+          code: `# pip install requests\nimport requests\n\nr = requests.get("https://api.frankfurter.app/latest?from=EUR&to=USD", timeout=10)\nr.raise_for_status()\ndonnees = r.json()\nprint("1 EUR =", donnees["rates"]["USD"], "USD")`, run: false },
       ],
       x: [
         fill(`___ math\nprint(math.pi)`, ['import', 'include', 'using', 'require'], '`import` charge un module en Python.'),
@@ -532,17 +532,17 @@
         { h: 'Étape 2 : une fonction par tâche', p: [
           '`chercher()` parcourt la liste et renvoie le premier client qui porte ce nom, sans tenir compte des majuscules. Si la boucle se termine sans le trouver, elle renvoie `None`.',
           '`ajouter()` réutilise `chercher()` pour éviter les doublons et renvoie `True` ou `False`, pour que celui qui l’appelle sache ce qui s’est passé.' ],
-          code: `def chercher(clients, nom):\n    for c in clients:\n        if c["nom"].lower() == nom.lower():\n            return c\n    return None\n\ndef ajouter(clients, nom, telephone):\n    if chercher(clients, nom):\n        return False\n    clients.append({"nom": nom, "telephone": telephone, "achats": 0})\n    return True\n\nprint(chercher(clients, "aiko")["telephone"])  # 600555666` },
+          code: `def chercher(clients, nom):\n    for c in clients:\n        if c["nom"].lower() == nom.lower():\n            return c\n    return None\n\ndef ajouter(clients, nom, telephone):\n    if chercher(clients, nom):\n        return False\n    clients.append({"nom": nom, "telephone": telephone, "achats": 0})\n    return True\n\nprint(chercher(clients, "aiko")["telephone"])  # 600555666`, run: 'prev' },
         { h: 'Étape 3 : filtrer avec des compréhensions', p: [
           'Une compréhension de liste extrait les clients fidèles en une ligne. Une compréhension de dictionnaire crée un annuaire pour trouver un numéro instantanément à partir du nom.' ],
-          code: `fideles = [c["nom"] for c in clients if c["achats"] >= 5]\nprint(fideles)  # ['Lucía', 'Aiko']\n\ntelephones = {c["nom"]: c["telephone"] for c in clients}\nprint(telephones["Marco"])  # 600333444` },
+          code: `fideles = [c["nom"] for c in clients if c["achats"] >= 5]\nprint(fideles)  # ['Lucía', 'Aiko']\n\ntelephones = {c["nom"]: c["telephone"] for c in clients}\nprint(telephones["Marco"])  # 600333444`, run: 'prev' },
         { h: 'Étape 4 : ton propre module', p: [
           'Enregistre `chercher()` et `ajouter()` dans un fichier `carnet.py`. Depuis un autre fichier du même dossier, tu les récupères avec `from carnet import chercher, ajouter`.',
           'Ainsi, le menu est dans un fichier et la logique dans un autre, et tu peux réutiliser le carnet dans d’autres programmes sans copier de code.' ],
-          code: `# main.py\nfrom carnet import chercher, ajouter\n\nclients = []\najouter(clients, "Eva", "600777888")\nprint(chercher(clients, "EVA"))  # {'nom': 'Eva', 'telephone': '600777888', 'achats': 0}` },
+          code: `# main.py\nfrom carnet import chercher, ajouter\n\nclients = []\najouter(clients, "Eva", "600777888")\nprint(chercher(clients, "EVA"))  # {'nom': 'Eva', 'telephone': '600777888', 'achats': 0}`, run: false },
         { h: 'Exemple réel : le menu du carnet', real: true, p: [
           'Une boucle avec un menu d’options est la base de nombreux outils en terminal. Chaque option appelle une fonction de `carnet.py`.' ],
-          code: `from carnet import chercher, ajouter\n\nclients = []\nwhile True:\n    option = input("1 Chercher · 2 Ajouter · 3 Fidèles · 0 Quitter : ")\n    if option == "0":\n        break\n    elif option == "1":\n        c = chercher(clients, input("Nom : "))\n        print(c if c else "Absent du carnet")\n    elif option == "2":\n        ok = ajouter(clients, input("Nom : "), input("Téléphone : "))\n        print("Enregistré" if ok else "Existe déjà")\n    elif option == "3":\n        print([c["nom"] for c in clients if c["achats"] >= 5])` },
+          code: `from carnet import chercher, ajouter\n\nclients = []\nwhile True:\n    option = input("1 Chercher · 2 Ajouter · 3 Fidèles · 0 Quitter : ")\n    if option == "0":\n        break\n    elif option == "1":\n        c = chercher(clients, input("Nom : "))\n        print(c if c else "Absent du carnet")\n    elif option == "2":\n        ok = ajouter(clients, input("Nom : "), input("Téléphone : "))\n        print("Enregistré" if ok else "Existe déjà")\n    elif option == "3":\n        print([c["nom"] for c in clients if c["achats"] >= 5])`, run: false },
       ],
       x: [
         out(`c = {"nom": "Aiko", "achats": 7}\nprint(c["achats"] + 1)`, ['8', '71', '7', 'Error'], '`c["achats"]` est l’entier 7 ; en ajoutant 1, on obtient `8`.'),
@@ -564,11 +564,11 @@
         { h: 'Comment lire un traceback', p: [
           'Quand quelque chose échoue, Python affiche un traceback. Lis-le de bas en haut : la dernière ligne donne le type d’erreur et son message ; juste au-dessus apparaissent le fichier, la ligne et le code qui a échoué.',
           'Copier cette dernière ligne dans un moteur de recherche mène souvent directement à la solution.' ],
-          code: `Traceback (most recent call last):\n  File "boutique.py", line 3, in <module>\n    total = prix * quantite\nNameError: name 'quantite' is not defined` },
+          code: `Traceback (most recent call last):\n  File "boutique.py", line 3, in <module>\n    total = prix * quantite\nNameError: name 'quantite' is not defined`, run: false },
         { h: 'NameError, TypeError et ValueError', p: [
           '`NameError` : tu utilises un nom qui n’existe pas (une faute de frappe ou une variable pas encore créée).',
           '`TypeError` : l’opération n’a pas de sens avec ce type, comme additionner du texte et un nombre. `ValueError` : le type est bon mais pas la valeur, comme `int("trente")`.' ],
-          code: `print(nom)       # NameError: name 'nom' is not defined\n"Âge : " + 30    # TypeError: can only concatenate str (not "int") to str\nint("trente")    # ValueError: invalid literal for int() with base 10: 'trente'\nlen(5)           # TypeError: object of type 'int' has no len()` },
+          code: `print(nom)       # NameError: name 'nom' is not defined\n"Âge : " + 30    # TypeError: can only concatenate str (not "int") to str\nint("trente")    # ValueError: invalid literal for int() with base 10: 'trente'\nlen(5)           # TypeError: object of type 'int' has no len()`, err: 'NameError' },
         { h: 'try et except', p: [
           'Certaines erreurs ne dépendent pas de toi : l’utilisateur tape des lettres là où tu attendais un nombre, un fichier n’existe pas ou le réseau tombe. `try` exécute le code qui peut échouer et `except` décide quoi faire s’il échoue, au lieu que le programme s’arrête.',
           'Capture toujours le type précis (`except ValueError`). Un `except:` tout seul attrape aussi des erreurs inattendues et cache de vrais bugs.' ],
@@ -583,7 +583,7 @@
           code: `def retirer(solde, montant):\n    if montant > solde:\n        raise ValueError("Solde insuffisant")\n    return solde - montant\n\ntry:\n    retirer(50, 80)\nexcept ValueError as e:\n    print("Erreur :", e)  # Erreur : Solde insuffisant` },
         { h: 'Exemple réel : demander l’âge jusqu’à ce qu’il soit valide', real: true, p: [
           'Dans un programme en console, tu ne peux pas te fier à ce que tape l’utilisateur. Cette boucle repose la question jusqu’à obtenir un entier positif, sans que le programme plante.' ],
-          code: `while True:\n    try:\n        age = int(input("Âge : "))\n        if age < 0:\n            raise ValueError("négatif")\n        break\n    except ValueError:\n        print("Saisis un nombre entier positif")\nprint("Âge enregistré :", age)` },
+          code: `while True:\n    try:\n        age = int(input("Âge : "))\n        if age < 0:\n            raise ValueError("négatif")\n        break\n    except ValueError:\n        print("Saisis un nombre entier positif")\nprint("Âge enregistré :", age)`, in: "abc\n-3\n25" },
       ],
       x: [
         mc('Quelle erreur produit `print(nom)` si `nom` n’existe pas ?', ['NameError', 'TypeError', 'SyntaxError', 'ValueError'], 'Python ne trouve aucune variable portant ce nom.'),
@@ -763,18 +763,18 @@
           'Un environnement virtuel est un dossier avec son propre Python et ses propres paquets. Chaque projet a le sien et ils ne se marchent pas dessus.' ] },
         { h: 'Créer et activer un environnement', p: [
           '`python -m venv .venv` crée l’environnement dans le dossier `.venv`. Ensuite il faut l’activer ; l’invite du terminal affichera `(.venv)` au début.' ],
-          code: `# créer\npython -m venv .venv\n\n# activer sous macOS et Linux\nsource .venv/bin/activate\n\n# activer sous Windows (PowerShell)\n.venv\\Scripts\\Activate.ps1\n\n# sortir de l'environnement\ndeactivate` },
+          code: `# créer\npython -m venv .venv\n\n# activer sous macOS et Linux\nsource .venv/bin/activate\n\n# activer sous Windows (PowerShell)\n.venv\\Scripts\\Activate.ps1\n\n# sortir de l'environnement\ndeactivate`, run: false },
         { h: 'Installer et partager les dépendances', p: [
           'Avec l’environnement actif, `pip install` installe seulement à l’intérieur. À la fin, enregistre la liste avec `pip freeze > requirements.txt`.',
           'Le dossier `.venv` ne va pas dans Git : on l’ajoute à `.gitignore` et chacun le recrée avec `pip install -r requirements.txt`.' ],
-          code: `pip install flask requests\npip freeze > requirements.txt\n\n# dans .gitignore\n.venv/` },
+          code: `pip install flask requests\npip freeze > requirements.txt\n\n# dans .gitignore\n.venv/`, run: false },
         { h: 'Vérifier quel Python est utilisé', p: [
           'Si un paquet ne s’importe pas, vérifie quel interpréteur tu utilises. Avec un environnement actif, `sys.prefix` pointe vers le dossier de l’environnement.',
           'Les éditeurs comme VS Code permettent de choisir l’interpréteur de l’environnement pour que l’autocomplétion et l’exécution utilisent les mêmes paquets.' ],
           code: `import sys\nprint(sys.executable)                 # chemin du Python utilisé\nprint(sys.prefix != sys.base_prefix)  # True si un environnement est actif` },
         { h: 'Exemple réel : préparer un nouveau projet', real: true, p: [
           'Voici les étapes que tu suivrais au début de tout projet Python professionnel, par exemple une appli qui consulte la météo.' ],
-          code: `mkdir appli-meteo\ncd appli-meteo\npython -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt\necho ".venv/" > .gitignore\ngit init` },
+          code: `mkdir appli-meteo\ncd appli-meteo\npython -m venv .venv\nsource .venv/bin/activate\npip install requests\npip freeze > requirements.txt\necho ".venv/" > .gitignore\ngit init`, run: false },
       ],
       x: [
         mc('À quoi sert un environnement virtuel ?', ['À isoler les dépendances de chaque projet', 'À exécuter Python dans le navigateur', 'À rendre le code plus rapide', 'À créer des machines virtuelles'], 'Chaque projet peut utiliser des versions différentes des mêmes bibliothèques.'),
@@ -796,23 +796,23 @@
         { h: 'La commande', p: [
           'Kibi note chaque vente dans `ventes.csv` : date, produit et montant. Kibi veut savoir combien la boutique vend chaque mois et quel est son produit vedette, même si le fichier contient quelques lignes mal écrites.',
           'Cet atelier réunit la semaine 3 : fichiers, exceptions, dates, expressions régulières et fonctions comme valeurs. Crée un dossier pour le projet avec son environnement (`python -m venv .venv`) : il n’utilise que la bibliothèque standard, mais il est ainsi prêt.' ],
-          code: `date,produit,montant\n2026-03-02,graines,4.50\n2026-03-15,foin,7.25\n2026-04-01,graines,4.50\n2026-04-09,carotte,abc` },
+          code: `date,produit,montant\n2026-03-02,graines,4.50\n2026-03-15,foin,7.25\n2026-04-01,graines,4.50\n2026-04-09,carotte,abc`, run: false },
         { h: 'Étape 1 : lire le CSV sans planter', p: [
           '`csv.DictReader` transforme chaque ligne en dictionnaire, avec les noms de l’en-tête comme clés. Toutes les valeurs arrivent sous forme de texte.',
           'La dernière ligne a `abc` comme montant : `float()` lève `ValueError`, on l’attrape, on le signale et on passe à la ligne suivante avec `continue`.' ],
-          code: `import csv\n\nventes = []\nwith open("ventes.csv", encoding="utf-8") as f:\n    for ligne in csv.DictReader(f):\n        try:\n            ligne["montant"] = float(ligne["montant"])\n        except ValueError:\n            print("Ligne ignorée :", ligne["date"], ligne["produit"])\n            continue\n        ventes.append(ligne)\nprint(len(ventes))  # 3` },
+          code: `import csv\n\nventes = []\nwith open("ventes.csv", encoding="utf-8") as f:\n    for ligne in csv.DictReader(f):\n        try:\n            ligne["montant"] = float(ligne["montant"])\n        except ValueError:\n            print("Ligne ignorée :", ligne["date"], ligne["produit"])\n            continue\n        ventes.append(ligne)\nprint(len(ventes))  # 3`, run: false },
         { h: 'Étape 2 : regrouper par mois', p: [
           '`strptime()` transforme le texte en date et `strftime("%Y-%m")` le réduit à l’année et au mois, qu’on utilise comme clé.',
           '`dict.get(clé, 0)` renvoie 0 la première fois qu’un mois apparaît, donc pas besoin de vérifier si la clé existe.' ],
-          code: `from datetime import datetime\n\npar_mois = {}\nfor v in ventes:\n    mois = datetime.strptime(v["date"], "%Y-%m-%d").strftime("%Y-%m")\n    par_mois[mois] = par_mois.get(mois, 0) + v["montant"]\nprint(par_mois)  # {'2026-03': 11.75, '2026-04': 4.5}` },
+          code: `from datetime import datetime\n\npar_mois = {}\nfor v in ventes:\n    mois = datetime.strptime(v["date"], "%Y-%m-%d").strftime("%Y-%m")\n    par_mois[mois] = par_mois.get(mois, 0) + v["montant"]\nprint(par_mois)  # {'2026-03': 11.75, '2026-04': 4.5}`, run: false },
         { h: 'Étape 3 : valider les dates et trouver le produit vedette', p: [
           'Une expression régulière écarte les lignes dont la date n’a pas la forme `AAAA-MM-JJ` avant de faire les calculs.',
           '`max()` avec `key` reçoit une fonction : elle compare les produits par leur total et renvoie le produit, pas le chiffre.' ],
-          code: `import re\n\nDATE = re.compile(r"\\d{4}-\\d{2}-\\d{2}")\nventes = [v for v in ventes if DATE.fullmatch(v["date"])]\n\ntotaux = {}\nfor v in ventes:\n    totaux[v["produit"]] = totaux.get(v["produit"], 0) + v["montant"]\nmeilleur = max(totaux, key=lambda p: totaux[p])\nprint(meilleur, totaux[meilleur])  # graines 9.0` },
+          code: `import re\n\nDATE = re.compile(r"\\d{4}-\\d{2}-\\d{2}")\nventes = [v for v in ventes if DATE.fullmatch(v["date"])]\n\ntotaux = {}\nfor v in ventes:\n    totaux[v["produit"]] = totaux.get(v["produit"], 0) + v["montant"]\nmeilleur = max(totaux, key=lambda p: totaux[p])\nprint(meilleur, totaux[meilleur])  # graines 9.0`, run: false },
         { h: 'Exemple réel : enregistrer le rapport', real: true, p: [
           'Le rapport est enregistré en JSON pour qu’un autre programme, un tableur ou un site puisse le lire. `ensure_ascii=False` garde les accents et `indent=2` le rend lisible.',
           'Si un nouveau CSV arrive chaque mois, le même programme produit le rapport en quelques secondes. C’est exactement le genre de travail que la programmation fait à ta place.' ],
-          code: `import json\n\nrapport = {"par_mois": par_mois, "produit_vedette": meilleur, "ventes_valides": len(ventes)}\nwith open("rapport.json", "w", encoding="utf-8") as f:\n    json.dump(rapport, f, ensure_ascii=False, indent=2)` },
+          code: `import json\n\nrapport = {"par_mois": par_mois, "produit_vedette": meilleur, "ventes_valides": len(ventes)}\nwith open("rapport.json", "w", encoding="utf-8") as f:\n    json.dump(rapport, f, ensure_ascii=False, indent=2)`, run: false },
       ],
       x: [
         mc('Que fait `with open("ventes.csv") as f:` à la fin du bloc ?', ['Il ferme le fichier, même s’il y a eu une erreur', 'Il supprime le fichier', 'Il enregistre une copie du fichier', 'Rien : il faut le fermer soi-même avec close()'], '`with` ferme le fichier en sortant du bloc, même si une exception est levée à l’intérieur.'),
@@ -875,7 +875,7 @@
         { h: 'isinstance et l’ordre de recherche', p: [
           'Une `Offre` est aussi un `Produit`, mais pas l’inverse. `isinstance()` le vérifie et c’est la bonne façon de demander le type d’un objet.',
           'Quand tu appelles une méthode, Python la cherche d’abord dans la classe de l’objet puis, si elle n’y est pas, dans sa mère. Cet ordre s’appelle le MRO et tu peux le voir dans `__mro__`.' ],
-          code: `o = Offre("Foin", 8.0, 0.25)\nprint(isinstance(o, Produit))                    # True\nprint(isinstance(Produit("Graines", 4.5), Offre))  # False\nprint(Offre.__mro__[1].__name__)                 # Produit` },
+          code: `o = Offre("Foin", 8.0, 0.25)\nprint(isinstance(o, Produit))                    # True\nprint(isinstance(Produit("Graines", 4.5), Offre))  # False\nprint(Offre.__mro__[1].__name__)                 # Produit`, run: 'prev' },
         { h: 'Héritage ou composition ?', p: [
           'Utilise l’héritage quand la phrase « est un » a du sens : une offre est un produit. Si « a un » semble plus naturel, utilise la composition : un panier a des produits, il garde donc une liste de produits.',
           'Les hiérarchies profondes deviennent difficiles à modifier. Dans le doute, la composition est généralement l’option la plus souple.' ],
@@ -915,20 +915,20 @@
         { h: 'Series et DataFrames', p: [
           'Pandas est la bibliothèque de référence pour analyser des données en tableaux. Une `Series` est une colonne avec un index et un `DataFrame` est un tableau à plusieurs colonnes.',
           'Par convention, on l’importe sous le nom `pd`.' ],
-          code: `import pandas as pd\n\ndf = pd.DataFrame({\n    "produit": ["café", "thé", "jus"],\n    "prix": [1.8, 1.5, 2.5],\n    "vendus": [120, 45, 60],\n})\nprint(df.shape)          # (3, 3)\nprint(df["prix"].max())  # 2.5` },
+          code: `import pandas as pd\n\ndf = pd.DataFrame({\n    "produit": ["café", "thé", "jus"],\n    "prix": [1.8, 1.5, 2.5],\n    "vendus": [120, 45, 60],\n})\nprint(df.shape)          # (3, 3)\nprint(df["prix"].max())  # 2.5`, run: false },
         { h: 'Lire et explorer des données', p: [
           '`pd.read_csv("ventes.csv")` charge un CSV. Pour l’explorer, `head()` montre les premières lignes, `info()` les types et les valeurs manquantes, et `describe()` les statistiques de chaque colonne numérique.' ],
-          code: `df = pd.read_csv("ventes.csv")\nprint(df.head())      # 5 premières lignes\ndf.info()             # colonnes, types et valeurs manquantes\nprint(df.describe())  # moyenne, minimum, maximum...` },
+          code: `df = pd.read_csv("ventes.csv")\nprint(df.head())      # 5 premières lignes\ndf.info()             # colonnes, types et valeurs manquantes\nprint(df.describe())  # moyenne, minimum, maximum...`, run: false },
         { h: 'Sélectionner et filtrer', p: [
           '`df["col"]` sélectionne une colonne et `df[["a", "b"]]` plusieurs. Pour filtrer des lignes, utilise une condition : `df[df["prix"] > 2]`.',
           'Combine les conditions avec `&` (et) et `|` (ou), chacune entre parenthèses.' ],
-          code: `pas_chers = df[df["prix"] < 2]\nprint(pas_chers["produit"].tolist())  # ['café', 'thé']\n\npopulaires = df[(df["prix"] < 2) & (df["vendus"] > 100)]\nprint(len(populaires))  # 1` },
+          code: `pas_chers = df[df["prix"] < 2]\nprint(pas_chers["produit"].tolist())  # ['café', 'thé']\n\npopulaires = df[(df["prix"] < 2) & (df["vendus"] > 100)]\nprint(len(populaires))  # 1`, run: false },
         { h: 'Nouvelles colonnes et regroupements', p: [
           'Tu peux créer des colonnes calculées à partir d’autres. `groupby()` regroupe les lignes selon une colonne et permet de sommer, compter ou faire la moyenne de chaque groupe.' ],
-          code: `df["recettes"] = df["prix"] * df["vendus"]\nprint(df["recettes"].sum())  # 433.5\n\nventes = pd.DataFrame({"magasin": ["A", "B", "A"], "total": [100, 50, 30]})\nprint(ventes.groupby("magasin")["total"].sum().to_dict())  # {'A': 130, 'B': 50}` },
+          code: `df["recettes"] = df["prix"] * df["vendus"]\nprint(df["recettes"].sum())  # 433.5\n\nventes = pd.DataFrame({"magasin": ["A", "B", "A"], "total": [100, 50, 30]})\nprint(ventes.groupby("magasin")["total"].sum().to_dict())  # {'A': 130, 'B': 50}`, run: false },
         { h: 'Exemple réel : un rapport de ventes mensuel', real: true, p: [
           'Une tâche typique en entreprise : à partir d’un CSV avec toutes les ventes de l’année, calculer le total, le nombre de ventes et le panier moyen de chaque mois, puis l’exporter vers Excel.' ],
-          code: `import pandas as pd\n\nventes = pd.read_csv("ventes_2025.csv", parse_dates=["date"])\nventes["mois"] = ventes["date"].dt.month\n\nrapport = (ventes.groupby("mois")["montant"]\n                 .agg(["sum", "count", "mean"])\n                 .round(2))\nprint(rapport)\nrapport.to_excel("rapport_mensuel.xlsx")` },
+          code: `import pandas as pd\n\nventes = pd.read_csv("ventes_2025.csv", parse_dates=["date"])\nventes["mois"] = ventes["date"].dt.month\n\nrapport = (ventes.groupby("mois")["montant"]\n                 .agg(["sum", "count", "mean"])\n                 .round(2))\nprint(rapport)\nrapport.to_excel("rapport_mensuel.xlsx")`, run: false },
       ],
       x: [
         out(`import statistics as st\nprint(st.mean([2, 4, 6]))`, ['4', '12', '6', '3'], 'La moyenne est la somme (12) divisée par le nombre de valeurs (3).'),
@@ -953,18 +953,18 @@
         { h: 'Méthodes et codes de statut', p: [
           'La méthode indique l’action : GET lit, POST crée, PUT ou PATCH mettent à jour et DELETE supprime.',
           'Le code de statut résume le résultat : 200 OK, 201 créé, 400 requête incorrecte, 401 non autorisé, 404 introuvable et 500 erreur du serveur.' ],
-          code: `import requests\n\nr = requests.get("https://api.github.com/users/octocat", timeout=10)\nprint(r.status_code)              # 200\nprint(r.headers["Content-Type"])  # application/json; charset=utf-8` },
+          code: `import requests\n\nr = requests.get("https://api.github.com/users/octocat", timeout=10)\nprint(r.status_code)              # 200\nprint(r.headers["Content-Type"])  # application/json; charset=utf-8`, run: false },
         { h: 'Paramètres, en-têtes et JSON', p: [
           'Les paramètres de recherche se passent avec `params` et requests construit l’URL pour toi. Beaucoup d’API demandent une clé dans les en-têtes, avec `headers`.',
           '`r.json()` transforme la réponse en dictionnaires et listes Python.' ],
-          code: `import requests\n\nr = requests.get(\n    "https://api.github.com/search/repositories",\n    params={"q": "language:python", "sort": "stars", "per_page": 3},\n    timeout=10,\n)\nfor depot in r.json()["items"]:\n    print(depot["full_name"], depot["stargazers_count"])` },
+          code: `import requests\n\nr = requests.get(\n    "https://api.github.com/search/repositories",\n    params={"q": "language:python", "sort": "stars", "per_page": 3},\n    timeout=10,\n)\nfor depot in r.json()["items"]:\n    print(depot["full_name"], depot["stargazers_count"])`, run: false },
         { h: 'Erreurs et limites', p: [
           'Les requêtes réseau peuvent échouer : le serveur ne répond pas, renvoie une erreur ou te limite parce que tu fais trop de requêtes (code 429).',
           '`raise_for_status()` lève une exception si le code est une erreur, et `try/except` te permet de réagir sans que le programme s’arrête.' ],
-          code: `import requests\n\ntry:\n    r = requests.get("https://api.github.com/users/n-existe-pas-12345", timeout=10)\n    r.raise_for_status()\nexcept requests.HTTPError as e:\n    print("Erreur HTTP :", e.response.status_code)  # Erreur HTTP : 404\nexcept requests.RequestException:\n    print("Connexion impossible")` },
+          code: `import requests\n\ntry:\n    r = requests.get("https://api.github.com/users/n-existe-pas-12345", timeout=10)\n    r.raise_for_status()\nexcept requests.HTTPError as e:\n    print("Erreur HTTP :", e.response.status_code)  # Erreur HTTP : 404\nexcept requests.RequestException:\n    print("Connexion impossible")`, run: false },
         { h: 'Exemple réel : la météo de demain', real: true, p: [
           'Open-Meteo est une API météo gratuite qui ne demande pas de clé. En quelques lignes, tu obtiens les prévisions de n’importe quelle ville à partir de ses coordonnées.' ],
-          code: `import requests\n\nr = requests.get(\n    "https://api.open-meteo.com/v1/forecast",\n    params={"latitude": 48.86, "longitude": 2.35,\n            "daily": "temperature_2m_max,temperature_2m_min", "timezone": "auto"},\n    timeout=10,\n)\nr.raise_for_status()\nd = r.json()["daily"]\nprint(f"Demain à Paris : de {d['temperature_2m_min'][1]} à {d['temperature_2m_max'][1]} °C")` },
+          code: `import requests\n\nr = requests.get(\n    "https://api.open-meteo.com/v1/forecast",\n    params={"latitude": 48.86, "longitude": 2.35,\n            "daily": "temperature_2m_max,temperature_2m_min", "timezone": "auto"},\n    timeout=10,\n)\nr.raise_for_status()\nd = r.json()["daily"]\nprint(f"Demain à Paris : de {d['temperature_2m_min'][1]} à {d['temperature_2m_max'][1]} °C")`, run: false },
       ],
       x: [
         mc('Quelle méthode HTTP sert à lire des données ?', ['GET', 'POST', 'DELETE', 'PUT'], 'GET demande une ressource sans la modifier.'),
@@ -989,17 +989,17 @@
         { h: 'Télécharger le HTML avec requests', p: [
           '`requests.get(url)` télécharge la page. `status_code` indique si tout s’est bien passé (200) et `.text` contient le HTML.',
           'Indique toujours un `timeout` pour que le programme n’attende pas indéfiniment si le serveur ne répond pas.' ],
-          code: `import requests\n\nr = requests.get("https://example.com", timeout=10)\nprint(r.status_code)  # 200\nprint(r.text[:15])    # <!doctype html>` },
+          code: `import requests\n\nr = requests.get("https://example.com", timeout=10)\nprint(r.status_code)  # 200\nprint(r.text[:15])    # <!doctype html>`, run: false },
         { h: 'Analyser le HTML avec BeautifulSoup', p: [
           'BeautifulSoup (`pip install beautifulsoup4`) transforme le HTML en un arbre que tu peux parcourir. `find()` renvoie le premier élément, `find_all()` tous et `select()` accepte des sélecteurs CSS.',
           '`.text` ou `.get_text(strip=True)` donnent le texte, et `element["href"]` lit un attribut.' ],
-          code: `from bs4 import BeautifulSoup\n\nhtml = """<ul>\n  <li class="p">Café <span>1.80</span></li>\n  <li class="p">Thé <span>1.50</span></li>\n</ul>"""\nsoup = BeautifulSoup(html, "html.parser")\nfor li in soup.select("li.p"):\n    nom = li.contents[0].strip()\n    prix = float(li.span.text)\n    print(nom, prix)\n# Café 1.8\n# Thé 1.5` },
+          code: `from bs4 import BeautifulSoup\n\nhtml = """<ul>\n  <li class="p">Café <span>1.80</span></li>\n  <li class="p">Thé <span>1.50</span></li>\n</ul>"""\nsoup = BeautifulSoup(html, "html.parser")\nfor li in soup.select("li.p"):\n    nom = li.contents[0].strip()\n    prix = float(li.span.text)\n    print(nom, prix)\n# Café 1.8\n# Thé 1.5`, run: false },
         { h: 'Le faire de façon responsable', p: [
           'Consulte le fichier `robots.txt` et les conditions d’utilisation du site, ne collecte pas de données personnelles et attends entre les requêtes avec `time.sleep(1)` pour ne pas surcharger le serveur.',
           'Les pages changent : si le HTML change, ton scraper ne marche plus. Vérifie que `find()` n’a pas renvoyé `None` avant d’utiliser le résultat.' ] },
         { h: 'Exemple réel : les titres d’un site d’actualités', real: true, p: [
           'Un script qui lit les cinq premiers titres de Hacker News avec leurs liens. C’est la base de toute revue de presse automatique.' ],
-          code: `import time\nimport requests\nfrom bs4 import BeautifulSoup\n\nurl = "https://news.ycombinator.com/"\nr = requests.get(url, timeout=10, headers={"User-Agent": "cours-sintaxis/1.0"})\nsoup = BeautifulSoup(r.text, "html.parser")\n\nfor lien in soup.select(".titleline > a")[:5]:\n    print("-", lien.get_text(strip=True))\n    print("  ", lien["href"])\ntime.sleep(1)  # pause avant la requête suivante` },
+          code: `import time\nimport requests\nfrom bs4 import BeautifulSoup\n\nurl = "https://news.ycombinator.com/"\nr = requests.get(url, timeout=10, headers={"User-Agent": "cours-sintaxis/1.0"})\nsoup = BeautifulSoup(r.text, "html.parser")\n\nfor lien in soup.select(".titleline > a")[:5]:\n    print("-", lien.get_text(strip=True))\n    print("  ", lien["href"])\ntime.sleep(1)  # pause avant la requête suivante`, run: false },
       ],
       x: [
         mc('Quelle bibliothèque utilise-t-on couramment pour analyser du HTML en Python ?', ['BeautifulSoup', 'NumPy', 'Flask', 'Pygame'], 'BeautifulSoup transforme le HTML en un arbre facile à parcourir.'),
@@ -1024,21 +1024,21 @@
         { h: 'Ta première application Flask', p: [
           'Chaque route est associée à une fonction avec le décorateur `@app.route()`. Ce que renvoie la fonction est ce que voit le navigateur.',
           'Lance le serveur de développement avec `flask --app app run --debug` et ouvre http://127.0.0.1:5000 dans ton navigateur.' ],
-          code: `# app.py\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route("/")\ndef accueil():\n    return "<h1>Bonjour depuis Flask</h1>"\n\n@app.route("/bonjour/<nom>")\ndef bonjour(nom):\n    return f"Bonjour, {nom}"` },
+          code: `# app.py\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route("/")\ndef accueil():\n    return "<h1>Bonjour depuis Flask</h1>"\n\n@app.route("/bonjour/<nom>")\ndef bonjour(nom):\n    return f"Bonjour, {nom}"`, run: false },
         { h: 'Lire et créer des ressources', p: [
           '`GET /taches` les liste toutes et `GET /taches/<id>` en renvoie une. `POST /taches` en crée une nouvelle à partir du JSON du corps, que tu lis avec `request.get_json()`.',
           'Renvoie le bon code : 201 à la création et 404 si la ressource n’existe pas.' ],
-          code: `from flask import Flask, jsonify, request, abort\n\napp = Flask(__name__)\ntaches = [{"id": 1, "titre": "Apprendre Flask", "faite": False}]\n\n@app.get("/taches")\ndef lister():\n    return jsonify(taches)\n\n@app.get("/taches/<int:id>")\ndef voir(id):\n    tache = next((t for t in taches if t["id"] == id), None)\n    if tache is None:\n        abort(404)\n    return jsonify(tache)\n\n@app.post("/taches")\ndef creer():\n    donnees = request.get_json()\n    tache = {"id": len(taches) + 1, "titre": donnees["titre"], "faite": False}\n    taches.append(tache)\n    return jsonify(tache), 201` },
+          code: `from flask import Flask, jsonify, request, abort\n\napp = Flask(__name__)\ntaches = [{"id": 1, "titre": "Apprendre Flask", "faite": False}]\n\n@app.get("/taches")\ndef lister():\n    return jsonify(taches)\n\n@app.get("/taches/<int:id>")\ndef voir(id):\n    tache = next((t for t in taches if t["id"] == id), None)\n    if tache is None:\n        abort(404)\n    return jsonify(tache)\n\n@app.post("/taches")\ndef creer():\n    donnees = request.get_json()\n    tache = {"id": len(taches) + 1, "titre": donnees["titre"], "faite": False}\n    taches.append(tache)\n    return jsonify(tache), 201`, run: false },
         { h: 'Mettre à jour, supprimer et valider', p: [
           '`PUT` ou `PATCH` mettent à jour et `DELETE` supprime. Valide toujours ce qui arrive : s’il manque un champ, réponds 400 avec un message clair au lieu de laisser le serveur échouer avec un 500.' ],
-          code: `@app.delete("/taches/<int:id>")\ndef supprimer(id):\n    global taches\n    taches = [t for t in taches if t["id"] != id]\n    return "", 204\n\n@app.post("/notes")\ndef creer_note():\n    donnees = request.get_json(silent=True) or {}\n    if "texte" not in donnees:\n        return jsonify(erreur="Le champ texte est manquant"), 400\n    return jsonify(texte=donnees["texte"]), 201` },
+          code: `@app.delete("/taches/<int:id>")\ndef supprimer(id):\n    global taches\n    taches = [t for t in taches if t["id"] != id]\n    return "", 204\n\n@app.post("/notes")\ndef creer_note():\n    donnees = request.get_json(silent=True) or {}\n    if "texte" not in donnees:\n        return jsonify(erreur="Le champ texte est manquant"), 400\n    return jsonify(texte=donnees["texte"]), 201`, run: false },
         { h: 'Tester l’API', p: [
           'Tu peux la tester avec `curl` depuis le terminal, avec des outils comme Postman ou avec le client de test de Flask, qui n’a pas besoin de lancer le serveur.',
           'FastAPI est une alternative moderne : il valide les données grâce aux annotations de type et génère une documentation interactive sur `/docs`.' ],
-          code: `# dans le terminal\ncurl -X POST http://127.0.0.1:5000/taches \\\n     -H "Content-Type: application/json" \\\n     -d '{"titre": "Réviser"}'\n\n# dans un test\nwith app.test_client() as c:\n    r = c.post("/taches", json={"titre": "Réviser"})\n    print(r.status_code)  # 201` },
+          code: `# dans le terminal\ncurl -X POST http://127.0.0.1:5000/taches \\\n     -H "Content-Type: application/json" \\\n     -d '{"titre": "Réviser"}'\n\n# dans un test\nwith app.test_client() as c:\n    r = c.post("/taches", json={"titre": "Réviser"})\n    print(r.status_code)  # 201`, run: false },
         { h: 'Exemple réel : un raccourcisseur de liens', real: true, p: [
           'Un mini service à la bit.ly : il reçoit une URL longue, génère un code court et redirige quiconque visite ce code.' ],
-          code: `import secrets\nfrom flask import Flask, jsonify, request, redirect, abort\n\napp = Flask(__name__)\nliens = {}\n\n@app.post("/raccourcir")\ndef raccourcir():\n    url = (request.get_json(silent=True) or {}).get("url")\n    if not url or not url.startswith("http"):\n        return jsonify(erreur="URL invalide"), 400\n    code = secrets.token_urlsafe(4)\n    liens[code] = url\n    return jsonify(court=f"{request.host_url}{code}"), 201\n\n@app.get("/<code>")\ndef aller(code):\n    if code not in liens:\n        abort(404)\n    return redirect(liens[code])` },
+          code: `import secrets\nfrom flask import Flask, jsonify, request, redirect, abort\n\napp = Flask(__name__)\nliens = {}\n\n@app.post("/raccourcir")\ndef raccourcir():\n    url = (request.get_json(silent=True) or {}).get("url")\n    if not url or not url.startswith("http"):\n        return jsonify(erreur="URL invalide"), 400\n    code = secrets.token_urlsafe(4)\n    liens[code] = url\n    return jsonify(court=f"{request.host_url}{code}"), 201\n\n@app.get("/<code>")\ndef aller(code):\n    if code not in liens:\n        abort(404)\n    return redirect(liens[code])`, run: false },
       ],
       x: [
         mc('Qu’est-ce que Flask ?', ['Un microframework pour créer des applications web', 'Une base de données', 'Un éditeur de code', 'Un gestionnaire de paquets'], 'Flask est léger et s’enrichit avec des extensions.'),
@@ -1068,14 +1068,14 @@
         { h: 'Insérer avec des paramètres', p: [
           'Les valeurs vont dans la requête sous forme de `?` et sont passées à part dans un tuple. N’insère jamais les données de l’utilisateur avec une f-string : quelqu’un pourrait écrire du SQL qui modifie la requête (injection SQL).',
           '`executemany()` insère plusieurs lignes d’un coup. Les changements ne sont enregistrés qu’avec `commit()`.' ],
-          code: `con.execute("INSERT INTO produits (nom, prix) VALUES (?, ?)", ("Graines", 4.5))\ncon.executemany(\n    "INSERT INTO produits (nom, prix) VALUES (?, ?)",\n    [("Foin", 7.25), ("Carotte", 1.25)],\n)\ncon.commit()` },
+          code: `con.execute("INSERT INTO produits (nom, prix) VALUES (?, ?)", ("Graines", 4.5))\ncon.executemany(\n    "INSERT INTO produits (nom, prix) VALUES (?, ?)",\n    [("Foin", 7.25), ("Carotte", 1.25)],\n)\ncon.commit()`, run: 'prev' },
         { h: 'Interroger', p: [
           '`SELECT` choisit les colonnes, `WHERE` filtre et `ORDER BY` trie. Parcourir le résultat donne un tuple par ligne.',
           '`fetchone()` ne renvoie que la première ligne, pratique pour des calculs comme `COUNT(*)` ou `SUM()`.' ],
-          code: `requete = "SELECT nom, prix FROM produits WHERE prix > ? ORDER BY prix"\nfor nom, prix in con.execute(requete, (2,)):\n    print(nom, prix)\n# Graines 4.5\n# Foin 7.25\nprint(con.execute("SELECT COUNT(*), SUM(prix) FROM produits").fetchone())  # (3, 13.0)` },
+          code: `requete = "SELECT nom, prix FROM produits WHERE prix > ? ORDER BY prix"\nfor nom, prix in con.execute(requete, (2,)):\n    print(nom, prix)\n# Graines 4.5\n# Foin 7.25\nprint(con.execute("SELECT COUNT(*), SUM(prix) FROM produits").fetchone())  # (3, 13.0)`, run: 'prev' },
         { h: 'Les transactions avec with', p: [
           'Utiliser la connexion avec `with` regroupe les changements dans une transaction : si tout va bien ils sont enregistrés, et en cas d’erreur ils sont tous annulés. Ainsi, une opération ne reste jamais à moitié faite.' ],
-          code: `with con:  # commit si tout va bien, rollback en cas d'erreur\n    con.execute("UPDATE produits SET prix = prix * 0.9 WHERE nom = ?", ("Foin",))\ncon.close()` },
+          code: `with con:  # commit si tout va bien, rollback en cas d'erreur\n    con.execute("UPDATE produits SET prix = prix * 0.9 WHERE nom = ?", ("Foin",))\ncon.close()`, run: 'prev' },
         { h: 'Exemple réel : combien dépense chaque client', real: true, p: [
           '`GROUP BY` rassemble les lignes de chaque client et `SUM()` additionne leurs montants. Ce qui serait en Python une boucle avec un dictionnaire tient en une ligne de SQL, et fonctionne aussi bien avec un million de commandes.' ],
           code: `import sqlite3\n\ncon = sqlite3.connect(":memory:")\ncon.execute("CREATE TABLE commandes (client TEXT, montant REAL)")\nwith con:\n    con.executemany(\n        "INSERT INTO commandes VALUES (?, ?)",\n        [("Ana", 12.5), ("Leo", 4.0), ("Ana", 7.5)],\n    )\nrequete = "SELECT client, SUM(montant) FROM commandes GROUP BY client ORDER BY 2 DESC"\nfor client, total in con.execute(requete):\n    print(f"{client} : {total:.2f} €")\n# Ana : 20.00 €\n# Leo : 4.00 €` },
@@ -1104,18 +1104,18 @@
         { h: 'Ton premier test avec pytest', p: [
           'Installe pytest avec `pip install pytest` dans l’environnement du projet. Il ne regarde que les fichiers `test_*.py` et, à l’intérieur, les fonctions qui commencent par `test_`.',
           'Lance-le avec `pytest` dans le dossier du projet. Il affiche un point par test réussi et un `F` par échec, avec la valeur attendue et celle obtenue.' ],
-          code: `# test_prix.py\nfrom prix import prix_ttc\n\ndef test_prix_normal():\n    assert prix_ttc(100) == 121.0\n\ndef test_prix_zero():\n    assert prix_ttc(0) == 0` },
+          code: `# test_prix.py\nfrom prix import prix_ttc\n\ndef test_prix_normal():\n    assert prix_ttc(100) == 121.0\n\ndef test_prix_zero():\n    assert prix_ttc(0) == 0`, run: false },
         { h: 'Cas limites et exceptions', p: [
           'Les bugs aiment se cacher aux limites : le zéro, les négatifs, une liste vide. Teste-les exprès.',
           '`pytest.raises` vérifie qu’une exception est levée. Les décimaux ne sont pas exacts, on les compare donc avec `pytest.approx`.' ],
-          code: `import pytest\nfrom prix import prix_ttc\n\ndef test_prix_negatif():\n    with pytest.raises(ValueError):\n        prix_ttc(-5)  # la fonction doit lever ValueError\n\ndef test_decimaux():\n    assert 0.1 + 0.2 == pytest.approx(0.3)` },
+          code: `import pytest\nfrom prix import prix_ttc\n\ndef test_prix_negatif():\n    with pytest.raises(ValueError):\n        prix_ttc(-5)  # la fonction doit lever ValueError\n\ndef test_decimaux():\n    assert 0.1 + 0.2 == pytest.approx(0.3)`, run: false },
         { h: 'Plusieurs cas avec parametrize', p: [
           'Au lieu de copier le même test avec d’autres nombres, `@pytest.mark.parametrize` l’exécute une fois par cas de la liste et, si l’un échoue, te dit lequel.' ],
-          code: `import pytest\nfrom prix import prix_ttc\n\n@pytest.mark.parametrize("prix, attendu", [(100, 121.0), (10, 12.1), (0, 0)])\ndef test_prix_ttc(prix, attendu):\n    assert prix_ttc(prix) == attendu` },
+          code: `import pytest\nfrom prix import prix_ttc\n\n@pytest.mark.parametrize("prix, attendu", [(100, 121.0), (10, 12.1), (0, 0)])\ndef test_prix_ttc(prix, attendu):\n    assert prix_ttc(prix) == attendu`, run: false },
         { h: 'Exemple réel : tester la base de données de la boutique', real: true, p: [
           'Une fixture prépare ce dont les tests ont besoin. pytest l’exécute avant chaque test qui la demande en la nommant comme paramètre.',
           'Ici, chaque test reçoit une base vide en mémoire : aucun ne dépend d’un autre ni ne touche aux vraies données. Ce qui suit le `yield` s’exécute à la fin, pour nettoyer.' ],
-          code: `import sqlite3\nimport pytest\n\n@pytest.fixture\ndef con():\n    con = sqlite3.connect(":memory:")\n    con.execute("CREATE TABLE produits (nom TEXT, prix REAL)")\n    yield con\n    con.close()\n\ndef test_inserer(con):\n    con.execute("INSERT INTO produits VALUES (?, ?)", ("Graines", 4.5))\n    assert con.execute("SELECT COUNT(*) FROM produits").fetchone()[0] == 1\n\ndef test_commence_vide(con):\n    assert con.execute("SELECT COUNT(*) FROM produits").fetchone()[0] == 0` },
+          code: `import sqlite3\nimport pytest\n\n@pytest.fixture\ndef con():\n    con = sqlite3.connect(":memory:")\n    con.execute("CREATE TABLE produits (nom TEXT, prix REAL)")\n    yield con\n    con.close()\n\ndef test_inserer(con):\n    con.execute("INSERT INTO produits VALUES (?, ?)", ("Graines", 4.5))\n    assert con.execute("SELECT COUNT(*) FROM produits").fetchone()[0] == 1\n\ndef test_commence_vide(con):\n    assert con.execute("SELECT COUNT(*) FROM produits").fetchone()[0] == 0`, run: false },
       ],
       x: [
         mc('Que se passe-t-il avec `assert prix_ttc(100) == 121.0` si la fonction renvoie 120 ?', ['Il lève AssertionError', 'Il affiche False et continue', 'Il renvoie 120', 'Rien'], 'Si la condition de `assert` est fausse, `AssertionError` est levée ; pytest l’affiche comme un test échoué.'),
@@ -1137,21 +1137,21 @@
         { h: 'La commande', p: [
           'Quatre semaines plus tard, la boutique de Kibi a besoin de quelque chose de sérieux : un catalogue enregistré dans une base de données et une API pour qu’un site ou une appli puisse consulter les produits et passer des commandes.',
           'On réunit la dernière semaine avec tout ce qui précède. Chaque fichier a une seule tâche : c’est plus facile à comprendre et à tester morceau par morceau.' ],
-          code: `boutique/\n├── .venv/\n├── requirements.txt   # flask, pytest\n├── modele.py          # la classe Produit\n├── donnees.py         # les fonctions qui parlent à SQLite\n├── api.py             # les routes Flask\n└── test_boutique.py   # les tests` },
+          code: `boutique/\n├── .venv/\n├── requirements.txt   # flask, pytest\n├── modele.py          # la classe Produit\n├── donnees.py         # les fonctions qui parlent à SQLite\n├── api.py             # les routes Flask\n└── test_boutique.py   # les tests`, run: false },
         { h: 'Étape 1 : le modèle', p: [
           'Une dataclass décrit un produit. La méthode `disponible()` contient la règle métier : on peut commander une quantité positive qui ne dépasse pas le stock.' ],
           code: `# modele.py\nfrom dataclasses import dataclass\n\n@dataclass\nclass Produit:\n    nom: str\n    prix: float\n    stock: int = 0\n\n    def disponible(self, quantite):\n        return 0 < quantite <= self.stock` },
         { h: 'Étape 2 : les données dans SQLite', p: [
           '`donnees.py` est le seul fichier qui connaît le SQL. Si un jour tu changes de base de données, tu ne touches qu’à ce fichier.',
           '`INSERT OR REPLACE` met à jour le produit s’il en existait déjà un du même nom, car le nom est la clé primaire.' ],
-          code: `# donnees.py\nimport sqlite3\nfrom modele import Produit\n\ndef connecter(chemin="boutique.db"):\n    con = sqlite3.connect(chemin)\n    con.execute("CREATE TABLE IF NOT EXISTS produits (nom TEXT PRIMARY KEY, prix REAL, stock INTEGER)")\n    return con\n\ndef enregistrer(con, p):\n    with con:\n        con.execute("INSERT OR REPLACE INTO produits VALUES (?, ?, ?)", (p.nom, p.prix, p.stock))\n\ndef chercher(con, nom):\n    ligne = con.execute("SELECT nom, prix, stock FROM produits WHERE nom = ?", (nom,)).fetchone()\n    return Produit(*ligne) if ligne else None` },
+          code: `# donnees.py\nimport sqlite3\nfrom modele import Produit\n\ndef connecter(chemin="boutique.db"):\n    con = sqlite3.connect(chemin)\n    con.execute("CREATE TABLE IF NOT EXISTS produits (nom TEXT PRIMARY KEY, prix REAL, stock INTEGER)")\n    return con\n\ndef enregistrer(con, p):\n    with con:\n        con.execute("INSERT OR REPLACE INTO produits VALUES (?, ?, ?)", (p.nom, p.prix, p.stock))\n\ndef chercher(con, nom):\n    ligne = con.execute("SELECT nom, prix, stock FROM produits WHERE nom = ?", (nom,)).fetchone()\n    return Produit(*ligne) if ligne else None`, run: false },
         { h: 'Étape 3 : l’API', p: [
           'Deux routes : une pour voir un produit et une pour le commander. Chaque réponse porte son code d’état : 404 s’il n’existe pas, 400 s’il n’y a pas de stock et 201 si la commande est créée.',
           'Il te reste une amélioration : retirer du stock la quantité commandée et l’enregistrer avec `enregistrer()`.' ],
-          code: `# api.py\nfrom flask import Flask, jsonify, request\nfrom donnees import connecter, chercher\n\napp = Flask(__name__)\n\n@app.get("/produits/<nom>")\ndef voir(nom):\n    p = chercher(connecter(), nom)\n    if p is None:\n        return jsonify(erreur="Introuvable"), 404\n    return jsonify(nom=p.nom, prix=p.prix, stock=p.stock)\n\n@app.post("/commandes")\ndef commander():\n    corps = request.get_json()\n    p = chercher(connecter(), corps.get("produit", ""))\n    if p is None or not p.disponible(corps.get("quantite", 0)):\n        return jsonify(erreur="Pas de stock"), 400\n    return jsonify(total=round(p.prix * corps["quantite"], 2)), 201` },
+          code: `# api.py\nfrom flask import Flask, jsonify, request\nfrom donnees import connecter, chercher\n\napp = Flask(__name__)\n\n@app.get("/produits/<nom>")\ndef voir(nom):\n    p = chercher(connecter(), nom)\n    if p is None:\n        return jsonify(erreur="Introuvable"), 404\n    return jsonify(nom=p.nom, prix=p.prix, stock=p.stock)\n\n@app.post("/commandes")\ndef commander():\n    corps = request.get_json()\n    p = chercher(connecter(), corps.get("produit", ""))\n    if p is None or not p.disponible(corps.get("quantite", 0)):\n        return jsonify(erreur="Pas de stock"), 400\n    return jsonify(total=round(p.prix * corps["quantite"], 2)), 201`, run: false },
         { h: 'Exemple réel : tester la boutique avant l’ouverture', real: true, p: [
           'Les tests utilisent une base en mémoire : ils peuvent tourner mille fois sans toucher à `boutique.db`. Avec `pytest` dans le terminal, tu sais en une seconde si la boutique marche encore après chaque changement.' ],
-          code: `# test_boutique.py\nimport pytest\nfrom modele import Produit\nfrom donnees import connecter, enregistrer, chercher\n\n@pytest.fixture\ndef con():\n    return connecter(":memory:")\n\ndef test_enregistrer_et_chercher(con):\n    enregistrer(con, Produit("Graines", 4.5, 10))\n    assert chercher(con, "Graines") == Produit("Graines", 4.5, 10)\n\ndef test_introuvable(con):\n    assert chercher(con, "Kiwi") is None\n\ndef test_sans_stock():\n    assert not Produit("Foin", 7.25, 2).disponible(3)` },
+          code: `# test_boutique.py\nimport pytest\nfrom modele import Produit\nfrom donnees import connecter, enregistrer, chercher\n\n@pytest.fixture\ndef con():\n    return connecter(":memory:")\n\ndef test_enregistrer_et_chercher(con):\n    enregistrer(con, Produit("Graines", 4.5, 10))\n    assert chercher(con, "Graines") == Produit("Graines", 4.5, 10)\n\ndef test_introuvable(con):\n    assert chercher(con, "Kiwi") is None\n\ndef test_sans_stock():\n    assert not Produit("Foin", 7.25, 2).disponible(3)`, run: false },
         { h: 'Et maintenant ?', p: [
           'En quatre semaines, tu as fait le chemin de `print("Bonjour, le monde")` à une application avec un modèle, une base de données, une API et des tests. C’est la même structure que beaucoup de projets professionnels, en plus petit.',
           'Prochaines étapes : mets le projet dans Git, passe un formateur comme `ruff` ou `black`, ajoute une page web qui appelle l’API et publie-la chez un hébergeur. Choisis un problème à toi et résous-le avec ce que tu sais : c’est la façon la plus rapide de continuer à apprendre.' ] },

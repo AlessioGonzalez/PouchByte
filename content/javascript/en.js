@@ -17,7 +17,7 @@
           'In the browser: open the console with F12 (or Ctrl+Shift+J) and type code directly. For a page, save the code in a `.js` file and link it from the HTML.',
           'Outside the browser: Node.js runs JavaScript on servers and in your terminal. Install it from nodejs.org and run a file with `node app.js`.',
           'The `defer` attribute makes the script run once the HTML has loaded, so it can find the elements of the page.' ],
-          code: `<!-- index.html -->\n<script src="app.js" defer></script>\n\n// In the terminal, with Node.js:\n// node app.js` },
+          code: `<!-- index.html -->\n<script src="app.js" defer></script>\n\n// In the terminal, with Node.js:\n// node app.js`, run: false },
         { h: 'Your first program', p: [
           '`console.log()` shows in the console whatever you pass between the brackets. You can pass several values separated by commas and it shows them separated by a space.',
           'Text goes between double or single quotes. The final semicolon is optional, but always writing it avoids surprises.' ],
@@ -255,15 +255,15 @@
         { h: 'Step 2: ask for prices until someone types 0', p: [
           '`prompt()` opens a box in the browser and returns what was typed as text, or `null` if Cancel is pressed. `Number()` turns it into a number and gives `NaN` if it cannot.',
           'We do not know how many items there will be, so we use `while (true)` and leave with `break`. If what was typed is not a price, `continue` asks again without adding anything.' ],
-          code: `let total = 0;\nlet items = 0;\nwhile (true) {\n  const text = prompt("Price (0 to finish)");\n  if (text === null) break;\n  const price = Number(text.replace(",", "."));\n  if (Number.isNaN(price) || price < 0) {\n    console.warn("That is not a price:", text);\n    continue;\n  }\n  if (price === 0) break;\n  total += price;\n  items++;\n}` },
+          code: `let total = 0;\nlet items = 0;\nwhile (true) {\n  const text = prompt("Price (0 to finish)");\n  if (text === null) break;\n  const price = Number(text.replace(",", "."));\n  if (Number.isNaN(price) || price < 0) {\n    console.warn("That is not a price:", text);\n    continue;\n  }\n  if (price === 0) break;\n  total += price;\n  items++;\n}`, in: "12.5\nabc\n8\n0" },
         { h: 'Step 3: a lined-up receipt', p: [
           '`toFixed(2)` always keeps two decimals and returns text. `padEnd(10)` pads with spaces on the right up to 10 characters and `padStart(8)` on the left, so the figures line up in a column.',
           'A small function for each line saves writing the same format three times.' ],
-          code: `function line(label, amount) {\n  return label.padEnd(10) + amount.toFixed(2).padStart(8);\n}\n\nconst total = 32.5;\nconst d = discount(total);\nconsole.log(line("Total", total));       // Total        32.50\nconsole.log(line("Discount", d));        // Discount      1.63\nconsole.log(line("To pay", total - d));  // To pay       30.88` },
+          code: `function line(label, amount) {\n  return label.padEnd(10) + amount.toFixed(2).padStart(8);\n}\n\nconst total = 32.5;\nconst d = discount(total);\nconsole.log(line("Total", total));       // Total        32.50\nconsole.log(line("Discount", d));        // Discount      1.63\nconsole.log(line("To pay", total - d));  // To pay       30.88`, run: false },
         { h: 'Real example: the complete till', real: true, p: [
           'We put the three steps into a single script. Save it as `till.js`, link it from a page with `<script src="till.js"></script>` and open it: the receipt appears in the console.',
           'Ideas to extend it: also ask for the quantity of each item, or work out the change from what the customer hands over.' ],
-          code: `const discount = (total) => (total >= 50 ? total * 0.1 : total >= 20 ? total * 0.05 : 0);\nconst line = (label, amount) => label.padEnd(10) + amount.toFixed(2).padStart(8);\n\nlet total = 0;\nlet items = 0;\nwhile (true) {\n  const text = prompt("Price (0 to finish)");\n  if (text === null) break;\n  const price = Number(text.replace(",", "."));\n  if (Number.isNaN(price) || price < 0) continue;\n  if (price === 0) break;\n  total += price;\n  items++;\n}\n\nconst d = discount(total);\nconsole.log("Items".padEnd(10) + String(items).padStart(8));\nconsole.log(line("Total", total));\nconsole.log(line("Discount", d));\nconsole.log(line("To pay", total - d));` },
+          code: `const discount = (total) => (total >= 50 ? total * 0.1 : total >= 20 ? total * 0.05 : 0);\nconst line = (label, amount) => label.padEnd(10) + amount.toFixed(2).padStart(8);\n\nlet total = 0;\nlet items = 0;\nwhile (true) {\n  const text = prompt("Price (0 to finish)");\n  if (text === null) break;\n  const price = Number(text.replace(",", "."));\n  if (Number.isNaN(price) || price < 0) continue;\n  if (price === 0) break;\n  total += price;\n  items++;\n}\n\nconst d = discount(total);\nconsole.log("Items".padEnd(10) + String(items).padStart(8));\nconsole.log(line("Total", total));\nconsole.log(line("Discount", d));\nconsole.log(line("To pay", total - d));`, in: "12,5\n30\n0" },
       ],
       x: [
         mc('You type 12 in the `prompt()` box. What does it return?', ['The text "12"', 'The number 12', 'undefined', 'true'], '`prompt()` always returns text (or `null` if cancelled). To do maths with it you have to convert it with `Number()`.'),
@@ -521,18 +521,18 @@
         { h: 'Step 2: find and add without duplicates', p: [
           '`find()` returns the first customer that matches, or `undefined` if there is none. We compare in lower case so "aiko" finds "Aiko".',
           '`add()` checks with a regular expression that the phone has 9 digits and returns a new array with spread, without changing the original. If something is wrong, it returns the list as it was.' ],
-          code: `const find = (list, name) =>\n  list.find((c) => c.name.toLowerCase() === name.toLowerCase());\n\nfunction add(list, name, phone) {\n  if (!/^\\d{9}$/.test(phone) || find(list, name)) return list;\n  const since = new Date().toISOString().slice(0, 10);\n  return [...list, { name, phone, purchases: 0, since }];\n}\n\nconsole.log(find(customers, "aiko").phone);  // 600555666` },
+          code: `const find = (list, name) =>\n  list.find((c) => c.name.toLowerCase() === name.toLowerCase());\n\nfunction add(list, name, phone) {\n  if (!/^\\d{9}$/.test(phone) || find(list, name)) return list;\n  const since = new Date().toISOString().slice(0, 10);\n  return [...list, { name, phone, purchases: 0, since }];\n}\n\nconsole.log(find(customers, "aiko").phone);  // 600555666`, run: 'prev' },
         { h: 'Step 3: filter and summarise', p: [
           '`filter()` keeps the loyal customers and `map()` takes just their name. `reduce()` goes through the array building up a result: here, the total number of purchases.',
           'In the `reduce` parameter we destructure `{ purchases }` so we do not have to write `c.purchases`.' ],
-          code: `const loyal = customers.filter((c) => c.purchases >= 5).map((c) => c.name);\nconsole.log(loyal.join(", "));  // Lucía, Aiko\n\nconst total = customers.reduce((sum, { purchases }) => sum + purchases, 0);\nconsole.log(total);  // 22` },
+          code: `const loyal = customers.filter((c) => c.purchases >= 5).map((c) => c.name);\nconsole.log(loyal.join(", "));  // Lucía, Aiko\n\nconst total = customers.reduce((sum, { purchases }) => sum + purchases, 0);\nconsole.log(total);  // 22`, run: 'prev' },
         { h: 'Step 4: an index by phone number', p: [
           'If you search by phone a lot, a `Map` finds it instantly without going through the array. It is built from `[key, value]` pairs.',
           'With `Date` we get the year each customer joined, to know how long they have been with the shop.' ],
-          code: `const byPhone = new Map(customers.map((c) => [c.phone, c]));\nconsole.log(byPhone.get("600333444").name);  // Marco\n\nconst yearJoined = (c) => new Date(c.since).getFullYear();\nconsole.log(yearJoined(customers[2]));  // 2026` },
+          code: `const byPhone = new Map(customers.map((c) => [c.phone, c]));\nconsole.log(byPhone.get("600333444").name);  // Marco\n\nconst yearJoined = (c) => new Date(c.since).getFullYear();\nconsole.log(yearJoined(customers[2]));  // 2026`, run: 'prev' },
         { h: 'Real example: each customer’s card', real: true, p: [
           'A function that takes a destructured customer and returns a line ready to show: the level based on purchases and the phone number grouped in threes with `replace` and regular expression groups.' ],
-          code: `function card({ name, phone, purchases }) {\n  const level = purchases >= 10 ? "gold" : purchases >= 5 ? "silver" : "new";\n  const tel = phone.replace(/(\\d{3})(\\d{3})(\\d{3})/, "$1 $2 $3");\n  return \`\${name.padEnd(6)} \${tel}  \${level}\`;\n}\n\ncustomers.forEach((c) => console.log(card(c)));\n// Lucía  600 111 222  gold\n// Marco  600 333 444  new\n// Aiko   600 555 666  silver` },
+          code: `function card({ name, phone, purchases }) {\n  const level = purchases >= 10 ? "gold" : purchases >= 5 ? "silver" : "new";\n  const tel = phone.replace(/(\\d{3})(\\d{3})(\\d{3})/, "$1 $2 $3");\n  return \`\${name.padEnd(6)} \${tel}  \${level}\`;\n}\n\ncustomers.forEach((c) => console.log(card(c)));\n// Lucía  600 111 222  gold\n// Marco  600 333 444  new\n// Aiko   600 555 666  silver`, run: 'prev' },
       ],
       x: [
         out(`const c = { name: "Aiko", purchases: 7 };\nconsole.log(c.purchases + 1);`, ['8', '71', '7', 'undefined'], '`c.purchases` is the number 7; adding 1 gives `8`.'),
@@ -554,22 +554,22 @@
         { h: 'The document tree', p: [
           'When the browser loads a page, it turns the HTML into a tree of objects called the DOM (Document Object Model). Each tag is an element node with parents, children and siblings.',
           'From JavaScript you reach that tree with the `document` object. Whatever you change in the DOM is visible on the page straight away.' ],
-          code: `<!-- index.html -->\n<body>\n  <h1 id="title">My shop</h1>\n  <ul class="products">\n    <li>Mug</li>\n    <li>Notebook</li>\n  </ul>\n  <script src="app.js" defer></script>\n</body>` },
+          code: `<!-- index.html -->\n<body>\n  <h1 id="title">My shop</h1>\n  <ul class="products">\n    <li>Mug</li>\n    <li>Notebook</li>\n  </ul>\n  <script src="app.js" defer></script>\n</body>`, run: false },
         { h: 'Selecting elements', p: [
           '`document.querySelector(selector)` returns the first element that matches a CSS selector, or `null` if there is none. `querySelectorAll` returns all of them in a `NodeList`, which you go through with `forEach` or `for...of`.',
           '`getElementById("id")` is the classic way to search by id. You can also search inside an element: `list.querySelector("li")`.' ],
-          code: `const title = document.querySelector("#title");\nconst items = document.querySelectorAll(".products li");\nconsole.log(items.length);  // 2\nitems.forEach((li) => console.log(li.textContent));\n// Mug\n// Notebook\nconsole.log(document.querySelector(".missing"));  // null` },
+          code: `const title = document.querySelector("#title");\nconst items = document.querySelectorAll(".products li");\nconsole.log(items.length);  // 2\nitems.forEach((li) => console.log(li.textContent));\n// Mug\n// Notebook\nconsole.log(document.querySelector(".missing"));  // null`, run: false },
         { h: 'Reading content and values', p: [
           '`textContent` returns the text of an element and its children, without tags. `innerHTML` returns the HTML inside, with tags.',
           'In form fields the data is in `value` (always text) and in checkboxes, in `checked`.' ],
-          code: `<!-- <p id="notice">Free <b>shipping</b></p>\n     <input id="age" value="31"> -->\nconst notice = document.querySelector("#notice");\nconsole.log(notice.textContent);  // Free shipping\nconsole.log(notice.innerHTML);    // Free <b>shipping</b>\nconsole.log(Number(document.querySelector("#age").value) + 1);  // 32` },
+          code: `<!-- <p id="notice">Free <b>shipping</b></p>\n     <input id="age" value="31"> -->\nconst notice = document.querySelector("#notice");\nconsole.log(notice.textContent);  // Free shipping\nconsole.log(notice.innerHTML);    // Free <b>shipping</b>\nconsole.log(Number(document.querySelector("#age").value) + 1);  // 32`, run: false },
         { h: 'Attributes, dataset and moving around the tree', p: [
           '`getAttribute("href")` reads an attribute. `data-*` attributes are read with `dataset`: `data-price` is `el.dataset.price`, always as text.',
           'To move around the tree: `parentElement`, `children`, `firstElementChild`, `nextElementSibling` and `closest(selector)`, which looks for the nearest ancestor that matches.' ],
-          code: `<!-- <li class="product" data-id="7" data-price="12.5"><span>Mug</span></li> -->\nconst span = document.querySelector(".product span");\nconst li = span.closest(".product");\nconsole.log(li.dataset.id, Number(li.dataset.price) * 2);  // 7 25\nconsole.log(li.children.length);  // 1` },
+          code: `<!-- <li class="product" data-id="7" data-price="12.5"><span>Mug</span></li> -->\nconst span = document.querySelector(".product span");\nconst li = span.closest(".product");\nconsole.log(li.dataset.id, Number(li.dataset.price) * 2);  // 7 25\nconsole.log(li.children.length);  // 1`, run: false },
         { h: 'Real example: summary of a to-do list', real: true, p: [
           'A to-do app shows in its header how many tasks are still pending. It only needs to read the DOM: count the elements and check their class.' ],
-          code: `<!-- <ul id="tasks">\n       <li class="done">Buy bread</li>\n       <li>Call the bank</li>\n       <li>Study JS</li>\n     </ul> -->\nconst tasks = [...document.querySelectorAll("#tasks li")];\nconst pending = tasks.filter((li) => !li.classList.contains("done"));\nconsole.log(pending.length + " of " + tasks.length + " pending");  // 2 of 3 pending\nconsole.log(pending.map((li) => li.textContent));  // ["Call the bank", "Study JS"]` },
+          code: `<!-- <ul id="tasks">\n       <li class="done">Buy bread</li>\n       <li>Call the bank</li>\n       <li>Study JS</li>\n     </ul> -->\nconst tasks = [...document.querySelectorAll("#tasks li")];\nconst pending = tasks.filter((li) => !li.classList.contains("done"));\nconsole.log(pending.length + " of " + tasks.length + " pending");  // 2 of 3 pending\nconsole.log(pending.map((li) => li.textContent));  // ["Call the bank", "Study JS"]`, run: false },
       ],
       x: [
         mc('What does `document.querySelector` return if it finds no element?', ['null', 'undefined', 'An empty array', 'It throws an error'], 'That is why it is a good idea to check the result before using it.'),
@@ -591,22 +591,22 @@
         { h: 'Changing the content', p: [
           'Assigning `textContent` replaces the text of an element. It is the safe option for showing data that comes from the user.',
           '`innerHTML` interprets the text as HTML. Never use it with user data: someone could inject a script (an XSS attack).' ],
-          code: `const greeting = document.querySelector("#greeting");\nconst name = "<img src=x onerror=alert(1)>";\n\ngreeting.textContent = "Hello, " + name;   // shown as it is, no danger\n// greeting.innerHTML = "Hello, " + name;  // would run code!` },
+          code: `const greeting = document.querySelector("#greeting");\nconst name = "<img src=x onerror=alert(1)>";\n\ngreeting.textContent = "Hello, " + name;   // shown as it is, no danger\n// greeting.innerHTML = "Hello, " + name;  // would run code!`, run: false },
         { h: 'Creating, inserting and deleting', p: [
           '`document.createElement("li")` creates an element that is not on the page yet. It is inserted with `append` (at the end), `prepend` (at the start), `before` or `after`.',
           '`element.remove()` takes it off the page. For many elements, create a `DocumentFragment` and insert it in one go.' ],
-          code: `const list = document.querySelector("#list");\nconst li = document.createElement("li");\nli.textContent = "New task";\nlist.append(li);\n\nconst first = list.firstElementChild;\nfirst.remove();` },
+          code: `const list = document.querySelector("#list");\nconst li = document.createElement("li");\nli.textContent = "New task";\nlist.append(li);\n\nconst first = list.firstElementChild;\nfirst.remove();`, run: false },
         { h: 'Classes and styles', p: [
           '`classList` handles the classes: `add`, `remove`, `contains` and `toggle`, which adds the class if it is not there and removes it if it is. With a second boolean argument, `toggle` forces it.',
           'Changing classes and leaving the design to the CSS is better than touching `style` directly. If you do, the properties are in camelCase: `style.backgroundColor`.' ],
-          code: `const button = document.querySelector("#menu");\nbutton.classList.add("active");\nbutton.classList.toggle("open");          // adds it\nbutton.classList.toggle("open");          // removes it\nbutton.classList.toggle("dark", true);    // forces it\n\nbutton.style.backgroundColor = "tomato";\ndocument.documentElement.style.setProperty("--main-colour", "teal");` },
+          code: `const button = document.querySelector("#menu");\nbutton.classList.add("active");\nbutton.classList.toggle("open");          // adds it\nbutton.classList.toggle("open");          // removes it\nbutton.classList.toggle("dark", true);    // forces it\n\nbutton.style.backgroundColor = "tomato";\ndocument.documentElement.style.setProperty("--main-colour", "teal");`, run: false },
         { h: 'Attributes', p: [
           '`setAttribute(name, value)` and `removeAttribute(name)` change attributes. Many have a direct property: `img.src`, `a.href`, `input.disabled`.',
           'The `hidden` attribute hides an element without CSS: `notice.hidden = true`.' ],
-          code: `const photo = document.createElement("img");\nphoto.src = "cat.jpg";\nphoto.alt = "A sleeping cat";\nphoto.setAttribute("loading", "lazy");\n\nconst send = document.querySelector("#send");\nsend.disabled = true;\ndocument.querySelector("#notice").hidden = false;` },
+          code: `const photo = document.createElement("img");\nphoto.src = "cat.jpg";\nphoto.alt = "A sleeping cat";\nphoto.setAttribute("loading", "lazy");\n\nconst send = document.querySelector("#send");\nsend.disabled = true;\ndocument.querySelector("#notice").hidden = false;`, run: false },
         { h: 'Real example: drawing a to-do list from data', real: true, p: [
           'The tasks live in an array and the list on the page is redrawn from it every time it changes. It is the idea behind libraries such as React.' ],
-          code: `const tasks = [\n  { text: "Buy bread", done: true },\n  { text: "Study JS", done: false },\n];\n\nfunction render() {\n  const list = document.querySelector("#tasks");\n  const fragment = document.createDocumentFragment();\n  for (const t of tasks) {\n    const li = document.createElement("li");\n    li.textContent = t.text;\n    li.classList.toggle("done", t.done);\n    fragment.append(li);\n  }\n  list.replaceChildren(fragment);   // empties the list and adds the new ones\n  document.querySelector("#counter").textContent =\n    tasks.filter((t) => !t.done).length + " pending";\n}\n\nrender();` },
+          code: `const tasks = [\n  { text: "Buy bread", done: true },\n  { text: "Study JS", done: false },\n];\n\nfunction render() {\n  const list = document.querySelector("#tasks");\n  const fragment = document.createDocumentFragment();\n  for (const t of tasks) {\n    const li = document.createElement("li");\n    li.textContent = t.text;\n    li.classList.toggle("done", t.done);\n    fragment.append(li);\n  }\n  list.replaceChildren(fragment);   // empties the list and adds the new ones\n  document.querySelector("#counter").textContent =\n    tasks.filter((t) => !t.done).length + " pending";\n}\n\nrender();`, run: false },
       ],
       x: [
         fill(`const li = document.___("li");\nli.textContent = "Bread";`, ['createElement', 'newElement', 'create', 'makeElement'], '`createElement` creates the element; then it has to be inserted.'),
@@ -628,22 +628,22 @@
         { h: 'Listening to events', p: [
           'An event is something that happens on the page: a click, a key press, a form being sent. `element.addEventListener("click", function)` runs the function every time it happens.',
           'Common events: `click`, `input` (every change in a field), `change`, `submit`, `keydown` and `DOMContentLoaded`. The `{ once: true }` option makes the listener run only once.' ],
-          code: `const button = document.querySelector("#greet");\nbutton.addEventListener("click", () => {\n  console.log("Hello!");\n});\n\nconst search = document.querySelector("#search");\nsearch.addEventListener("input", (e) => {\n  console.log("Searching:", e.target.value);\n});` },
+          code: `const button = document.querySelector("#greet");\nbutton.addEventListener("click", () => {\n  console.log("Hello!");\n});\n\nconst search = document.querySelector("#search");\nsearch.addEventListener("input", (e) => {\n  console.log("Searching:", e.target.value);\n});`, run: false },
         { h: 'The event object', p: [
           'The function receives an object with information: `type` (the type), `target` (the element where it happened), `currentTarget` (the one that has the listener) and, for the keyboard, `key`.',
           '`preventDefault()` cancels what the browser would do by default, such as reloading the page when a form is sent or following a link.' ],
-          code: `const form = document.querySelector("#signup");\nform.addEventListener("submit", (e) => {\n  e.preventDefault();   // does not reload the page\n  const email = form.querySelector("#email").value;\n  console.log("Send", email);\n});\n\ndocument.addEventListener("keydown", (e) => {\n  if (e.key === "Escape") closeModal();\n});` },
+          code: `const form = document.querySelector("#signup");\nform.addEventListener("submit", (e) => {\n  e.preventDefault();   // does not reload the page\n  const email = form.querySelector("#email").value;\n  console.log("Send", email);\n});\n\ndocument.addEventListener("keydown", (e) => {\n  if (e.key === "Escape") closeModal();\n});`, run: false },
         { h: 'Propagation', p: [
           'An event starts at the element where it happened and then travels up through its ancestors: this is bubbling. A click on a button is also a click on the `div` that contains it.',
           '`e.stopPropagation()` stops it going up. Use it carefully: other listeners further up will no longer find out.' ],
-          code: `<!-- <div id="card"><button id="like">♥</button></div> -->\ndocument.querySelector("#card").addEventListener("click", () => {\n  console.log("Open card");\n});\ndocument.querySelector("#like").addEventListener("click", (e) => {\n  e.stopPropagation();   // the click does not open the card\n  console.log("Like");\n});` },
+          code: `<!-- <div id="card"><button id="like">♥</button></div> -->\ndocument.querySelector("#card").addEventListener("click", () => {\n  console.log("Open card");\n});\ndocument.querySelector("#like").addEventListener("click", (e) => {\n  e.stopPropagation();   // the click does not open the card\n  console.log("Like");\n});`, run: false },
         { h: 'Event delegation', p: [
           'Instead of putting a listener on each element of a list, you put a single one on the container and use `e.target.closest(...)` to see which element was clicked.',
           'It also works with elements added later and uses less memory.' ],
-          code: `const list = document.querySelector("#list");\nlist.addEventListener("click", (e) => {\n  const button = e.target.closest(".delete");\n  if (!button) return;            // click somewhere else\n  button.closest("li").remove();\n});` },
+          code: `const list = document.querySelector("#list");\nlist.addEventListener("click", (e) => {\n  const button = e.target.closest(".delete");\n  if (!button) return;            // click somewhere else\n  button.closest("li").remove();\n});`, run: false },
         { h: 'Real example: a to-do form', real: true, p: [
           'A form adds tasks without reloading the page and the list uses delegation to mark them as done, including those added later.' ],
-          code: `const form = document.querySelector("#new");\nconst input = form.querySelector("input");\nconst list = document.querySelector("#tasks");\n\nform.addEventListener("submit", (e) => {\n  e.preventDefault();\n  const text = input.value.trim();\n  if (!text) return;\n  const li = document.createElement("li");\n  li.textContent = text;\n  list.append(li);\n  input.value = "";\n  input.focus();\n});\n\nlist.addEventListener("click", (e) => {\n  const li = e.target.closest("li");\n  if (li) li.classList.toggle("done");\n});` },
+          code: `const form = document.querySelector("#new");\nconst input = form.querySelector("input");\nconst list = document.querySelector("#tasks");\n\nform.addEventListener("submit", (e) => {\n  e.preventDefault();\n  const text = input.value.trim();\n  if (!text) return;\n  const li = document.createElement("li");\n  li.textContent = text;\n  list.append(li);\n  input.value = "";\n  input.focus();\n});\n\nlist.addEventListener("click", (e) => {\n  const li = e.target.closest("li");\n  if (li) li.classList.toggle("done");\n});`, run: false },
       ],
       x: [
         fill(`button.___("click", () => console.log("Hello!"));`, ['addEventListener', 'onEvent', 'listen', 'on'], '`addEventListener(type, function)` registers a listener.'),
@@ -665,7 +665,7 @@
         { h: 'What JSON is', p: [
           'JSON is a text format for exchanging data. Almost every web API uses it, as do many configuration files, such as `package.json`.',
           'It looks like a JavaScript object, but it is stricter: keys and strings go between double quotes, it allows no comments or trailing commas, and it only stores strings, numbers, booleans, `null`, arrays and objects.' ],
-          code: `{\n  "name": "Ana",\n  "age": 31,\n  "active": true,\n  "courses": ["js", "python"],\n  "address": { "city": "Bristol" },\n  "phone": null\n}` },
+          code: `{\n  "name": "Ana",\n  "age": 31,\n  "active": true,\n  "courses": ["js", "python"],\n  "address": { "city": "Bristol" },\n  "phone": null\n}`, run: false },
         { h: 'JSON.stringify: from object to text', p: [
           '`JSON.stringify(value)` turns a value into a JSON string. The third argument adds indentation so it is readable: `JSON.stringify(obj, null, 2)`.',
           'Properties with `undefined` or functions are left out, and dates are turned into ISO-formatted text.' ],
@@ -677,14 +677,14 @@
         { h: 'Saving, reading and deleting', p: [
           '`setItem(key, value)` saves, `getItem(key)` reads (it returns `null` if the key does not exist), `removeItem(key)` deletes one key and `clear()` deletes everything.',
           '`length` says how many keys there are. Every value is turned into text: if you save the number 5, you will read "5".' ],
-          code: `localStorage.setItem("theme", "dark");\nconsole.log(localStorage.getItem("theme"));     // dark\nconsole.log(localStorage.getItem("language"));  // null\n\nlocalStorage.setItem("visits", 3);\nconsole.log(typeof localStorage.getItem("visits"));  // string\nlocalStorage.removeItem("theme");` },
+          code: `localStorage.setItem("theme", "dark");\nconsole.log(localStorage.getItem("theme"));     // dark\nconsole.log(localStorage.getItem("language"));  // null\n\nlocalStorage.setItem("visits", 3);\nconsole.log(typeof localStorage.getItem("visits"));  // string\nlocalStorage.removeItem("theme");`, run: false },
         { h: 'Saving objects with JSON', p: [
           'If you save an object directly, it turns into the text "[object Object]" and the data is lost. You have to pass it through `JSON.stringify` when saving and `JSON.parse` when reading.',
           'Since `JSON.parse(null)` returns `null`, with `??` you can give a default value when the key does not exist yet.' ],
-          code: `const cart = [{ product: "Mug", units: 2 }];\nlocalStorage.setItem("cart", JSON.stringify(cart));\n\nconst loaded = JSON.parse(localStorage.getItem("cart")) ?? [];\nconsole.log(loaded[0].product);  // Mug` },
+          code: `const cart = [{ product: "Mug", units: 2 }];\nlocalStorage.setItem("cart", JSON.stringify(cart));\n\nconst loaded = JSON.parse(localStorage.getItem("cart")) ?? [];\nconsole.log(loaded[0].product);  // Mug`, run: false },
         { h: 'Real example: remembering dark mode', real: true, p: [
           'A website saves the user’s theme preference. When they come back days later, the page opens with the theme they chose.' ],
-          code: `const KEY = "preferences";\n\nfunction readPreferences() {\n  return JSON.parse(localStorage.getItem(KEY)) ?? { theme: "light", fontSize: 16 };\n}\n\nfunction changeTheme(theme) {\n  const prefs = { ...readPreferences(), theme };\n  localStorage.setItem(KEY, JSON.stringify(prefs));\n  document.body.dataset.theme = theme;\n}\n\ndocument.body.dataset.theme = readPreferences().theme;  // when the page loads` },
+          code: `const KEY = "preferences";\n\nfunction readPreferences() {\n  return JSON.parse(localStorage.getItem(KEY)) ?? { theme: "light", fontSize: 16 };\n}\n\nfunction changeTheme(theme) {\n  const prefs = { ...readPreferences(), theme };\n  localStorage.setItem(KEY, JSON.stringify(prefs));\n  document.body.dataset.theme = theme;\n}\n\ndocument.body.dataset.theme = readPreferences().theme;  // when the page loads`, run: false },
       ],
       x: [
         mc('Which of these strings is valid JSON?', ['{"name": "Ana", "age": 30}', '{name: "Ana"}', "{'name': 'Ana'}", '{"age": 30,}'], 'JSON requires double quotes on keys and strings and allows no trailing commas.'),
@@ -780,7 +780,7 @@
         { h: 'The brief', p: [
           'Kibi keeps the sales in a spreadsheet and wants to paste them into a page to see how much the shop sells each month. If a row is wrong, the page must say which one, and on returning it has to show the last report.',
           'This workshop brings week 3 together: the DOM, changing the page, events, JSON and localStorage, errors and closures. This is the starting page:' ],
-          code: `<textarea id="data" rows="6">date,product,amount\n2026-03-02,seeds,4.50\n2026-03-15,hay,7.25\n2026-04-01,seeds,4.50</textarea>\n<button id="calculate">Calculate</button>\n<p id="error" hidden></p>\n<table id="report"></table>\n<script src="report.js"></script>` },
+          code: `<textarea id="data" rows="6">date,product,amount\n2026-03-02,seeds,4.50\n2026-03-15,hay,7.25\n2026-04-01,seeds,4.50</textarea>\n<button id="calculate">Calculate</button>\n<p id="error" hidden></p>\n<table id="report"></table>\n<script src="report.js"></script>`, run: false },
         { h: 'Step 1: read the text and report errors', p: [
           'We split the text into rows, drop the header and turn each row into an object. If a date is not in the `YYYY-MM-DD` shape or the amount is not a number, we throw an error that says which row fails.',
           'Throwing the error here and catching it where the page is drawn separates "what is wrong" from "how I show it to the user".' ],
@@ -791,13 +791,13 @@
         { h: 'Step 3: draw the table when the button is clicked', p: [
           'Each table row is created with `insertRow()` and its cells with `insertCell()`. We use `textContent`, never `innerHTML`, because the text comes from the user and could contain HTML.',
           'The click calls both functions inside a `try`. If `readSales` throws an error, the `catch` shows its message instead of breaking the page.' ],
-          code: `const $ = (selector) => document.querySelector(selector);\n\nfunction draw(totals) {\n  const table = $("#report");\n  table.replaceChildren();\n  for (const [month, total] of Object.entries(totals)) {\n    const row = table.insertRow();\n    row.insertCell().textContent = month;\n    row.insertCell().textContent = total.toFixed(2) + " €";\n  }\n}\n\n$("#calculate").addEventListener("click", () => {\n  try {\n    const totals = byMonth(readSales($("#data").value));\n    draw(totals);\n    localStorage.setItem("kibi.report", JSON.stringify(totals));\n    $("#error").hidden = true;\n  } catch (error) {\n    $("#error").textContent = error.message;\n    $("#error").hidden = false;\n  }\n});` },
+          code: `const $ = (selector) => document.querySelector(selector);\n\nfunction draw(totals) {\n  const table = $("#report");\n  table.replaceChildren();\n  for (const [month, total] of Object.entries(totals)) {\n    const row = table.insertRow();\n    row.insertCell().textContent = month;\n    row.insertCell().textContent = total.toFixed(2) + " €";\n  }\n}\n\n$("#calculate").addEventListener("click", () => {\n  try {\n    const totals = byMonth(readSales($("#data").value));\n    draw(totals);\n    localStorage.setItem("kibi.report", JSON.stringify(totals));\n    $("#error").hidden = true;\n  } catch (error) {\n    $("#error").textContent = error.message;\n    $("#error").hidden = false;\n  }\n});`, run: false },
         { h: 'Step 4: remember the last report', p: [
           'When saving, the totals object is turned into text with `JSON.stringify`. When the page opens we read it with `JSON.parse`; if nothing was saved or the text is damaged, we draw nothing.' ],
           code: `function loadLast() {\n  try {\n    return JSON.parse(localStorage.getItem("kibi.report"));\n  } catch {\n    return null;\n  }\n}\n\nconst last = loadLast();\nif (last) draw(last);` },
         { h: 'Real example: recalculate as you type', real: true, p: [
           'Recalculating on every key press would be wasteful. `delay()` returns a function that remembers the pending timer thanks to a closure: each key press restarts it, and the report is only calculated once Kibi stops typing for 400 ms.' ],
-          code: `function delay(fn, ms) {\n  let waiting;\n  return () => {\n    clearTimeout(waiting);\n    waiting = setTimeout(fn, ms);\n  };\n}\n\n$("#data").addEventListener("input", delay(() => $("#calculate").click(), 400));` },
+          code: `function delay(fn, ms) {\n  let waiting;\n  return () => {\n    clearTimeout(waiting);\n    waiting = setTimeout(fn, ms);\n  };\n}\n\n$("#data").addEventListener("input", delay(() => $("#calculate").click(), 400));`, run: false },
       ],
       x: [
         mc('Why are the cells filled with `textContent` and not `innerHTML`?', ['Because the text comes from the user and innerHTML could inject HTML or scripts', 'Because innerHTML does not work in tables', 'Because textContent is shorter to type', 'Because innerHTML removes the events of the whole page'], '`textContent` treats everything as text. `innerHTML` interprets tags, and that opens the door to injecting code.'),
@@ -901,14 +901,14 @@
         { h: 'fetch: asking an API for data', p: [
           '`fetch(url)` makes an HTTP request and returns a promise with the response. `response.json()` reads the body and converts it from JSON, and it also returns a promise.',
           'Careful: `fetch` is only rejected if the network fails. A 404 or a 500 fulfils the promise, so you have to check `response.ok`.' ],
-          code: `async function findUser(id) {\n  const res = await fetch("https://jsonplaceholder.typicode.com/users/" + id);\n  if (!res.ok) throw new Error("HTTP error " + res.status);\n  const user = await res.json();\n  return user.name;\n}\n\nfindUser(1).then(console.log);  // Leanne Graham` },
+          code: `async function findUser(id) {\n  const res = await fetch("https://jsonplaceholder.typicode.com/users/" + id);\n  if (!res.ok) throw new Error("HTTP error " + res.status);\n  const user = await res.json();\n  return user.name;\n}\n\nfindUser(1).then(console.log);  // Leanne Graham`, run: false },
         { h: 'Sending data and parallel requests', p: [
           'To send data you pass a second argument with `method`, `headers` and `body`. The body is turned into text with `JSON.stringify`.',
           'Two `await`s in a row wait one after the other. If the requests don’t depend on each other, start them at the same time with `await Promise.all([...])`.' ],
-          code: `const res = await fetch("/api/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ product: "Mug", units: 2 }),\n});\n\n// In parallel: takes as long as the slowest\nconst [users, products] = await Promise.all([\n  fetch("/api/users").then((r) => r.json()),\n  fetch("/api/products").then((r) => r.json()),\n]);` },
+          code: `const res = await fetch("/api/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ product: "Mug", units: 2 }),\n});\n\n// In parallel: takes as long as the slowest\nconst [users, products] = await Promise.all([\n  fetch("/api/users").then((r) => r.json()),\n  fetch("/api/products").then((r) => r.json()),\n]);`, run: false },
         { h: 'Real example: search box with an API', real: true, p: [
           'A search box shows the users from an API whose name contains the typed text. It says when it is loading and shows a clear message if something fails.' ],
-          code: `const input = document.querySelector("#search");\nconst results = document.querySelector("#results");\n\nasync function search(text) {\n  results.textContent = "Loading...";\n  try {\n    const res = await fetch("https://jsonplaceholder.typicode.com/users");\n    if (!res.ok) throw new Error("HTTP error " + res.status);\n    const users = await res.json();\n    const found = users.filter((u) =>\n      u.name.toLowerCase().includes(text.toLowerCase())\n    );\n    results.textContent = found.map((u) => u.name).join(", ") || "No results";\n  } catch (error) {\n    results.textContent = "The search failed: " + error.message;\n  }\n}\n\ninput.addEventListener("change", () => search(input.value));` },
+          code: `const input = document.querySelector("#search");\nconst results = document.querySelector("#results");\n\nasync function search(text) {\n  results.textContent = "Loading...";\n  try {\n    const res = await fetch("https://jsonplaceholder.typicode.com/users");\n    if (!res.ok) throw new Error("HTTP error " + res.status);\n    const users = await res.json();\n    const found = users.filter((u) =>\n      u.name.toLowerCase().includes(text.toLowerCase())\n    );\n    results.textContent = found.map((u) => u.name).join(", ") || "No results";\n  } catch (error) {\n    results.textContent = "The search failed: " + error.message;\n  }\n}\n\ninput.addEventListener("change", () => search(input.value));`, run: false },
       ],
       x: [
         out(`async function f() {\n  return 5;\n}\nconsole.log(f() instanceof Promise);`, ['true', 'false', '5', 'undefined'], 'An `async` function always returns a promise, even if it returns a normal value.'),
@@ -933,18 +933,18 @@
         { h: 'Named exports', p: [
           '`export` in front of a declaration makes it visible from outside. A module can have as many named exports as it wants.',
           'They are imported between braces and with the same name: `import { add } from "./maths.js"`. With `as` you can rename them, and with `import * as M` you receive them all in an object.' ],
-          code: `// maths.js\nexport const PI = 3.14159;\nexport function add(a, b) {\n  return a + b;\n}\n\n// main.js\nimport { add, PI as pi } from "./maths.js";\nimport * as M from "./maths.js";\nconsole.log(add(2, 3), pi, M.PI);  // 5 3.14159 3.14159` },
+          code: `// maths.js\nexport const PI = 3.14159;\nexport function add(a, b) {\n  return a + b;\n}\n\n// main.js\nimport { add, PI as pi } from "./maths.js";\nimport * as M from "./maths.js";\nconsole.log(add(2, 3), pi, M.PI);  // 5 3.14159 3.14159`, run: false },
         { h: 'Default export', p: [
           'Each module can have a single default export, which is usually the main thing in the file. It is imported without braces and with whatever name you like.',
           'They can be combined: `import Cart, { format } from "./cart.js"`.' ],
-          code: `// cart.js\nexport default class Cart {\n  lines = [];\n}\nexport const format = (n) => n.toFixed(2) + " €";\n\n// main.js\nimport MyCart, { format } from "./cart.js";\nconst c = new MyCart();\nconsole.log(format(3.5));  // 3.50 €` },
+          code: `// cart.js\nexport default class Cart {\n  lines = [];\n}\nexport const format = (n) => n.toFixed(2) + " €";\n\n// main.js\nimport MyCart, { format } from "./cart.js";\nconst c = new MyCart();\nconsole.log(format(3.5));  // 3.50 €`, run: false },
         { h: 'Using them in the browser', p: [
           'The main script is loaded with `<script type="module" src="main.js">`. Modules run in strict mode, are deferred as with `defer` and are loaded only once even if they are imported several times.',
           'In the browser paths include the extension (`./maths.js`) and the page must be served from a server, not opened as a file. `await import("./chart.js")` loads a module only when it is needed.' ],
-          code: `<script type="module" src="main.js"></script>\n\n// main.js: loads the editor only if the user opens it\ndocument.querySelector("#edit").addEventListener("click", async () => {\n  const { openEditor } = await import("./editor.js");\n  openEditor();\n});` },
+          code: `<script type="module" src="main.js"></script>\n\n// main.js: loads the editor only if the user opens it\ndocument.querySelector("#edit").addEventListener("click", async () => {\n  const { openEditor } = await import("./editor.js");\n  openEditor();\n});`, run: false },
         { h: 'Real example: a shop split into modules', real: true, p: [
           'The shop separates the price calculations, the cart and the interface. The prices can be tested without a browser and the interface does not know how VAT is calculated.' ],
-          code: `// prices.js\nexport const VAT = 0.21;\nexport const withVat = (n) => n * (1 + VAT);\nexport const format = (n) => n.toFixed(2) + " €";\n\n// cart.js\nimport { withVat } from "./prices.js";\nexport default function total(lines) {\n  return withVat(lines.reduce((s, l) => s + l.price * l.units, 0));\n}\n\n// main.js\nimport total from "./cart.js";\nimport { format } from "./prices.js";\nconst lines = [{ price: 10, units: 2 }];\ndocument.querySelector("#total").textContent = format(total(lines));  // 24.20 €` },
+          code: `// prices.js\nexport const VAT = 0.21;\nexport const withVat = (n) => n * (1 + VAT);\nexport const format = (n) => n.toFixed(2) + " €";\n\n// cart.js\nimport { withVat } from "./prices.js";\nexport default function total(lines) {\n  return withVat(lines.reduce((s, l) => s + l.price * l.units, 0));\n}\n\n// main.js\nimport total from "./cart.js";\nimport { format } from "./prices.js";\nconst lines = [{ price: 10, units: 2 }];\ndocument.querySelector("#total").textContent = format(total(lines));  // 24.20 €`, run: false },
       ],
       x: [
         fill(`// maths.js\n___ function add(a, b) {\n  return a + b;\n}`, ['export', 'public', 'module', 'exports'], '`export` makes the function visible to other modules.'),
@@ -966,7 +966,7 @@
         { h: 'Iterables and iterators', p: [
           'An iterable is anything that can be gone through with `for...of` or expanded with `...`: arrays, strings, Map, Set. Plain objects are not.',
           'Underneath, an iterable has a `[Symbol.iterator]()` method that returns an iterator. The iterator has `next()`, which returns `{ value, done }` on each call until `done` is `true`.' ],
-          code: `const it = ["a", "b"][Symbol.iterator]();\nconsole.log(it.next());  // { value: "a", done: false }\nconsole.log(it.next());  // { value: "b", done: false }\nconsole.log(it.next());  // { value: undefined, done: true }\n\nfor (const x of { a: 1 }) {}  // TypeError: not iterable` },
+          code: `const it = ["a", "b"][Symbol.iterator]();\nconsole.log(it.next());  // { value: "a", done: false }\nconsole.log(it.next());  // { value: "b", done: false }\nconsole.log(it.next());  // { value: undefined, done: true }\n\nfor (const x of { a: 1 }) {}  // TypeError: not iterable`, err: 'TypeError' },
         { h: 'Generators', p: [
           'A generator function is declared with `function*`. Calling it does not run it: it returns an iterator. Each `next()` runs it until the next `yield`, which hands over a value and pauses it.',
           'The value of the final `return` arrives with `done: true`, so `for...of` and the spread ignore it.' ],
@@ -1003,22 +1003,22 @@
         { h: 'What Node.js is', p: [
           'Node.js runs JavaScript outside the browser, with the same V8 engine as Chrome. It is used for servers, command-line tools and scripts.',
           'In Node there is no `document` or `window`, but there are other things: `process` (arguments, environment variables), access to files, the network and more. You run it with `node file.js`.' ],
-          code: `// hello.js → node hello.js Ana\nconst name = process.argv[2] ?? "world";\nconsole.log("Hello, " + name);          // Hello, Ana\nconsole.log(process.env.NODE_ENV);      // the environment variable, if it exists` },
+          code: `// hello.js → node hello.js Ana\nconst name = process.argv[2] ?? "world";\nconsole.log("Hello, " + name);          // Hello, Ana\nconsole.log(process.env.NODE_ENV);      // the environment variable, if it exists`, run: false },
         { h: 'Node modules', p: [
           'Node comes with modules for almost everything: `node:fs/promises` for files, `node:path` for paths, `node:http` for servers. They are imported with the `node:` prefix.',
           'With `"type": "module"` in `package.json` you use `import`. The old system, CommonJS, uses `require` and `module.exports`; you will see it in a lot of existing code.' ],
-          code: `import { readFile, writeFile } from "node:fs/promises";\nimport path from "node:path";\n\nconst file = path.join("data", "marks.json");\nconst marks = JSON.parse(await readFile(file, "utf8"));\nmarks.push({ student: "Eva", mark: 9 });\nawait writeFile(file, JSON.stringify(marks, null, 2));\nconsole.log(path.extname(file));  // .json` },
+          code: `import { readFile, writeFile } from "node:fs/promises";\nimport path from "node:path";\n\nconst file = path.join("data", "marks.json");\nconst marks = JSON.parse(await readFile(file, "utf8"));\nmarks.push({ student: "Eva", mark: 9 });\nawait writeFile(file, JSON.stringify(marks, null, 2));\nconsole.log(path.extname(file));  // .json`, run: false },
         { h: 'npm and package.json', p: [
           'npm is Node’s package manager. `npm init -y` creates `package.json`, which describes the project, its dependencies and its scripts.',
           '`npm install express` downloads the package into `node_modules` and records it in `package.json`. `package-lock.json` pins the exact versions. `node_modules` is not pushed to Git: it is recreated with `npm install`.' ],
-          code: `{\n  "name": "my-api",\n  "type": "module",\n  "scripts": {\n    "start": "node server.js",\n    "dev": "node --watch server.js",\n    "test": "vitest"\n  },\n  "dependencies": {\n    "express": "^4.19.2"\n  }\n}` },
+          code: `{\n  "name": "my-api",\n  "type": "module",\n  "scripts": {\n    "start": "node server.js",\n    "dev": "node --watch server.js",\n    "test": "vitest"\n  },\n  "dependencies": {\n    "express": "^4.19.2"\n  }\n}`, run: false },
         { h: 'A server with Express', p: [
           'Express is the most used framework for creating web servers with Node. Each route links an HTTP method and a URL to a function that receives the request (`req`) and the response (`res`).',
           '`res.json()` sends data as JSON and `res.status(code)` sets the HTTP code: 200 fine, 201 created, 400 bad request, 404 not found.' ],
-          code: `import express from "express";\n\nconst app = express();\napp.use(express.json());   // to read JSON bodies\n\napp.get("/api/hello", (req, res) => {\n  res.json({ message: "Hello from Node" });\n});\n\napp.listen(3000, () => console.log("Server on http://localhost:3000"));` },
+          code: `import express from "express";\n\nconst app = express();\napp.use(express.json());   // to read JSON bodies\n\napp.get("/api/hello", (req, res) => {\n  res.json({ message: "Hello from Node" });\n});\n\napp.listen(3000, () => console.log("Server on http://localhost:3000"));`, run: false },
         { h: 'Real example: a tasks API', real: true, p: [
           'A small API keeps tasks in memory. It validates the incoming data and replies with the right HTTP codes, which the front end can request with `fetch`.' ],
-          code: `import express from "express";\n\nconst app = express();\napp.use(express.json());\nconst tasks = [];\n\napp.get("/api/tasks", (req, res) => res.json(tasks));\n\napp.post("/api/tasks", (req, res) => {\n  const text = req.body.text?.trim();\n  if (!text) return res.status(400).json({ error: "The text is missing" });\n  const task = { id: tasks.length + 1, text, done: false };\n  tasks.push(task);\n  res.status(201).json(task);\n});\n\napp.delete("/api/tasks/:id", (req, res) => {\n  const i = tasks.findIndex((t) => t.id === Number(req.params.id));\n  if (i === -1) return res.status(404).json({ error: "Not found" });\n  tasks.splice(i, 1);\n  res.status(204).end();\n});\n\napp.listen(3000);` },
+          code: `import express from "express";\n\nconst app = express();\napp.use(express.json());\nconst tasks = [];\n\napp.get("/api/tasks", (req, res) => res.json(tasks));\n\napp.post("/api/tasks", (req, res) => {\n  const text = req.body.text?.trim();\n  if (!text) return res.status(400).json({ error: "The text is missing" });\n  const task = { id: tasks.length + 1, text, done: false };\n  tasks.push(task);\n  res.status(201).json(task);\n});\n\napp.delete("/api/tasks/:id", (req, res) => {\n  const i = tasks.findIndex((t) => t.id === Number(req.params.id));\n  if (i === -1) return res.status(404).json({ error: "Not found" });\n  tasks.splice(i, 1);\n  res.status(204).end();\n});\n\napp.listen(3000);`, run: false },
       ],
       x: [
         mc('Which of these does NOT exist in Node.js?', ['document', 'console', 'setTimeout', 'process'], 'Node has no page to show, so there is no DOM.'),
@@ -1043,18 +1043,18 @@
         { h: 'test and expect', p: [
           '`test("description", () => { ... })` defines a case. Inside, `expect(value)` with a matcher checks the result: `toBe` compares with `===`, `toEqual` compares the content of objects and arrays.',
           '`describe` groups related tests. The files are usually called `something.test.js`.' ],
-          code: `// prices.test.js\nimport { describe, test, expect } from "vitest";\nimport { withVat, applyDiscount } from "./prices.js";\n\ndescribe("prices", () => {\n  test("adds 21 % VAT", () => {\n    expect(withVat(100)).toBe(121);\n  });\n  test("returns a new object with the discount", () => {\n    expect(applyDiscount({ price: 50 }, 0.1)).toEqual({ price: 45 });\n  });\n});` },
+          code: `// prices.test.js\nimport { describe, test, expect } from "vitest";\nimport { withVat, applyDiscount } from "./prices.js";\n\ndescribe("prices", () => {\n  test("adds 21 % VAT", () => {\n    expect(withVat(100)).toBe(121);\n  });\n  test("returns a new object with the discount", () => {\n    expect(applyDiscount({ price: 50 }, 0.1)).toEqual({ price: 45 });\n  });\n});`, run: false },
         { h: 'Edge cases and errors', p: [
           'Don’t only test the happy path: test empty lists, zero, negatives, odd strings. That is where bugs hide.',
           'To check that something throws an error, you pass a function: `expect(() => divide(1, 0)).toThrow()`. With decimal numbers use `toBeCloseTo`.' ],
-          code: `test("an empty list gives 0", () => {\n  expect(average([])).toBe(0);\n});\ntest("does not allow dividing by zero", () => {\n  expect(() => divide(1, 0)).toThrow("by zero");\n});\ntest("0.1 + 0.2", () => {\n  expect(0.1 + 0.2).toBeCloseTo(0.3);\n});` },
+          code: `test("an empty list gives 0", () => {\n  expect(average([])).toBe(0);\n});\ntest("does not allow dividing by zero", () => {\n  expect(() => divide(1, 0)).toThrow("by zero");\n});\ntest("0.1 + 0.2", () => {\n  expect(0.1 + 0.2).toBeCloseTo(0.3);\n});`, run: false },
         { h: 'Mocks and TDD', p: [
           'A mock replaces a dependency (sending an email, calling an API) with a fake function that records how it was called. `vi.fn()` in Vitest or `jest.fn()` in Jest.',
           'TDD (test-driven development): first you write a test that fails, then the minimum code to make it pass, and then you improve the code with the tests as a safety net.' ],
-          code: `import { vi, test, expect } from "vitest";\n\ntest("warns the customers who owe money", () => {\n  const send = vi.fn();\n  warnDebtors([{ email: "a@x.com", debt: 20 }, { email: "b@x.com", debt: 0 }], send);\n  expect(send).toHaveBeenCalledTimes(1);\n  expect(send).toHaveBeenCalledWith("a@x.com", expect.any(String));\n});` },
+          code: `import { vi, test, expect } from "vitest";\n\ntest("warns the customers who owe money", () => {\n  const send = vi.fn();\n  warnDebtors([{ email: "a@x.com", debt: 20 }, { email: "b@x.com", debt: 0 }], send);\n  expect(send).toHaveBeenCalledTimes(1);\n  expect(send).toHaveBeenCalledWith("a@x.com", expect.any(String));\n});`, run: false },
         { h: 'Real example: protecting a cart calculation', real: true, p: [
           'Before changing its shipping rules, a shop writes tests for the current function. If someone breaks a case, `npm test` says so before it reaches the customers.' ],
-          code: `// cart.js\nexport function total(lines, freeShippingFrom = 50) {\n  const subtotal = lines.reduce((s, l) => s + l.price * l.units, 0);\n  return subtotal >= freeShippingFrom || subtotal === 0 ? subtotal : subtotal + 4.99;\n}\n\n// cart.test.js\nimport { test, expect } from "vitest";\nimport { total } from "./cart.js";\n\ntest("an empty cart costs 0", () => expect(total([])).toBe(0));\ntest("charges shipping below 50", () =>\n  expect(total([{ price: 10, units: 2 }])).toBeCloseTo(24.99));\ntest("free shipping from 50", () =>\n  expect(total([{ price: 25, units: 2 }])).toBe(50));\n\n// $ npm test\n// ✓ cart.test.js (3 tests)` },
+          code: `// cart.js\nexport function total(lines, freeShippingFrom = 50) {\n  const subtotal = lines.reduce((s, l) => s + l.price * l.units, 0);\n  return subtotal >= freeShippingFrom || subtotal === 0 ? subtotal : subtotal + 4.99;\n}\n\n// cart.test.js\nimport { test, expect } from "vitest";\nimport { total } from "./cart.js";\n\ntest("an empty cart costs 0", () => expect(total([])).toBe(0));\ntest("charges shipping below 50", () =>\n  expect(total([{ price: 10, units: 2 }])).toBeCloseTo(24.99));\ntest("free shipping from 50", () =>\n  expect(total([{ price: 25, units: 2 }])).toBe(50));\n\n// $ npm test\n// ✓ cart.test.js (3 tests)`, run: false },
       ],
       x: [
         mc('How are `toBe` and `toEqual` different?', ['toBe compares with ===; toEqual compares the content of objects and arrays', 'They are the same', 'toEqual only works with numbers', 'toBe compares the type and toEqual the value'], 'Two objects with the same content are not `===`, so `toEqual` is used for them.'),
@@ -1076,7 +1076,7 @@
         { h: 'Names that explain themselves', p: [
           'Code is read many more times than it is written. A good name saves a comment: `activeUsers` says more than `arr2`.',
           'JavaScript conventions: `camelCase` for variables and functions, `PascalCase` for classes and `UPPER_CASE_WITH_UNDERSCORES` for fixed constants. Booleans sound like a question: `isActive`, `hasPermission`.' ],
-          code: `// Hard to read\nconst d = u.filter((x) => x.a && x.e > 17);\n\n// Clear\nconst activeAdultUsers = users.filter(\n  (user) => user.active && user.age >= 18\n);` },
+          code: `// Hard to read\nconst d = u.filter((x) => x.a && x.e > 17);\n\n// Clear\nconst activeAdultUsers = users.filter(\n  (user) => user.active && user.age >= 18\n);`, run: false },
         { h: 'Small functions and no magic numbers', p: [
           'Each function should do one thing and have a name that describes it. If you need the word "and" to explain it, it is probably two functions.',
           'A magic number is an unexplained value in the middle of the code, such as `0.21` or `86400000`. Give it a name with a constant.' ],
@@ -1088,14 +1088,14 @@
         { h: 'Measure first', p: [
           'Don’t optimise blindly: measure where the time goes. `performance.now()` gives a precise timestamp in milliseconds and the Performance tab of the DevTools shows what is slow.',
           'The problem is almost always in a few places: a loop that repeats too much, too many requests or changing the DOM one element at a time.' ],
-          code: `const start = performance.now();\nconst sorted = [...data].sort((a, b) => a.price - b.price);\nconsole.log("Sorting:", (performance.now() - start).toFixed(1), "ms");` },
+          code: `const start = performance.now();\nconst sorted = [...data].sort((a, b) => a.price - b.price);\nconsole.log("Sorting:", (performance.now() - start).toFixed(1), "ms");`, run: false },
         { h: 'Debounce and throttle', p: [
           'Debounce waits until an action stops repeating for a while before running the function: ideal for searching while the user types.',
           'Throttle runs the function at most once every so often, even if the event fires hundreds of times: ideal for `scroll` or `resize`.' ],
-          code: `function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nfunction throttle(fn, ms) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) {\n      last = now;\n      fn(...args);\n    }\n  };\n}\n\nwindow.addEventListener("scroll", throttle(() => console.log(scrollY), 100));` },
+          code: `function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n\nfunction throttle(fn, ms) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) {\n      last = now;\n      fn(...args);\n    }\n  };\n}\n\nwindow.addEventListener("scroll", throttle(() => console.log(scrollY), 100));`, run: false },
         { h: 'Real example: a search box that does not flood the API', real: true, p: [
           'Without care, searching for "javascript" letter by letter makes ten requests. With debounce it only asks when the user stops, and a cache avoids repeating searches already made.' ],
-          code: `const cache = new Map();\n\nasync function search(text) {\n  if (cache.has(text)) return cache.get(text);\n  const res = await fetch("/api/search?q=" + encodeURIComponent(text));\n  const data = await res.json();\n  cache.set(text, data);\n  return data;\n}\n\nconst input = document.querySelector("#search");\ninput.addEventListener("input", debounce(async () => {\n  const text = input.value.trim();\n  if (text.length < 2) return;\n  const results = await search(text);\n  renderResults(results);\n}, 300));` },
+          code: `const cache = new Map();\n\nasync function search(text) {\n  if (cache.has(text)) return cache.get(text);\n  const res = await fetch("/api/search?q=" + encodeURIComponent(text));\n  const data = await res.json();\n  cache.set(text, data);\n  return data;\n}\n\nconst input = document.querySelector("#search");\ninput.addEventListener("input", debounce(async () => {\n  const text = input.value.trim();\n  if (text.length < 2) return;\n  const results = await search(text);\n  renderResults(results);\n}, 300));`, run: false },
       ],
       x: [
         mc('Which name is clearest for an array of active users?', ['activeUsers', 'arr', 'data2', 'x'], 'A good name says what the variable holds without having to read the rest of the code.'),
@@ -1117,22 +1117,22 @@
         { h: 'The brief', p: [
           'Four weeks later, Kibi’s shop goes properly online: a catalogue that arrives as JSON, a page that shows the products in stock and tests that warn you if something breaks.',
           'We put the last week together with everything before it. Each file is a module with a single job, which makes it easier to understand and to test piece by piece. Node.js and npm take care of installing and running the tests.' ],
-          code: `shop/\n├── package.json         # "type": "module" and vitest\n├── index.html\n├── catalogue.json\n├── src/\n│   ├── product.js       # the Product class\n│   ├── catalogue.js     # loading the catalogue with fetch\n│   └── app.js           # the page\n└── test/\n    └── product.test.js` },
+          code: `shop/\n├── package.json         # "type": "module" and vitest\n├── index.html\n├── catalogue.json\n├── src/\n│   ├── product.js       # the Product class\n│   ├── catalogue.js     # loading the catalogue with fetch\n│   └── app.js           # the page\n└── test/\n    └── product.test.js`, run: false },
         { h: 'Step 1: the Product class', p: [
           'Stock is a private field (`#stock`): only the class itself can change it, and from outside it is read through a getter. `sell()` throws a `RangeError` if there is not enough, instead of leaving the stock negative.',
           '`export` lets other files import the class.' ],
-          code: `// src/product.js\nexport class Product {\n  #stock;\n\n  constructor(name, price, stock = 0) {\n    this.name = name;\n    this.price = price;\n    this.#stock = stock;\n  }\n\n  get stock() {\n    return this.#stock;\n  }\n\n  available(quantity) {\n    return quantity > 0 && quantity <= this.#stock;\n  }\n\n  sell(quantity) {\n    if (!this.available(quantity)) throw new RangeError("Out of stock");\n    this.#stock -= quantity;\n    return Math.round(this.price * quantity * 100) / 100;\n  }\n}` },
+          code: `// src/product.js\nexport class Product {\n  #stock;\n\n  constructor(name, price, stock = 0) {\n    this.name = name;\n    this.price = price;\n    this.#stock = stock;\n  }\n\n  get stock() {\n    return this.#stock;\n  }\n\n  available(quantity) {\n    return quantity > 0 && quantity <= this.#stock;\n  }\n\n  sell(quantity) {\n    if (!this.available(quantity)) throw new RangeError("Out of stock");\n    this.#stock -= quantity;\n    return Math.round(this.price * quantity * 100) / 100;\n  }\n}`, run: false },
         { h: 'Step 2: load the catalogue with fetch', p: [
           'An `async` function requests the JSON with `fetch` and waits for the answer with `await`. If the server answers with an error, `response.ok` is `false` and we throw one ourselves.',
           'Each object in the JSON becomes a `Product` with `map`, so the rest of the code works with objects that know how to sell.' ],
-          code: `// src/catalogue.js\nimport { Product } from "./product.js";\n\nexport async function loadCatalogue(url = "catalogue.json") {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error("HTTP " + response.status);\n  const data = await response.json();\n  return data.map((d) => new Product(d.name, d.price, d.stock));\n}` },
+          code: `// src/catalogue.js\nimport { Product } from "./product.js";\n\nexport async function loadCatalogue(url = "catalogue.json") {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error("HTTP " + response.status);\n  const data = await response.json();\n  return data.map((d) => new Product(d.name, d.price, d.stock));\n}`, run: false },
         { h: 'Step 3: the page', p: [
           'A generator (`function*`) hands over only the products in stock, one at a time, without building an intermediate array. `for...of` goes through it like any other iterable.',
           'In a module you can use `await` outside a function: the page waits for the catalogue and then draws the list.' ],
-          code: `// src/app.js\nimport { loadCatalogue } from "./catalogue.js";\n\nfunction* inStock(catalogue) {\n  for (const p of catalogue) if (p.stock > 0) yield p;\n}\n\nconst list = document.querySelector("#products");\nfor (const p of inStock(await loadCatalogue())) {\n  const li = document.createElement("li");\n  li.textContent = \`\${p.name} · \${p.price.toFixed(2)} €\`;\n  list.append(li);\n}` },
+          code: `// src/app.js\nimport { loadCatalogue } from "./catalogue.js";\n\nfunction* inStock(catalogue) {\n  for (const p of catalogue) if (p.stock > 0) yield p;\n}\n\nconst list = document.querySelector("#products");\nfor (const p of inStock(await loadCatalogue())) {\n  const li = document.createElement("li");\n  li.textContent = \`\${p.name} · \${p.price.toFixed(2)} €\`;\n  list.append(li);\n}`, run: false },
         { h: 'Real example: test the shop before opening it', real: true, p: [
           'With `npm install -D vitest` and `npx vitest`, Node.js runs the tests in a second every time you change something. The first checks that selling reduces the stock; the second, that you cannot sell more than there is.' ],
-          code: `// test/product.test.js\nimport { describe, test, expect } from "vitest";\nimport { Product } from "../src/product.js";\n\ndescribe("Product", () => {\n  test("sells and reduces the stock", () => {\n    const seeds = new Product("Seeds", 4.5, 10);\n    expect(seeds.sell(3)).toBe(13.5);\n    expect(seeds.stock).toBe(7);\n  });\n\n  test("does not sell more than there is", () => {\n    expect(() => new Product("Hay", 7.25, 2).sell(3)).toThrow(RangeError);\n  });\n});` },
+          code: `// test/product.test.js\nimport { describe, test, expect } from "vitest";\nimport { Product } from "../src/product.js";\n\ndescribe("Product", () => {\n  test("sells and reduces the stock", () => {\n    const seeds = new Product("Seeds", 4.5, 10);\n    expect(seeds.sell(3)).toBe(13.5);\n    expect(seeds.stock).toBe(7);\n  });\n\n  test("does not sell more than there is", () => {\n    expect(() => new Product("Hay", 7.25, 2).sell(3)).toThrow(RangeError);\n  });\n});`, run: false },
         { h: 'Where to go next', p: [
           'You have gone from `console.log("Hello, world")` to a web application with classes, asynchronous data, modules and tests. It is the same structure many professional projects use, just smaller.',
           'Next steps: put the project in Git, add ESLint and Prettier, build the API that serves `catalogue.json` with Express and publish the page on a hosting service. Pick a problem of your own and solve it with what you know: it is the fastest way to keep learning.' ] },
