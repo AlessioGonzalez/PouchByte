@@ -17,7 +17,7 @@ function applyColorScheme() {
   de.dataset.code = codeThemeOpen(S.codeTheme) ? S.codeTheme : 'ink';
   try { localStorage.setItem('nibble.theme', th); localStorage.setItem('nibble.font', fs); localStorage.setItem('nibble.motion', S.motion === 'reduce' ? 'reduce' : ''); } catch (e) { /* */ }
   const dark = th === 'dark' || (th === 'auto' && darkMQ && darkMQ.matches);
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = dark ? '#0F1014' : '#F4F2EC';
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = dark ? '#0B0B0D' : '#F6F6F4'; // los fondos --bg del bloque Nibble 5 de app.css
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => applyColorScheme());
 function applyTheme() {

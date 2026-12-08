@@ -273,7 +273,9 @@ async function boot() {
   S = Store.state;
   // Vuelta de Google o de un enlace de correo: muestra el error si lo hay y quita los datos de la URL.
   const back = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.slice(1));
-  if (back.get('error_description')) authMsg = `<p class="msg err">${esc(t('auth.err.generic', { m: back.get('error_description') }))}</p>`;
+  // Solo el código de error (letras y _): el texto libre de la URL lo puede escribir cualquiera en un enlace.
+  const ec = back.get('error_code') || '';
+  if (back.get('error_description')) authMsg = `<p class="msg err">${esc(t('auth.err.generic', { m: /^[a-z_]{1,40}$/.test(ec) ? ec : 'error' }))}</p>`;
   if (/(access_token|refresh_token|error_description|code)=/.test(location.hash + location.search)) history.replaceState(null, '', location.pathname);
   if (location.hash === '#inicio' || (!seenLanding() && !Store.user && !S.stats.lessons)) { await useLocale(S.locale || loc); showLanding(); return; }
   if (r.needsAuth) { await useLocale(Store.state.locale || loc); showAuth(); return; }

@@ -61,7 +61,7 @@ jobs:
       # Pruebas de interfaz con Playwright (10 recorridos a 375 y 1280 px; los marcados @motores también en Firefox y WebKit), antes de poner la configuración
       # de Supabase: la app se prueba en modo local.
       - name: Instalar Playwright
-        run: npm ci && npx playwright install --with-deps chromium firefox webkit
+        run: npm ci --ignore-scripts && npx playwright install --with-deps chromium firefox webkit
 
       # ESLint: errores comunes y nombres sin definir, también entre los módulos de la interfaz (eslint.config.mjs).
       - name: Revisar el código
