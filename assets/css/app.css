@@ -26,6 +26,7 @@
   --top-h:64px;
   /* Bloques de código: tema "tinta" (los demás temas se eligen en el perfil, data-code). */
   --code-bg:#15171D; --code-fg:#E6E8EE; --code-ln:#646B80; --code-border:#15171D; --code-chrome:rgba(255,255,255,.07);
+  --code-dim:color-mix(in srgb, var(--code-fg) 68%, var(--code-bg)); /* etiquetas legibles sobre el código (los números de línea siguen en --code-ln) */
   --hl-kw:#FF8FB1; --hl-st:#A8E39A; --hl-nu:#FFC56E; --hl-cm:#80879A; --hl-fn:#82C4FF; --hl-ty:#D7B4FF; --hl-pp:#FFA06E;
   --phosphor:#7CF2B0; --code-err:#FF8F8F;
 }
@@ -451,7 +452,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .field label,.flabel{font-weight:600;font-size:.875rem}
 .field input,.field textarea{border:1px solid var(--line-2);border-radius:10px;padding:12px 14px;background:var(--surface);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;min-height:46px}
 .field textarea{font:400 1rem/1.5 var(--f-ui);resize:vertical;min-height:140px}
-.field input:focus,.field textarea:focus{border-color:var(--lang);box-shadow:0 0 0 3px color-mix(in srgb, var(--lang) 20%, transparent)}
+.field input:focus,.field textarea:focus{border-color:var(--lang-text);box-shadow:0 0 0 3px color-mix(in srgb, var(--lang) 20%, transparent)}
 .field .count{align-self:flex-end;font:500 .75rem var(--f-mono);color:var(--muted)}
 .sugkinds{border:0;background:none;padding:0;gap:8px}
 .sugkinds button{border:1px solid var(--line-2);border-radius:99px;background:var(--surface)}
@@ -523,7 +524,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .palette li small{margin-left:auto;font:500 .75rem var(--f-mono);color:var(--muted);white-space:nowrap}
 .palette .empty{padding:20px;text-align:center;color:var(--muted)}
 .palette .grp{font:500 .75rem var(--f-mono);color:var(--muted);padding:10px 12px 6px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;font-size:.9375rem;animation:toastIn .3s var(--ease);max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;font-size:.9375rem;animation:toastIn .3s var(--ease);width:max-content;max-width:calc(100vw - 32px)}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
 
 /* ---------- Acceso ---------- */
@@ -580,7 +581,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .ex-kind.write{background:var(--code-bg);color:var(--phosphor);border:1px solid var(--code-border)}
 .ex-head{display:flex;align-items:center;gap:14px}
 .ex-q{font-size:clamp(1.25rem,3.2vw,1.625rem);font-weight:650;letter-spacing:-.02em}
-.term{display:flex;align-items:center;gap:10px;background:var(--code-bg);border:1px solid var(--code-border);border-radius:var(--r);padding:14px 16px;font:450 .9375rem var(--f-mono);color:var(--code-ln);cursor:text;transition:border-color .15s,box-shadow .15s}
+.term{display:flex;align-items:center;gap:10px;background:var(--code-bg);border:1px solid var(--code-border);border-radius:var(--r);padding:14px 16px;font:450 .9375rem var(--f-mono);color:var(--code-dim);cursor:text;transition:border-color .15s,box-shadow .15s}
 .term:focus-within{border-color:var(--phosphor);box-shadow:0 0 0 3px color-mix(in srgb, var(--phosphor) 22%, transparent)}
 .term .pr{flex:none;white-space:nowrap}
 .line-in{flex:1;min-width:0;font:inherit;color:var(--phosphor);background:none;border:0;outline:none;caret-color:var(--phosphor)}
@@ -686,12 +687,12 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .lcode-top{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--code-chrome)}
 .lcode-top i{width:10px;height:10px;border-radius:50%;background:var(--code-ln)}
 .lcode-top i:first-child{background:var(--c);transition:background .5s}
-.lcode-top span{margin-left:8px;font:500 .75rem var(--f-mono);color:var(--code-ln)}
+.lcode-top span{margin-left:8px;font:500 .75rem var(--f-mono);color:var(--code-dim)}
 .lcode .code{background:none;border:0;min-height:86px;padding-top:12px;border-radius:0;font-size:.8125rem;overflow:hidden}
 .lcode .code .line{white-space:pre-wrap;overflow-wrap:anywhere}
 .tcaret{display:inline-block;width:2px;height:1.1em;vertical-align:-3px;background:var(--phosphor);margin-left:1px;animation:caretBlink 1s steps(1) infinite}
 @keyframes caretBlink{50%{opacity:0}}
-.lout{display:flex;align-items:center;gap:10px;margin:0 16px;padding:10px 12px;border-radius:10px;background:var(--code-chrome);font:450 .875rem var(--f-mono);color:var(--code-ln);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
+.lout{display:flex;align-items:center;gap:10px;margin:0 16px;padding:10px 12px;border-radius:10px;background:var(--code-chrome);font:450 .875rem var(--f-mono);color:var(--code-dim);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
 .lout.show{opacity:1;transform:none}
 .lout code{color:var(--phosphor);flex:1;background:none;border:0;padding:0}
 .lout svg{color:var(--phosphor);width:18px;height:18px}
@@ -754,6 +755,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .lfinal > *{position:relative}
 .lfinal h2{margin-inline:auto}
 .lfoot{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;color:var(--muted);font-size:.8125rem;padding-top:48px}
+.lfoot a{display:inline-block;padding:5px 4px}
 /* Las secciones de la portada no se animan al bajar: solo entra la cabecera al cargar. */
 
 /* ---------- Pantallas ---------- */
@@ -863,7 +865,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .tryin textarea{width:100%;padding:12px 14px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--line);font:450 .9375rem/1.6 var(--f-mono);color:var(--ink);resize:vertical}
 .trylocal{margin-top:8px;font-size:.8125rem}
 .editor{min-height:220px;border-radius:var(--r);border:1px solid var(--code-border);background:var(--code-bg);overflow:hidden}
-.editor-msg{padding:16px;color:var(--code-ln);font:450 .875rem var(--f-mono)}
+.editor-msg{padding:16px;color:var(--code-dim);font:450 .875rem var(--f-mono)}
 .editor .cm-editor{min-height:220px;background:var(--code-bg);color:var(--code-fg);font:450 .9375rem/1.65 var(--f-mono)}
 .editor .cm-editor.cm-focused{outline:2px solid var(--focus);outline-offset:-2px}
 .editor .cm-scroller{font-family:var(--f-mono);line-height:1.65}
@@ -1080,7 +1082,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .offpill svg{width:16px;height:16px}
 .chk{display:flex;align-items:center;gap:8px;font-size:.8125rem;color:var(--muted);margin-top:6px}
 .updbar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;
-  padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+  padding:10px 12px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)}
 @media (max-width:1440px){.offpill .lbl{display:none}.offpill{padding:6px}}
 
 /* Menos ruido: panel "Hoy", tareas en filas, niveles bloqueados en una línea y pestañas del armario */
@@ -1154,7 +1156,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
    pestañas a todo el ancho. Va al final para mandar sobre las reglas anteriores.
    ====================================================================== */
 :root{
-  --bg:#F6F6F4; --surface:#FFFFFF; --surface-2:#FAFAF8; --sunk:#EEEEEB; --ink:#111214; --ink-2:#3A3C41; --muted:#6A6D74;
+  --bg:#F6F6F4; --surface:#FFFFFF; --surface-2:#FAFAF8; --sunk:#EEEEEB; --ink:#111214; --ink-2:#3A3C41; --muted:#65686F;
   --line:#E6E6E2; --line-2:#D4D4CF;
   --card-border:transparent; --shadow-card:0 1px 2px rgba(17,18,20,.05),0 2px 8px -2px rgba(17,18,20,.06);
   --shadow-sm:0 1px 2px rgba(17,18,20,.06);
@@ -1219,7 +1221,7 @@ h2{font-weight:650;letter-spacing:-.02em}
 /* Cabecera del mapa: un bloque del color del curso con el registro de 8 bits */
 .hero{background:var(--lang-btn);color:var(--lang-ink);border:0;box-shadow:0 2px 0 var(--lang-dark),0 12px 32px -16px color-mix(in srgb, var(--lang) 70%, transparent)}
 .hero h1{color:var(--lang-ink)}
-.hero .eyebrow,.hero .lead,.hero .row small{color:color-mix(in srgb, var(--lang-ink) 92%, transparent)}
+.hero .eyebrow,.hero .lead,.hero .row small{color:var(--lang-ink)}
 .hero .btn.primary{background:var(--lang-ink);color:color-mix(in srgb, var(--lang) 50%, var(--lang-dark));box-shadow:0 3px 0 color-mix(in srgb, var(--lang-ink) 55%, var(--lang-dark))}
 .hero .btn.primary:active:not(:disabled){box-shadow:none}
 .hero .meter.course{background:color-mix(in srgb, var(--lang-ink) 22%, transparent)}
@@ -1411,3 +1413,6 @@ h2{font-weight:650;letter-spacing:-.02em}
 /* Piezas del día de la tienda: las 6 en una fila en escritorio (antes, 5 y una suelta). */
 .wgrid.daily{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:980px){.wgrid.daily{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Pantallas táctiles: el bloque "Nibble 5" bajó .btn.small a 36px y .stat a 38px y anulaba la regla de pointer:coarse
+   de más arriba. Se repite aquí, al final, para que los botones pequeños vuelvan a tener 44px de zona táctil. */
+@media (pointer:coarse){ .btn.small{min-height:44px} .stat{min-height:44px} }
