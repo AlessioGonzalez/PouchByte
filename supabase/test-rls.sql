@@ -313,6 +313,7 @@ begin
     || (select points from public.league_standings() where name = 'Dani');
   assert (select rank from public.league_standings() where name = 'Dani') = 1, 'league_standings: D debería ir primero';
   -- Amigos: A añade a B con su código; los dos se ven, C no ve a nadie.
+  assert char_length(current_setting('nibble.code_b')) = 16, 'player_ensure: el código de amigo no tiene 16 caracteres';
   assert public.friend_add(current_setting('nibble.code_b')) = 'Bea', 'friend_add: no devuelve el nombre del amigo';
   assert (select count(*) from public.friend_list()) = 1, 'friend_list: A debería tener 1 amigo';
   begin

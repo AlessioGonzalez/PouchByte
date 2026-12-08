@@ -109,6 +109,9 @@ create unique index if not exists level_results_client_id on public.level_result
 -- Identificador estable del día (assets/js/order.js), además de su número: si el temario se reordena,
 -- el historial sigue diciendo qué tema se practicó. Las filas antiguas lo tienen vacío.
 alter table public.level_results add column if not exists day_id text check (day_id ~ '^[a-z]+(-[a-z]+)*$');
+-- Tope de largo: el más largo del temario tiene unos 22 caracteres; sin tope, cada fila podría ocupar cientos de KB.
+alter table public.level_results drop constraint if exists level_results_day_id_len;
+alter table public.level_results add constraint level_results_day_id_len check (char_length(day_id) <= 64);
 
 alter table public.level_results enable row level security;
 
@@ -393,9 +396,15 @@ create table if not exists public.players (
   name        text not null check (name ~ '^[A-Za-z0-9ÁÉÍÓÚÜÑÇÀÈÌÒÙáéíóúüñçàèìòù_-]{3,20}$'),
   public      boolean not null default false,
   tier        smallint not null default 0 check (tier between 0 and 5),
-  invite_code text not null unique check (invite_code ~ '^[A-Z0-9]{8}$'),
+  invite_code text not null unique check (invite_code ~ '^[A-Z0-9]{8,16}$'),
   created_at  timestamptz not null default now()
 );
+-- Códigos de amigo de 16 caracteres al azar (los de 8 se podían adivinar probando): en bases ya creadas se
+-- cambia el check y se renuevan una sola vez los códigos antiguos de 8.
+alter table public.players drop constraint if exists players_invite_code_check;
+alter table public.players add constraint players_invite_code_check check (invite_code ~ '^[A-Z0-9]{8,16}$');
+update public.players set invite_code = upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16))
+  where char_length(invite_code) = 8;
 create table if not exists public.leagues (
   id         bigint generated always as identity primary key,
   week       date not null,
@@ -512,7 +521,7 @@ declare code text;
 begin
   if exists (select 1 from public.players where user_id = p_user) then return; end if;
   loop
-    code := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+    code := upper(substr(replace(pg_catalog.gen_random_uuid()::text, '-', ''), 1, 16));
     exit when not exists (select 1 from public.players where invite_code = code);
   end loop;
   insert into public.players (user_id, name, invite_code)
@@ -723,7 +732,9 @@ begin
   if uid is null then raise exception 'auth' using errcode = '28000'; end if;
   return query
     select p.invite_code, p.name,
-      coalesce(case when (pr.state->>'lastDay') >= to_char((now() at time zone 'Europe/Madrid')::date - 1, 'YYYY-MM-DD')
+      -- streak lo escribe el propio usuario: si no es un número, 0 (un ::int fallido rompería la lista de todos sus amigos).
+      coalesce(case when pr.state->>'streak' ~ '^\d{1,6}$'
+                     and (pr.state->>'lastDay') >= to_char((now() at time zone 'Europe/Madrid')::date - 1, 'YYYY-MM-DD')
                     then (pr.state->>'streak')::int end, 0),
       p.tier, p.username
     from public.friends f
@@ -832,5 +843,7 @@ do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('nibble-league-close', '15 0 * * 1', 'select public.league_close(public.league_week() - 7)');
+    -- Los reportes se guardan 12 meses como mucho (política de privacidad).
+    perform cron.schedule('nibble-reports-purge', '30 0 * * 1', $c$delete from public.reports where created_at < now() - interval '12 months'$c$);
   end if;
 end $$;

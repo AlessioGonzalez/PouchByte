@@ -21,7 +21,7 @@ function pyWorker() {
 // otro sistema: solo pasan textos, un nombre de error con letras y números enteros. Así nada de ahí llega al HTML sin escapar.
 const cleanRun = r => {
   r = r && typeof r === 'object' ? r : {};
-  const type = r.type == null ? null : /^[A-Za-z_]w{0,59}$/.test(r.type) ? r.type : 'Error';
+  const type = r.type == null ? null : /^[A-Za-z_]\w{0,59}$/.test(r.type) ? r.type : 'Error';
   return { out: String(r.out ?? ''), err: String(r.err ?? ''), type, line: Number.isInteger(r.line) && r.line > 0 ? r.line : null, cut: r.cut === true,
     remaining: Number.isInteger(r.remaining) ? r.remaining : undefined };
 };

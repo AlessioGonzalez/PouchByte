@@ -8,6 +8,9 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+  # También para cualquier ruta que no existe (Cloudflare devuelve index.html): solo esta web la puede enmarcar.
+  # Se suma a las reglas de abajo y gana la más estricta ('none' en las páginas).
+  Content-Security-Policy: frame-ancestors 'self'
 
 # Las páginas no se pueden meter en un marco de ninguna web (frame-ancestors: la meta CSP no puede ponerlo;
 # X-Frame-Options para navegadores antiguos). sandbox.html solo dentro de la propia web: la app lo abre en un iframe.

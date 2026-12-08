@@ -80,7 +80,7 @@ document.addEventListener('click', async e => {
     case 'fr-add': {
       const raw = ($('#frCode') || {}).value.trim(), u = raw.replace(/^@/, '').toLowerCase();
       const ask = async () => { const r = await Store.rpc('friend_request', { p_username: u }); toast(t(r === 'friends' ? 'fr.nowFriends' : 'fr.sent', { u })); };
-      if (!raw.startsWith('@') && /^[A-Za-z0-9]{8}$/.test(raw)) {
+      if (!raw.startsWith('@') && /^[A-Za-z0-9]{8,16}$/.test(raw)) {
         lgAct(async () => {
           try { toast(t('fr.added', { n: await Store.rpc('friend_add', { p_code: raw.toUpperCase() }) })); }
           catch (err) { if (err.message !== 'code') throw err; await ask(); }
