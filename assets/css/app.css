@@ -998,7 +998,7 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 /* Kibi en las estadísticas del perfil */
 .fb-lbl{font-weight:600;margin-top:2px}
 
-/* ---------- Taller de Kibi ---------- */
+/* ---------- Proyectos de Kibi ---------- */
 :root{ --shop-wall:color-mix(in srgb, var(--kibi) 10%, var(--surface)); --shop-floor:color-mix(in srgb, var(--kibi) 32%, var(--surface-2)) }
 .shop{display:block;width:100%;height:auto}
 .shop .pc{transition:opacity .5s var(--ease),filter .5s}
@@ -1006,22 +1006,48 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .shopwrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--kibi-line);background:var(--shop-wall)}
 .shop-kibi{position:absolute;left:41%;bottom:2%;width:20%}
 .shop-kibi .kibi{width:100%;height:auto}
-.shop-count{text-align:center;margin-top:-12px}
-.wspage .wshead{display:flex;flex-direction:column;gap:8px}
-.wsweek{display:flex;flex-direction:column;gap:12px}
-.wsweek.locked .wsproj{opacity:.6}
-.wsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.wspage .wshead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wshead h1{margin:6px 0}
+.wshead .kibi-poke{flex:none}
+.wsfilters{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.wsfilters button{appearance:none;border:1px solid var(--line);background:var(--surface);padding:9px 13px;border-radius:12px;color:var(--ink);font-size:.875rem;font-weight:650}
+.wsfilters button:hover{background:var(--surface-2);color:var(--ink)}
+.wsfilters button[aria-pressed=true]{color:var(--kibi-text);background:var(--kibi-soft);border-color:var(--kibi-line)}
+.wsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wsmeta,.wsproj .steps{font:500 .78rem/1.45 var(--f-mono);color:var(--muted);align-items:center}
+.wsmeta svg{width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.wsproj .steps i{width:16px;height:7px}
+.wsproj .steps i:last-child{margin-right:4px}
+.wsproj .wsp-top{flex:1}
+.wsproj .wsp-top h2{font-size:1.07rem;line-height:1.25;margin-bottom:5px}
+.wsproj.locked{background:var(--surface-2)}
+.wsicon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:var(--kibi-soft);color:var(--kibi-text)}
+.wsicon svg{width:23px;height:23px}
+.wsproj.locked .wsicon{background:var(--surface);color:var(--muted)}
+.ws-shop{display:grid;grid-template-columns:minmax(180px,40%) 1fr;align-items:center;gap:24px}
+.ws-shop p{color:var(--muted);margin:8px 0}
+.ws-shop b{font-size:.875rem;color:var(--kibi-text)}
+@media(max-width:680px){
+  .wsgrid,.ws-shop{grid-template-columns:1fr}
+  .wshead .kibi-poke .kibi{width:60px;height:auto}
+  .wspage .wshead{align-items:flex-start;gap:4px}
+  .wshead .lead{font-size:.925rem}
+  .wsfilters button{padding:8px 10px;min-height:44px}
+  .ws-shop{gap:12px}
+}
+
 .wsproj{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface)}
 .wsproj.done{border-color:color-mix(in srgb, var(--ok) 45%, var(--line))}
 .wsp-top{display:flex;gap:12px;align-items:flex-start}
-.wsp-top b{display:block;margin-bottom:3px}
 .wsp-top p{font-size:.875rem;color:var(--muted)}
 .pieceic{width:44px;height:44px;flex:none;padding:4px;border-radius:12px;background:var(--shop-wall)}
 .wsp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .steps{display:inline-flex;gap:5px}
 .steps i{width:10px;height:10px;border-radius:3px;border:1.5px solid var(--line-2)}
 .steps i.on{background:var(--ok);border-color:var(--ok)}
-.lockic svg{width:18px;height:18px;color:var(--muted)}
+.ws-piece > svg:not(.pieceic){width:24px;height:24px;flex:none;color:var(--ok-ink)}
+.wsp-foot{flex-wrap:wrap}
+.wspage .btn svg{width:16px;height:16px}
 .wsbanner{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:var(--r-lg);border:1px solid var(--kibi-line);background:var(--kibi-soft);color:var(--ink);text-align:left}
 .wsbanner span{flex:1;font-size:.9375rem}
 .wsbanner b{color:var(--kibi-text);white-space:nowrap}

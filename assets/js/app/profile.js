@@ -70,7 +70,7 @@ async function downloadCourse() {
   const py = S.course === 'python' && !!($('#dlPy') || {}).checked, k = S.course + ':' + S.locale;
   dlBusy = 'busy'; render();
   try {
-    const own = [`content/${S.course}/${S.locale}.js?v=${VERSION}`, ...['code-1', 'code-2', 'text'].map(f => `content/workshop/${f}.js?v=${VERSION}`)];
+    const own = [`content/${S.course}/${S.locale}.js?v=${VERSION}`, ...['code-1', 'code-2', 'text', 'projects'].map(f => `content/workshop/${f}.js?v=${VERSION}`)];
     await (await caches.open('nibble-' + VERSION)).addAll(own);
     await (await caches.open('nibble-vendor')).addAll([CM_SRC, ...(py ? PY_FILES : [])]);
     const all = dlDone(); all[k] = { v: VERSION, py: py ? 1 : 0 };

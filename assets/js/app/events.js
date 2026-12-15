@@ -12,6 +12,7 @@ document.addEventListener('click', async e => {
     return;
   }
   const d = b.dataset;
+  if (d.go === 'taller' && !route.ws) { wsDay = Number(d.wsday || 0); wsFilter = 'all'; }
   if (d.go !== undefined) { closeModal(); go(d.go); return; }
   if (d.course) {
     if (WIP.has(d.course) && !d.wipok && d.course !== S.course) { menuOpen = false; wipModal(d.course, !!d.open); return; }
@@ -113,6 +114,7 @@ document.addEventListener('click', async e => {
     }
     case 'poke': pokeAt(b); break;
     case 'wip-poke': { const k = b.querySelector('.kibi'); if (k) bounce(k); sfx('ok'); b.dataset.n = (+b.dataset.n || 0) + 1; if (+b.dataset.n >= 3) eggUnlock('egg_wip'); break; }
+    case 'ws-filter': filterProjects(d.filter); break;
     case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
     case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl && !isEgg(r[2])); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }
     case 'outfit-random': randomOutfit(); break;
@@ -181,16 +183,16 @@ setInterval(() => {
   if (APP_HOUR < 6 && new Date().getHours() === 6 && S && !S.ach.egg_six && !$('#shell').hidden) eggUnlock('egg_six');
 }, 1000);
 
-// La tienda del Mac puede haber cambiado mientras esta pestaña estaba abierta.
-function syncWardrobe() {
+// Actualiza el armario y los proyectos sin interrumpir una lección ni el editor.
+function syncCollection() {
   if (!Store.user || !Store.client || Store.desktop || !navigator.onLine || document.hidden ||
-      $('#shell').hidden || route?.v !== 'kibi' || !$('#modal').hidden || L) return;
+      $('#shell').hidden || !['kibi', 'workshop'].includes(route?.v) || !$('#modal').hidden || L || cm) return;
   Store.pull('refresh').catch(() => Store.setSync('err'));
 }
-window.addEventListener('focus', syncWardrobe);
-window.addEventListener('hashchange', syncWardrobe);
-document.addEventListener('visibilitychange', syncWardrobe);
-setInterval(syncWardrobe, 60000);
+window.addEventListener('focus', syncCollection);
+window.addEventListener('hashchange', syncCollection);
+document.addEventListener('visibilitychange', syncCollection);
+setInterval(syncCollection, 60000);
 
 // Pruebas (?e2e=1): lo que la app hace al entrar con cuenta, para lanzarlo con un servidor simulado.
 if (E2E) window.__e2e = { checkUsername, loadAwards };

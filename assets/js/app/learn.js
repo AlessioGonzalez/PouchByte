@@ -45,7 +45,7 @@ function renderDay() {
      <div class="nav2"><button class="iconbtn" data-go="${dayHash(d - 1)}" ${d === 0 ? 'disabled' : ''} aria-label="${t('day.prev')}">${I.left}</button><button class="iconbtn" data-go="${dayHash(d + 1)}" ${d === DAYS - 1 ? 'disabled' : ''} aria-label="${t('day.next')}">${I.right}</button></div></div>
      <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t('lvl.' + phase(d))}</p><h1>${esc(day.t)}</h1><p class="lead">${esc(day.d)}</p>
      <div class="daybyte">${bitsHTML(c, d, curK)}<code class="hex">${hex(byteOf(c, d))}</code><small>${t('bits.aria', { n, m: PER_DAY })}</small></div></header>
-   ${[7, 14, 21, 30].includes(d + 1) ? `<button class="wsbanner" data-go="taller">${I.store}<span>${t('ws.dayBanner')}</span><b>${t('ws.open')}</b></button>` : ''}
+   ${unlocked && wsMilestone(c, d + 1) ? `<button class="wsbanner" data-wsday="${d + 1}" data-go="taller">${I.code}<span>${t('ws.dayBanner')}</span><b>${t('ws.open')}</b></button>` : ''}
    <div class="tabs" role="tablist" data-tab="${tab}">
      <button role="tab" aria-selected="${tab === 'guide'}" class="${tab === 'guide' ? 'on' : ''}" data-go="${dayHash(d, 'guide')}">${I.book}${t('day.guide')}</button>
      <button role="tab" aria-selected="${tab === 'practice'}" class="${tab === 'practice' ? 'on' : ''}" data-go="${dayHash(d, 'practice')}">${I.target}${t('day.practice')}</button></div>`;
@@ -147,7 +147,7 @@ function renderCode() {
       <p class="eyebrow">${t('day.nOf', { d: d + 1 })} · ${t(ex.h ? 'try.btn' : 'code.kind')}</p><h1>${ex.h ? esc(ex.h) : t('code.title')}</h1><p class="lead">${rich(ex.q)}</p></header>`;
   return `<div class="wrap codeview">${head}
     ${ex.input !== undefined ? `<label class="expect tryin"><span>${t('run.input')}</span><textarea id="tryIn" rows="${Math.min(6, Math.max(2, ex.input.split('\n').length))}" spellcheck="false" autocapitalize="off" placeholder="${t('try.inPh')}">${esc(ex.input)}</textarea></label>` : ''}
-    ${ex.tests.length && ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}${ex.tests.length ? `<div class="expect"><span>${t('code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>` : ''}
+    ${ex.input === undefined && ex.tests.length && ex.tests[0].in ? `<div class="expect"><span>${t('run.input')}</span><pre>${esc(ex.tests[0].in.trimEnd())}</pre></div>` : ''}${ex.tests.length ? `<div class="expect"><span>${t(route.ws ? 'ws.example' : 'code.expected')}</span><pre>${esc(ex.tests[0].out)}</pre></div>` : ''}
     ${route.ws ? `<section class="hints" id="hints">${hintsHTML(ex, curLabKey())}</section>` : ''}
     <div class="editor" id="editor"><p class="editor-msg">${t('code.loading')}</p></div>
     <div class="symbar" role="toolbar" aria-label="${t('code.symbols')}">${SYMBOLS.map(s => `<button type="button" data-sym="${esc(s)}" aria-label="${s === '\t' ? t('code.tab') : esc(s)}">${s === '\t' ? '⇥' : esc(s)}</button>`).join('')}</div>
