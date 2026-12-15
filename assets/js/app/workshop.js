@@ -1,29 +1,28 @@
-/* Taller de Kibi: proyectos de varios pasos que construyen su tienda. */
+/* Proyectos de Kibi. Conservamos las rutas y claves del taller para recuperar el progreso. */
 'use strict';
-/* ---------- Taller de Kibi: proyectos de varios pasos (content/workshop/) ----------
-   4 talleres (días 7, 14, 21 y 30) con 3 proyectos de 3 pasos cada uno. Cada paso parte del código del anterior
-   (el del alumno si lo superó, si no la solución). Cada proyecto terminado añade una pieza a la tienda de Kibi. */
 const WS_SEEDS = 5, WS_XP = 15;
 const WSD = () => window.NibbleWorkshop;
-const wsReady = () => !!(WSD() && WSD().text && WSD().text.es && WSD().workshops.length >= 4);
+const wsReady = () => !!(WSD() && WSD().text && WSD().text.es && WSD().projectsReady);
 let wsLoad = null;
 function loadWorkshop() {
   if (wsReady()) return Promise.resolve();
-  return wsLoad || (wsLoad = Promise.all(['code-1', 'code-2', 'text'].map(f => loadScript(`content/workshop/${f}.js?v=${VERSION}`))).catch(e => { wsLoad = null; throw e; }));
+  return wsLoad || (wsLoad = Promise.all(['code-1', 'code-2', 'text'].map(f => loadScript(`content/workshop/${f}.js?v=${VERSION}`))).then(() => loadScript(`content/workshop/projects.js?v=${VERSION}`)).catch(e => { wsLoad = null; throw e; }));
 }
-const wsList = () => WSD().workshops.slice().sort((a, b) => a.day - b.day);
+const wsList = () => WSD().workshops.filter(w => !w.courses || w.courses.includes(S.course)).sort((a, b) => a.day - b.day);
 const wt = (k, v) => { const T = WSD().text, s = (T[S.locale] || T.es)[k] || T.es[k] || k; return v ? s.replace(/\{(\w+)\}/g, (m, x) => (x in v ? v[x] : m)) : s; };
 function wsFind(pid) { for (const w of wsList()) for (const p of w.projects) if (p.id === pid) return { w, p }; return null; }
 const wsKey = (c, pid, s) => `${c}:ws:${pid}` + (s === undefined ? '' : ':' + s);
 const wsOpen = (c, w) => dayUnlocked(c, w.day - 1);
 // Proyectos terminados del curso (sin cargar los datos: basta con el estado).
 const wsDoneCount = c => Object.keys(S.ws || {}).filter(k => k.startsWith(c + ':ws:') && k.split(':').length === 3).length;
-const WS_TOTAL = 12;
+const WS_TOTAL = 20;
+const wsMilestone = (c, day) => [1, 3, 5, 6, 7, 8, 10, 14, 21, 30, ...({ python: [18, 23], javascript: [18, 22], java: [19, 23], cpp: [16, 24] })[c]].includes(day);
+const WS_FIRST = { python: 'name = input()', javascript: 'const name = prompt();', java: 'String name = sc.nextLine();', cpp: 'std::string name;\n    std::getline(std::cin, name);' };
 const WS_START = {
   python: c => `# ${c}\n`,
   javascript: c => `// ${c}\n`,
   java: c => `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // ${c}\n    }\n}\n`,
-  cpp: c => `#include <iostream>\n\nint main() {\n    // ${c}\n    return 0;\n}\n`,
+  cpp: c => `#include <iostream>\n#include <string>\n\nint main() {\n    // ${c}\n    return 0;\n}\n`,
 };
 // Pista 2: la primera línea nueva respecto al paso anterior que no sea estructura ni lectura de datos.
 const BOILER = /^(import |#include|public class|public static void main|Scanner sc|int main\(|return 0;|[{}();]*$|\}?\s*else\s*[:{]?$)/;
@@ -34,10 +33,12 @@ function keyLine(sol, prev) {
   return lines.find(l => !READS.test(l)) || lines[0] || '';
 }
 function wsExercise(pid, s) {
-  const f = wsFind(pid); if (!f || !f.p.steps[s]) return null;
+  const f = wsFind(pid); if (!f || !f.p.steps[s] || (s && !S.ws[wsKey(S.course, pid, s - 1)] && !S.ws[wsKey(S.course, pid, s)])) return null;
   const c = S.course, st = f.p.steps[s], prev = s ? f.p.steps[s - 1].sol[c] : '';
-  const start = s === 0 ? WS_START[c](t('gen.run.start')) : (S.ws[wsKey(c, pid, s - 1)] && P.draft(S, wsKey(c, pid, s - 1))) || prev + '\n';
-  return { q: wt(`s.${pid}.${s}`), start, tests: st.tests, sol: st.sol[c], idea: wt(`s.${pid}.${s}.i`), key: keyLine(st.sol[c], prev), e: '', f, s };
+  const starter = WS_START[c](t('gen.run.start'));
+  const first = pid === 'badge' ? starter.replace(c === 'python' ? '# ' : '// ', WS_FIRST[c] + (c === 'java' || c === 'cpp' ? '\n    // ' : c === 'python' ? '\n# ' : '\n// ')) : starter;
+  const start = s === 0 ? first : (S.ws[wsKey(c, pid, s - 1)] && P.draft(S, wsKey(c, pid, s - 1))) || prev + '\n';
+  return { q: wt(`s.${pid}.${s}`), start, input: st.tests[0].in.trimEnd(), tests: st.tests, sol: st.sol[c], idea: wt(`s.${pid}.${s}.i`), key: keyLine(st.sol[c], prev), e: '', f, s };
 }
 
 // La tienda de Kibi: una pieza por proyecto (Kibi no cambia). [proyecto, caja del icono, dibujo]
@@ -55,14 +56,26 @@ const PIECES = [
   ['offer', '78 44 30 30', '<path transform="translate(92 58) scale(1.5)" d="M0-8l2.4 4.9 5.2.8-3.8 3.7.9 5.3L0 4.2l-4.7 2.5.9-5.3-3.8-3.7 5.2-.8z" fill="#F2C230" stroke="#B8860B" stroke-width=".8"/><text x="92" y="61" font-size="6.5" font-weight="800" text-anchor="middle" fill="#6E4423" font-family="system-ui,sans-serif">3x2</text>'],
   ['clean', '296 126 24 46', '<path d="M301 154h14l-2 16h-10z" fill="#C8323C" stroke="#8E1F27" stroke-width="1.2"/><path d="M308 154c-1-10-8-14-10-22 6 2 9 8 10 14 1-8 6-14 11-16-1 9-6 14-8 24z" fill="#3DBE74" stroke="#1E6E49" stroke-width="1.2" stroke-linejoin="round"/>'],
 ];
+const wsPieceCount = c => PIECES.filter(([id]) => S.ws[wsKey(c, id)]).length;
 function shopSVG(c, cls = '') {
   const on = id => !!S.ws[wsKey(c, id)];
-  return `<svg class="shop ${cls}" viewBox="0 0 320 200" role="img" aria-label="${t('ws.pieces', { n: wsDoneCount(c), m: WS_TOTAL })}">
+  return `<svg class="shop ${cls}" viewBox="0 0 320 200" role="img" aria-label="${t('ws.pieces', { n: wsPieceCount(c), m: PIECES.length })}">
     <rect x="0" y="0" width="320" height="172" rx="14" fill="var(--shop-wall)"/><rect x="0" y="168" width="320" height="32" rx="6" fill="var(--shop-floor)"/>
     ${PIECES.map(([id, , g]) => `<g class="pc ${on(id) ? 'on' : 'off'}">${g}</g>`).join('')}</svg>`;
 }
 const pieceIcon = pid => { const pc = PIECES.find(p => p[0] === pid); return pc ? `<svg class="pieceic" viewBox="${pc[1]}" aria-hidden="true">${pc[2]}</svg>` : ''; };
-const wsCardHTML = c => `<button class="task" data-go="taller"><span class="tico">${I.store}</span><span><b>${t('ws.title')}</b><small>${t('ws.cardDesc', { n: wsDoneCount(c), m: WS_TOTAL })}</small></span>${I.right}</button>`;
+const wsCardHTML = c => `<button class="task" data-go="taller"><span class="tico">${I.code}</span><span><b>${t('ws.title')}</b><small>${t('ws.cardDesc', { n: wsDoneCount(c), m: WS_TOTAL })}</small></span>${I.right}</button>`;
+
+const wsFilters = ['all', 'open', 'active', 'done', 'shop'];
+let wsFilter = 'all', wsDay = 0;
+function filterProjects(filter) {
+  if (!wsFilters.includes(filter)) return;
+  wsFilter = filter;
+  wsDay = 0;
+  render();
+  const button = $(`[data-act="ws-filter"][data-filter="${filter}"]`);
+  if (button) button.focus({ preventScroll: true });
+}
 
 function renderWorkshop() {
   if (!wsReady()) {
@@ -70,24 +83,38 @@ function renderWorkshop() {
     return `<div class="page"><p class="note" id="wsMsg">${t('ws.loading')}</p></div>`;
   }
   const c = S.course, done = wsDoneCount(c);
-  let h = `<div class="page wspage"><header class="wshead"><p class="eyebrow">${META[c].name}</p><h1>${t('ws.title')}</h1><p class="lead">${t('ws.lead')}</p></header>
-    <div class="shopwrap">${shopSVG(c)}<div class="shop-kibi">${pokeKibi(done === WS_TOTAL ? 'happy' : 'idle', 80)}</div></div>
-    <p class="mono note shop-count">${t('ws.pieces', { n: done, m: WS_TOTAL })}</p>
-    ${awards().length ? `<section class="wsshelf"><h2>${t('tr.title')}</h2>${trophyShelf(40)}</section>` : ''}`;
-  wsList().forEach((w, wi) => {
-    const open = wsOpen(c, w);
-    h += `<section class="wsweek ${open ? '' : 'locked'}"><div class="phase-h"><h2>${t('phase.week', { n: wi + 1 })} · ${esc(wt('w.' + w.id))}</h2>
-      <span class="mono">${open ? t('ws.dayN', { d: w.day }) : t('ws.lockedDay', { d: w.day })}</span></div><div class="wsgrid">`;
-    for (const p of w.projects) {
-      const steps = p.steps.map((_, i) => !!S.ws[wsKey(c, p.id, i)]), n = steps.filter(Boolean).length, all = n === steps.length, first = steps.indexOf(false);
-      h += `<article class="wsproj ${all ? 'done' : ''}"><div class="wsp-top">${pieceIcon(p.id)}<div><b>${esc(wt('p.' + p.id))}</b><p>${esc(wt('p.' + p.id + '.d'))}</p></div></div>
-        <div class="wsp-foot"><span class="steps" role="img" aria-label="${t('ws.stepsDone', { n, m: steps.length })}">${steps.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span>
-        ${open ? `<button class="btn small ${all || n ? 'ghost' : 'primary'}" data-go="taller-${p.id}-${all ? 1 : first + 1}">${t(all ? 'ws.again' : n ? 'ws.continue' : 'ws.start')}</button>` : `<span class="lockic">${I.lock}</span>`}</div></article>`;
-    }
-    h += `</div></section>`;
-  });
-  return h + `</div>`;
+  const projects = wsList().flatMap(w => w.projects.map(p => {
+    const steps = p.steps.map((_, i) => !!S.ws[wsKey(c, p.id, i)]);
+    const n = steps.filter(Boolean).length, all = n === steps.length;
+    return { w, p, steps, n, all, open: wsOpen(c, w), shop: !w.courses };
+  }));
+  if (wsDay && !projects.some(item => item.w.day === wsDay)) wsDay = 0;
+  const shown = wsDay ? projects.filter(item => item.w.day === wsDay) : projects.filter(item => ({
+    all: true, open: item.open && !item.all, active: item.n > 0 && !item.all,
+    done: item.all, shop: item.shop,
+  })[wsFilter]);
+  const pieces = wsPieceCount(c);
+  const shop = `<section class="ws-shop"><div class="shopwrap">${shopSVG(c)}<div class="shop-kibi">${pokeKibi(pieces === PIECES.length ? 'happy' : 'idle', 80)}</div></div>
+    <div><h2>${t('ws.shopTitle')}</h2><p>${t('ws.shopDesc')}</p><b class="mono">${t('ws.pieces', { n: pieces, m: PIECES.length })}</b></div></section>`;
+  let h = `<div class="page wspage"><header class="wshead"><div><p class="eyebrow">${META[c].name} · ${t('ws.cardDesc', { n: done, m: WS_TOTAL })}</p>
+    <h1>${t('ws.title')}</h1><p class="lead">${t('ws.lead')}</p></div>${pokeKibi(done === WS_TOTAL ? 'happy' : 'idle', 104)}</header>
+    <div class="wsfilters" role="group" aria-label="${t('ws.title')}">${wsFilters.map(key => `<button type="button" data-act="ws-filter" data-filter="${key}" aria-pressed="${!wsDay && wsFilter === key}">${t('ws.filter.' + key)}</button>`).join('')}</div>
+    ${wsDay ? `<p class="eyebrow">${t('day.n', { d: wsDay })} · ${esc(dayTitle(wsDay - 1))}</p>` : ''}
+    ${wsFilter === 'shop' ? shop : ''}
+    <div class="wsgrid">`;
+  for (const { w, p, steps, n, all, open, shop: isShop } of shown) {
+    const title = esc(wt('p.' + p.id)), action = t(all ? 'ws.again' : n ? 'ws.continue' : 'ws.start');
+    h += `<article class="wsproj${all ? ' done' : ''}${open ? '' : ' locked'}" data-project="${p.id}">
+      <div class="wsmeta">${open ? '' : I.lock}${t(open ? 'ws.dayN' : 'ws.lockedDay', { d: w.day })} · ${esc(wt('w.' + w.id))}</div>
+      <div class="wsp-top">${isShop ? pieceIcon(p.id) : `<span class="wsicon">${I[w.icon]}</span>`}<div><h2>${title}</h2><p>${esc(wt('p.' + p.id + '.d'))}</p></div></div>
+      <div class="wsp-foot"><span class="steps" role="img" aria-label="${t('ws.stepsDone', { n, m: steps.length })}">${steps.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}${n}/${steps.length}</span>
+      ${open ? `<button class="btn small ${all ? 'ghost' : 'primary'}" data-go="taller-${p.id}-${all ? 1 : steps.indexOf(false) + 1}" aria-label="${action} · ${title}">${action}${all ? I.check : I.right}</button>` : `<button class="btn small ghost" data-go="${dayHash(w.day - 1, 'guide')}">${I.book}${t('day.guide')} · ${w.day}</button>`}</div></article>`;
+  }
+  return h + `</div>${!shown.length ? `<p class="note" role="status">${t('ws.empty.' + wsFilter)}</p>` : ''}
+    ${!wsDay && wsFilter === 'all' ? shop : ''}
+    ${awards().length ? `<section class="wsshelf"><h2>${t('tr.title')}</h2>${trophyShelf(40)}</section>` : ''}</div>`;
 }
+
 // Pistas: 1 la idea, 2 la línea clave, 3 la solución (ver la solución hace que el paso no dé XP).
 const hintLv = {};
 function hintsHTML(ex, key) {
@@ -114,9 +141,10 @@ function wsPassed() {
     msg = `<p class="ws-xp">${xp ? `${I.bolt}${t('ws.xp', { n: xp })} · ${I.seed}${t('done.seeds', { n: WS_SEEDS })}` : t('ws.noXp')}</p>`;
     if (f.p.steps.every((_, i) => S.ws[wsKey(c, pid, i)]) && !S.ws[wsKey(c, pid)]) {
       S.ws[wsKey(c, pid)] = Date.now();
+      if (wsFilter === 'open' || wsFilter === 'active') wsFilter = 'done';
       // shortcut: el servidor no puede medir el proyecto entero; 60 s fijos (el bonus solo cuenta una vez por proyecto).
       Store.logResult(Object.assign({ mode: 'proyecto', level: null, xp: 0, seconds: 60 }, base));
-      msg += `<div class="ws-piece">${pieceIcon(pid)}<p>${t('ws.piece')}</p></div>`;
+      msg += `<div class="ws-piece">${pieceIcon(pid) || I.check}<p>${t(f.w.courses ? 'ws.completed' : 'ws.piece')}</p></div>`;
     }
     Store.save(); renderChrome();
   }

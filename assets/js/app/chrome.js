@@ -74,7 +74,7 @@ function navItems() {
     ['map', t('nav.map'), I.map, '#map', 'var(--lang)'],
     ['today', t('nav.today'), I.play, '#' + dayHash(cd), 'var(--ok)'],
     ['courses', t('nav.courses'), I.grid, '#courses', 'var(--gem)'],
-    ['workshop', t('nav.workshop'), I.store, '#taller', 'var(--heart)'],
+    ['workshop', t('nav.workshop'), I.code, '#taller', 'var(--heart)'],
     ['kibi', t('nav.kibi'), I.hanger, '#kibi', 'var(--kibi)'],
     ['league', t('nav.league'), I.trophy, '#liga', 'var(--gold)'],
     ['profile', t('nav.profile'), I.user, '#profile', 'var(--muted)'],

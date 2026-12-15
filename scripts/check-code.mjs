@@ -18,17 +18,23 @@ const has = (cmd, args = ['--version']) => spawnSync(cmd, args, { encoding: 'utf
 
 // Taller
 const ctx = vm.createContext({});
-for (const f of ['code-1.js', 'code-2.js', 'text.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'content/workshop', f), 'utf8'), ctx);
+for (const f of ['code-1.js', 'code-2.js', 'text.js', 'projects.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'content/workshop', f), 'utf8'), ctx);
 const WS = ctx.NibbleWorkshop;
 const programs = [];
 for (const w of WS.workshops) for (const p of w.projects) p.steps.forEach((s, i) => {
   for (const lang of ['python', 'javascript', 'java', 'cpp']) {
+    if (w.courses && !w.courses.includes(lang)) continue;
     if (!s.sol[lang]) errors.push(`taller ${p.id} paso ${i + 1}: falta la solución en ${lang}`);
     else programs.push({ where: `taller ${p.id} paso ${i + 1} (${lang})`, lang, code: s.sol[lang], tests: s.tests });
   }
   for (const loc of ['es', 'en', 'fr', 'it']) for (const k of [`s.${p.id}.${i}`, `s.${p.id}.${i}.i`, `p.${p.id}`, `p.${p.id}.d`, `w.${w.id}`])
     if (!WS.text[loc] || !WS.text[loc][k]) errors.push(`taller: falta el texto ${k} en ${loc}`);
 });
+
+for (const course of ['python', 'javascript', 'java', 'cpp']) {
+  const ids = WS.workshops.filter(w => !w.courses || w.courses.includes(course)).flatMap(w => w.projects.map(p => p.id));
+  if (ids.length !== 20 || new Set(ids).size !== ids.length || ids.some(id => !/^[a-z]+$/.test(id))) errors.push('Catálogo incorrecto en ' + course);
+}
 
 // Programas del editor de cada día (la solución es la misma en los 4 idiomas: se comprueba la versión en español).
 const C = vm.createContext({});

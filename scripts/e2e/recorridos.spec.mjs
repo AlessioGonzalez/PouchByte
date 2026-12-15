@@ -288,13 +288,94 @@ test('11. Java en obras: avisa antes de entrar y Ejecutar lo explica sin llamar 
   expect(calls).toHaveLength(0);
 });
 
+test('Proyectos de Kibi @motores · catálogo, filtros y desbloqueo por curso', async ({ page }) => {
+  await start(page);
+  await page.goto('/?e2e=1#taller');
+  await expect(page.locator('.wsproj')).toHaveCount(20);
+  await expect(page.locator('.wsproj.locked')).toHaveCount(19);
+  await expect(page.locator('[data-project="logs"]')).toHaveCount(1);
+  await expect(page.locator('[data-project="race"]')).toHaveCount(0);
+  await page.locator('[data-filter="shop"]').click();
+  await expect(page.locator('.wsproj')).toHaveCount(12);
+  await page.locator('[data-filter="open"]').click();
+  await expect(page.locator('.wsproj')).toHaveCount(1);
+  await page.locator('[data-go="taller-badge-1"]').click();
+  await expect(page.locator('#tryIn')).toHaveValue('Ada\nB\n10');
+  await page.locator('[data-act="hint"]').click();
+  await expect(page.locator('.hint')).toBeVisible();
+  await page.locator('.crumb').click();
+  await page.locator('[data-filter="active"]').click();
+  await expect(page.locator('.wspage [role="status"]')).toBeVisible();
+  await page.locator('[data-filter="all"]').click();
+  await expect(page.locator('.wsproj')).toHaveCount(20);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+
+test('Proyectos de Kibi · guía, datos propios, progreso y tienda independiente', async ({ page }) => {
+  await start(page);
+  await page.goto('/?e2e=1#day-1-guide');
+  await page.locator('.wsbanner').click();
+  await expect(page.locator('.wsproj')).toHaveCount(1);
+  await page.locator('[data-go="taller-badge-1"]').click();
+  const editor = page.locator('#editor .cm-content');
+  for (let i = 0; i < 3; i++) {
+    await expect(editor).toContainText('name');
+    await editor.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Backspace');
+    const code = await page.evaluate(i => window.NibbleWorkshop.workshops.find(w => w.id === 'badge').projects[0].steps[i].sol.python, i);
+    await page.keyboard.insertText(code);
+    if (!i) {
+      await page.locator('#tryIn').fill('Nora');
+      await page.locator('[data-act="code-run"]').click();
+      await expect(page.locator('.stdout')).toHaveText('Nora', { timeout: 30000 });
+    }
+    await page.locator('[data-act="code-check"]').click();
+    await page.locator('.wsdone [data-go]').click();
+  }
+  await expect(page.locator('.wsproj.done')).toHaveCount(1);
+  await page.reload();
+  await page.locator('[data-filter="done"]').click();
+  await expect(page.locator('.wsproj.done')).toHaveCount(1);
+  await page.locator('[data-filter="shop"]').click();
+  await expect(page.locator('.shop .pc.on')).toHaveCount(0);
+});
+
+test('Proyectos de Kibi · actualiza una pestaña abierta sin interrumpir el editor', async ({ page }) => {
+  await start(page);
+  await page.goto('/?e2e=1#taller');
+  await expect(page.locator('[data-go="taller-badge-1"]')).toBeVisible();
+  await page.evaluate(() => {
+    const store = window.SintaxisStore;
+    store.user = { id: 'test' };
+    store.client = {};
+    store.pull = async mode => {
+      if (mode !== 'refresh') return false;
+      store.state.ws['python:ws:badge:0'] = 1;
+      store.emit('remote');
+      return true;
+    };
+    window.dispatchEvent(new Event('focus'));
+    store.user = null;
+    store.client = null;
+  });
+  await page.locator('[data-go="taller-badge-2"]').click();
+  const editor = page.locator('#editor .cm-content');
+  await expect(editor).toBeVisible();
+  await editor.click();
+  await page.keyboard.insertText('# local');
+  await page.evaluate(() => window.SintaxisStore.emit('remote'));
+  await expect(editor).toContainText('# local');
+});
+
 test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade una pieza a la tienda', async ({ page }) => {
   test.setTimeout(90000);
   await start(page);
   // Progreso hasta el día 7 (abre el primer taller) sin jugar los niveles.
   await page.evaluate(() => { const st = window.SintaxisStore.state; for (let d = 0; d < 6; d++) for (let k = 0; k < 8; k++) st.done['python:' + window.NibbleOrder.python[d] + ':' + k] = true; window.SintaxisStore.save(); });
   await page.goto('/?e2e=1#taller');
-  await expect(page.locator('.wsproj')).toHaveCount(12);
+  await expect(page.locator('.wsproj')).toHaveCount(20);
   await expect(page.locator('.shop .pc.on')).toHaveCount(0);
   await page.locator('[data-go="taller-stock-1"]').click();
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
@@ -303,7 +384,7 @@ test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade 
     await expect(editor).toBeVisible();
     // Cada paso empieza con el código del anterior.
     if (i) await expect(editor).toContainText('bag');
-    await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(await sol(i));
+    await editor.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Backspace'); await page.keyboard.insertText(await sol(i));
     await page.locator('[data-act="code-check"]').click();
     await expect(out.locator('.wsdone')).toBeVisible({ timeout: 60000 });
     await out.locator('.wsdone [data-go]').click();

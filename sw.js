@@ -6,7 +6,7 @@
    - assets/vendor/ (CodeMirror, Pyodide: unos 13 MB) va a otra caché que no se borra al cambiar de versión: sus archivos
      llevan la versión en el nombre y no cambian. Se guardan la primera vez que se piden; después funcionan sin conexión.
    - Todo lo demás (la API de Supabase, inicio de sesión, envíos) va siempre a la red y nunca se guarda. */
-const VERSION = '4.37.0';
+const VERSION = '4.38.0';
 const CACHE = 'nibble-' + VERSION;
 // shortcut: las versiones viejas de assets/vendor/ se quedan en esta caché; si se actualiza Pyodide a menudo, borrar las que no usa la app.
 const VENDOR = 'nibble-vendor';
@@ -25,6 +25,8 @@ self.addEventListener('install', e => {
       const u = new URL(r.url);
       if (u.pathname.includes('/content/')) want.add(u.pathname + '?v=' + VERSION);
     }
+    // Una descarga anterior de la tienda también necesita el nuevo catálogo al actualizar.
+    if ([...want].some(u => u.includes('/content/workshop/'))) want.add('content/workshop/projects.js?v=' + VERSION);
     await Promise.allSettled([...want].map(u => c.add(u)));
   }).then(() => self.skipWaiting()));
 });
