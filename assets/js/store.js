@@ -101,24 +101,48 @@
     },
 
     // Lee la copia de la nube y la combina con la local. Devuelve false si falla.
-    async pull() {
+    async pull(mode = 'login') {
       if (!this.user) return false;
-      this.setSync('busy');
-      const { data, error } = await this.client.from('progress').select('state, revision').eq('user_id', this.user.id).maybeSingle();
-      if (error) { this.setSync('err'); return false; }
-      if (data && data.state) this.use(merge(this.state, data.state));
-      this.rev = (data && data.revision) || 0;
-      this.writeLocal();
-      return true;
+      const user = this.user, state = this.state, revision = this.rev;
+      const refresh = mode === 'refresh';
+      if (refresh && (this._timer || this.sync === 'busy' || this._reading)) return false;
+      if (refresh) this._reading = true;
+      else this.setSync('busy');
+      try {
+        const { data, error } = await this.client.from('progress').select('state, revision').eq('user_id', user.id).maybeSingle();
+        if (this.user !== user || this.state !== state) return false;
+        // Una lectura en segundo plano no puede adelantar un guardado ni pisar un cambio local.
+        if (refresh && (this._timer || this.sync === 'busy' || this.rev !== revision)) return false;
+        if (error) { this.setSync('err'); return false; }
+        if (refresh && (!data || data.revision <= revision)) return false;
+        if (data?.state) {
+          const next = merge(state, data.state);
+          if (mode !== 'login') {
+            next.course = state.course;
+            next.locale = state.locale;
+          }
+          // La interfaz conserva una referencia a este objeto incluso durante un reintento.
+          for (const key of Object.keys(state)) if (!Object.hasOwn(next, key)) delete state[key];
+          Object.assign(state, next);
+        }
+        this.rev = data?.revision || 0;
+        this.writeLocal();
+        if (mode !== 'login') this.emit('remote');
+        return true;
+      } finally {
+        if (refresh) this._reading = false;
+      }
     },
 
     // Guarda con control de versiones (save_progress en schema.sql): si otro dispositivo
     // guardó antes, vuelve a leer, combina y reintenta.
     async push(tries = 0) {
       if (!this.user || !this.client) return;
+      const user = this.user;
       this._timer = null;
       this.setSync('busy');
       let { data, error } = await this.client.rpc('save_progress', { p_state: this.state, p_revision: this.rev || 0 });
+      if (this.user !== user) return;
       if (error && error.code === 'PGRST202') {
         // La base de datos aún no tiene save_progress (schema.sql antiguo): guardado directo.
         ({ error } = await this.client.from('progress').upsert({ user_id: this.user.id, state: this.state }));
@@ -128,8 +152,8 @@
       }
       if (error) { this.setSync('err'); return; }
       if (data === null) {
-        if (tries < 3 && await this.pull()) return this.push(tries + 1);
-        this.setSync('err'); return;
+        if (tries < 3 && await this.pull('conflict')) return this.push(tries + 1);
+        if (this.user === user) this.setSync('err'); return;
       }
       this.rev = data;
       this.setSync('ok');

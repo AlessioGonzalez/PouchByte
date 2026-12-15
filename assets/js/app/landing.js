@@ -267,6 +267,11 @@ async function boot() {
   Store.on(ev => {
     if (ev === 'sync') document.querySelectorAll('[data-sync]').forEach(el => { el.outerHTML = syncHTML(); });
     if (ev === 'recovery') pwModal();
+    if (ev === 'remote' && !$('#shell').hidden && route?.v === 'kibi' && !L && $('#modal').hidden) {
+      const search = document.activeElement === $('#wSearch');
+      render();
+      if (search) $('#wSearch')?.focus({ preventScroll: true });
+    }
     if (ev === 'signedout' && !$('#shell').hidden) { S = Store.state; LG = { st: 'idle' }; showAuth(); }
   });
   const r = await Store.init();

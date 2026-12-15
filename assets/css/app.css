@@ -1416,3 +1416,19 @@ h2{font-weight:650;letter-spacing:-.02em}
 /* Pantallas táctiles: el bloque "Nibble 5" bajó .btn.small a 36px y .stat a 38px y anulaba la regla de pointer:coarse
    de más arriba. Se repite aquí, al final, para que los botones pequeños vuelvan a tener 44px de zona táctil. */
 @media (pointer:coarse){ .btn.small{min-height:44px} .stat{min-height:44px} }
+
+/* Armario de Kibi */
+.wtools,.whead,.wpager{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wtools{margin:16px 0}
+.wtools input,.wtools select{font:inherit;font-size:.9rem;min-height:44px;min-width:0;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 12px}
+.wtools input{flex:1 1 190px}
+.wtools select{flex:0 1 auto;max-width:100%}
+.whead{justify-content:space-between}
+.whead .shopcat,.wpager .note{margin:0}
+.wpager{margin:12px 0;justify-content:flex-end;flex:1}
+.wpager .btn{min-width:42px;min-height:40px}
+.wtile{overflow-wrap:anywhere;min-width:0}
+.wardrobe .wtabs{flex-wrap:wrap}
+#wRiddle{margin-top:16px}
+#wRiddle input{font-size:1rem}
+@media(max-width:520px){.wtools select{flex-grow:1}.wtabs button{flex-grow:1}}
