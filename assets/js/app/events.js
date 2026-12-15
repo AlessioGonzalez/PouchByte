@@ -42,7 +42,9 @@ document.addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(code); toast(t('day.copied')); } catch (err) { toast(t('day.copyFail')); }
     return;
   }
-  if (d.wtab) { wTab = d.wtab; render(); return; }
+  if (d.wtab) { wardrobeTab(d.wtab); render(); document.querySelector('[data-wtab][aria-selected="true"]')?.focus({ preventScroll: true }); return; }
+  if (d.wpage) { refreshWardrobe(+d.wpage); return; }
+  if (d.reveal) { closeModal(); wearOutfit(d.reveal); return; }
   if (d.lgreport) { reportModal(d.lgreport, d.name || ''); return; }
   if (d.frremove) { lgAct(() => Store.rpc('friend_remove', { p_code: d.frremove })); return; }
   if (d.frans) { const ok = d.ok === '1'; lgAct(async () => { await Store.rpc('friend_answer', { p_username: d.frans, p_accept: ok }); toast(t(ok ? 'fr.accepted' : 'fr.rejected')); }); return; }
@@ -104,7 +106,7 @@ document.addEventListener('click', async e => {
     case 'buy': {
       const id = d.id, r = OUTFITS.find(x => x[0] === id);
       if (r && isShop(r) && P.buy(S, id, SHOP_PRICES)) {
-        S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); wTab = r[1]; Store.save(); closeModal(); render();
+        S.outfit = Object.assign({}, wearing(), { [r[1]]: id }); wardrobeTab(r[1], id); Store.save(); closeModal(); render(); focusWardrobeItem(id);
         toast(t('shop.bought', { o: t('outfit.' + id) })); sfx('win');
       }
       break;
@@ -112,7 +114,7 @@ document.addEventListener('click', async e => {
     case 'poke': pokeAt(b); break;
     case 'wip-poke': { const k = b.querySelector('.kibi'); if (k) bounce(k); sfx('ok'); b.dataset.n = (+b.dataset.n || 0) + 1; if (+b.dataset.n >= 3) eggUnlock('egg_wip'); break; }
     case 'hint': { const ex = labEx(), key = curLabKey(); if (!ex) break; hintLv[key] = Math.max(hintLv[key] || 0, S.wsSol[key] ? 3 : 0) + 1; if (hintLv[key] >= 3) { S.wsSol[key] = 1; Store.save(); } $('#hints').innerHTML = hintsHTML(ex, key); break; }
-    case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }
+    case 'poke-land': { const all = {}; SLOTS.forEach(sl => { const o = OUTFITS.filter(r => r[1] === sl && !isEgg(r[2])); all[sl] = Math.random() < .6 ? o[Math.floor(Math.random() * o.length)][0] : null; }); b.innerHTML = kibi('happy', 132, 'float', all); sfx('ok'); break; }
     case 'outfit-random': randomOutfit(); break;
     case 'outfit-clear': S.outfit = {}; Store.save(); render(); break;
     case 'hearts': heartsModal(); break;
@@ -140,6 +142,8 @@ document.addEventListener('submit', e => { if (e.target.id === 'sugForm') { e.pr
 document.addEventListener('input', e => {
   if (e.target.id === 'sugCtx') sug.ctx = e.target.checked;
   if (e.target.id === 'sugMsg') { sug.msg = e.target.value; $('#sugCount').textContent = `${e.target.value.length}/${SUG_MAX}`; } });
+document.addEventListener('input', e => { if (e.target.id === 'wSearch') refreshWardrobe(); });
+document.addEventListener('change', e => { if (e.target.id === 'wFilter') refreshWardrobe(); });
 document.addEventListener('keydown', e => {
   if (/^\d$/.test(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable && !$('#shell').hidden) {
     eggKeys = (eggKeys + e.key).slice(-4); if (eggKeys === '1987') { eggKeys = ''; eggUnlock('egg_87'); }
@@ -176,6 +180,17 @@ setInterval(() => {
   document.querySelectorAll('[data-shoptimer]').forEach(el => { el.textContent = t('shop.rotates', { t: fmtHM(msToMidnight()) }); });
   if (APP_HOUR < 6 && new Date().getHours() === 6 && S && !S.ach.egg_six && !$('#shell').hidden) eggUnlock('egg_six');
 }, 1000);
+
+// La tienda del Mac puede haber cambiado mientras esta pestaña estaba abierta.
+function syncWardrobe() {
+  if (!Store.user || !Store.client || Store.desktop || !navigator.onLine || document.hidden ||
+      $('#shell').hidden || route?.v !== 'kibi' || !$('#modal').hidden || L) return;
+  Store.pull('refresh').catch(() => Store.setSync('err'));
+}
+window.addEventListener('focus', syncWardrobe);
+window.addEventListener('hashchange', syncWardrobe);
+document.addEventListener('visibilitychange', syncWardrobe);
+setInterval(syncWardrobe, 60000);
 
 // Pruebas (?e2e=1): lo que la app hace al entrar con cuenta, para lanzarlo con un servidor simulado.
 if (E2E) window.__e2e = { checkUsername, loadAwards };

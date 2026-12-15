@@ -155,8 +155,9 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
 test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recargar', async ({ page }) => {
   await start(page);
   await page.locator('.kibistrip [data-go="kibi"]').click();
-  // Armario: 104 de logros, niveles, rachas, ligas y secretos; tienda: 6 destacados de hoy y el resto en el catálogo.
-  await expect(page.locator('.wslot .wtile')).toHaveCount(104);
+  // La tienda carga seis destacados y una sola página del catálogo.
+  await expect(page.locator('.cattile')).toHaveCount(24);
+  await expect(page.locator('.wslot .wtile')).toHaveCount(0);
   await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
   // Cartel: el libro (libre) sustituye al cartel </> que Kibi lleva en las patas.
   await page.locator('[data-wtab="sign"]').click();
@@ -170,6 +171,7 @@ test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recarg
   await expect(page.locator('.toast')).toBeVisible();
   await expect(page.locator('[data-outfit="crown"]')).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
+  await page.locator('[data-wtab="head"]').click();
   await expect(page.locator('[data-outfit="cap"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.stage [data-act="poke"]').click();
   await expect(page.locator('.stage .bubble p')).not.toBeEmpty();
@@ -409,7 +411,9 @@ test('17. Tienda de Kibi y reto diario: comprar con semillas, no comprar sin ell
   await expect(page.locator(`.shoptile[data-outfit="${cheap}"]`)).toHaveCount(0);
   await expect(page.locator(`[data-outfit="${cheap}"]`)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.stat.seeds b')).toHaveText('0');
+  const slot = await page.locator('[data-wtab][aria-selected=true]').getAttribute('data-wtab');
   await page.reload();
+  await page.locator(`[data-wtab="${slot}"]`).click();
   await expect(page.locator(`[data-outfit="${cheap}"]`)).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -696,4 +700,58 @@ test('25. Pruébalo: sin botón en los ejemplos que no funcionan en el navegador
   await page.locator('#tryIn').fill('41');
   await page.locator('[data-act="code-run"]').click();
   await expect(page.locator('#outpanel')).toContainText('42', { timeout: 30000 });
+});
+
+test.describe('Colección de Kibi', () => {
+  test.use({ locale: 'es-ES' });
+  test('Kibi 500 · catálogo, pistas y compras persistentes @motores', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await start(page);
+    await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
+    await page.goto('/?e2e=1#kibi');
+    const tab = key => page.locator(`[data-wtab="${key}"]`).click();
+    const tile = id => page.locator(`[data-outfit="${id}"]`);
+    await expect(page.locator('.cattile')).toHaveCount(24);
+    const items = await page.locator('.daily .wtile').evaluateAll(nodes => nodes.map(n => n.dataset.outfit));
+    for (let i = 0; i < 6; i++) {
+      if (i) await page.locator('.whead [data-wpage="1"]').click();
+      items.push(...await page.locator('.cattile').evaluateAll(nodes => nodes.map(n => n.dataset.outfit)));
+    }
+    expect(items.length).toBe(150);
+    expect(new Set(items).size).toBe(150);
+    await page.locator('#wFilter').selectOption('body');
+    await page.locator('#wSearch').fill('ajolote');
+    await expect(page.locator('.wtile')).toHaveCount(1);
+    await tile('kb_hood_axolotl').click();
+    await page.locator('#modal [data-act="buy"]').click();
+    await expect(tile('kb_hood_axolotl')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.stat.seeds b')).toHaveText('40');
+    await tab('secrets');
+    await expect(page.locator('.wslot h2')).toContainText('/50');
+    await page.locator('#wSearch').fill('puntada');
+    await expect(page.locator('.wtile')).toHaveCount(0);
+    await page.locator('#wSearch').fill('');
+    await expect(tile('kb_find_stitch').locator('b')).toHaveText('???');
+    await tile('kb_find_stitch').click();
+    await page.locator('#wRiddle input').fill('sin respuesta');
+    await page.locator('#wRiddle input').press('Enter');
+    await expect(page.locator('#wRiddle [role="status"]')).not.toBeEmpty();
+    await page.locator('#wRiddle input').fill(' KAwS ');
+    await page.locator('#wRiddle button[type=submit]').click();
+    await page.locator('[data-reveal]').click();
+    await expect(tile('kb_find_stitch')).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await tab('face');
+    await page.locator('#wFilter').selectOption('mine');
+    await expect(tile('kb_find_stitch')).toHaveAttribute('aria-pressed', 'true');
+    await tab('body');
+    await expect(tile('kb_hood_axolotl')).toHaveAttribute('aria-pressed', 'true');
+    await tab('shop');
+    await page.locator('#wSearch').fill('ajolote');
+    await expect(page.locator('.wtile')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });

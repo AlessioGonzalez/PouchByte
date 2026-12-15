@@ -11,6 +11,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.window = globalThis;
 await import(pathToFileURL(path.join(ROOT, 'assets/js/kibi.js')));
+await import(pathToFileURL(path.join(ROOT, 'assets/js/kibi-collection.js')));
 await import(pathToFileURL(path.join(ROOT, 'assets/js/i18n.js')));
 for (const l of ['es', 'en', 'fr', 'it']) await import(pathToFileURL(path.join(ROOT, `assets/js/i18n/${l}.js`)));
 const K = globalThis.NibbleKibi, D = globalThis.I18N._dict;
@@ -88,4 +89,90 @@ test('nombres de las 10 ligas y de los textos de trofeos en los 4 idiomas', () =
     for (let i = 0; i < 10; i++) assert.ok(D[l]['lg.tier.' + i], `${l}: falta la liga ${i}`);
     for (const k of ['tr.title', 'tr.none', 'tr.won', 'tr.aria', 'lg.prizes', 'kibi.lockLg', 'kibi.lockedLg']) assert.ok(D[l][k], `${l}: falta ${k}`);
   }
+});
+
+test('500 cosméticos, 150 exclusivos de tienda, 50 secretos y 300 restantes', () => {
+  const shop = K.OUTFITS.filter(r => r[2]?.startsWith('shop:'));
+  const eggs = K.OUTFITS.filter(r => r[2]?.startsWith('egg_'));
+  const added = K.OUTFITS.filter(([k]) => k.startsWith('kb_'));
+  assert.equal(K.OUTFITS.length, 500);
+  assert.equal(shop.length, 150);
+  assert.equal(eggs.length, 50);
+  assert.equal(K.OUTFITS.length - shop.length - eggs.length, 300);
+  assert.equal(added.length, 356);
+  assert.equal(new Set(added.map(([k]) => K.KIT[k])).size, added.length);
+  assert.equal(shop.filter(([k]) => k.startsWith('kb_hood_') && K.HOODS[k]).length, 14);
+  for (const [, , req] of eggs) {
+    for (const lang of Object.keys(D)) assert.ok(D[lang]['clue.' + req], req + ' · ' + lang);
+    if (req.startsWith('egg_kb_')) assert.ok(K.puzzles[req]?.length);
+  }
+  for (const [, , req] of added) assert.match(req, /^(lv:[1-9]\d*|shop:[1-9]\d*|egg_kb_\w+)$/);
+});
+
+test('la unión del progreso mantiene compras antiguas y nuevas y hallazgos sin duplicar el gasto', async () => {
+  await import(pathToFileURL(path.join(ROOT, 'assets/js/order.js')));
+  await import(pathToFileURL(path.join(ROOT, 'assets/js/progress.js')));
+  const P = globalThis.NibbleProgress, web = P.totals(P.upgrade(null));
+  const prices = Object.fromEntries(K.OUTFITS.filter(r => r[2]?.startsWith('shop:')).map(([id, , req]) => [id, Number(req.slice(5))]));
+  P.add(web, 'web', { seeds: 400 });
+  assert.ok(P.buy(web, 'beret', prices, 10));
+  const mac = P.totals(P.upgrade(JSON.parse(JSON.stringify(web))));
+  assert.ok(P.buy(mac, 'kb_hood_axolotl', prices, 20));
+  P.unlock(web, ['egg_kb_stitch'], 30);
+  P.unlock(mac, ['egg_87'], 40);
+  web.savedAt = 30; mac.savedAt = 40;
+  for (const merged of [P.merge(mac, web), P.merge(web, mac)]) {
+    assert.equal(P.balance(merged, prices), 60);
+    assert.equal(merged.shop.beret, 10);
+    assert.equal(merged.shop.kb_hood_axolotl, 20);
+    assert.equal(merged.ach.egg_kb_stitch, 30);
+    assert.equal(merged.ach.egg_87, 40);
+    assert.equal(P.buy(merged, 'kb_find_stitch', prices), false);
+  }
+});
+
+test('web abierta: combina cambios del Mac, reintenta un conflicto y descarta lecturas de otra sesión', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const { readFileSync } = await import('node:fs');
+  const ctx = { localStorage: { getItem() {}, setItem() {} }, addEventListener() {} };
+  ctx.window = ctx;
+  for (const script of ['order', 'progress', 'store']) runInNewContext(readFileSync(path.join(ROOT, 'assets/js/' + script + '.js'), 'utf8'), ctx);
+  const store = ctx.SintaxisStore, local = store.state;
+  const remote = ctx.NibbleProgress.fresh();
+  remote.savedAt = 30; remote.shop.kb_hood_axolotl = 10;
+  remote.outfit = { body: 'kb_hood_axolotl' };
+  let revision = 2, reads = 0, writes = 0;
+  store.user = { id: 'web' }; store.rev = 1;
+  store.client = {
+    from() { return this; }, select() { return this; }, eq() { return this; },
+    async maybeSingle() { reads++; return { data: { state: remote, revision } }; },
+    async rpc(name, args) {
+      assert.equal(name, 'save_progress');
+      writes++;
+      if (args.p_revision !== revision) return { data: null };
+      assert.equal(args.p_state.ach.egg_kb_stitch, 35);
+      assert.equal(args.p_state.shop.beret, 40);
+      return { data: ++revision };
+    },
+  };
+  assert.ok(await store.pull('refresh'));
+  assert.equal(local.outfit.body, 'kb_hood_axolotl');
+  assert.equal(store.rev, 2);
+  assert.equal(writes, 0);
+  remote.savedAt = 35; remote.ach.egg_kb_stitch = 35; revision++;
+  local.savedAt = 40; local.shop.beret = 40;
+  await store.push();
+  assert.equal(store.state, local);
+  assert.equal(local.shop.kb_hood_axolotl, 10);
+  assert.equal(local.ach.egg_kb_stitch, 35);
+  assert.equal(writes, 2);
+  store._timer = 1;
+  assert.equal(await store.pull('refresh'), false);
+  assert.equal(reads, 2);
+  store._timer = null;
+  remote.ach.egg_wip = 55; revision++;
+  const pending = store.pull('refresh');
+  store.user = null;
+  assert.equal(await pending, false);
+  assert.equal(local.ach.egg_wip, undefined);
 });

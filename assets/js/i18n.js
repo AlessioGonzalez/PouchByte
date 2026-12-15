@@ -29,7 +29,7 @@
   }
   g.I18N = {
     locales: LOCALES,
-    add(l, dict) { D[l] = Object.assign(D[l] || {}, dict); },
+    add(l, dict) { D[l] = Object.assign(D[l] || {}, dict, g.NibbleKibi?.collectionLabels?.[l]); },
     load,
     set(l) { cur = D[l] ? l : 'es'; },
     get() { return cur; },

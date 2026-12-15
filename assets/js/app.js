@@ -3,7 +3,7 @@
    que comparten el ámbito global: lo de aquí (estado, utilidades, iconos, contenido y navegación) lo usan todos.
    Nada se ejecuta hasta boot(), al final de app/events.js. */
 'use strict';
-const VERSION = '4.36.0';
+const VERSION = '4.37.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);
@@ -164,7 +164,8 @@ const hasTrophy = n => Object.keys(S.ach).some(k => k.startsWith('lg:') && +k.sp
 const reqMet = r => !r || (lvOf(r) ? (S.stats.lessons || 0) >= lvOf(r) : stOf(r) ? (S.maxStreak || 0) >= stOf(r) : lgtOf(r) >= 0 ? hasTrophy(lgtOf(r)) : !!S.ach[r]);
 const reqText = r => (lvOf(r) ? t('kibi.lockLv', { n: lvOf(r) }) : stOf(r) ? t('kibi.lockSt', { n: stOf(r) }) : lgtOf(r) >= 0 ? t('kibi.lockLg', { l: tierName(lgtOf(r)) }) : isEgg(r) ? t('kibi.secret') : t('ach.' + r));
 const SLOTS = ['head', 'face', 'neck', 'body', 'sign'];
-const outfitOpen = id => { const r = OUTFITS.find(([k]) => k === id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
+const outfitMap = new Map(OUTFITS.map(r => [r[0], r]));
+const outfitOpen = id => { const r = outfitMap.get(id); return !!r && (isShop(r) ? !!S.shop[id] : reqMet(r[2])); };
 // Lo que lleva puesto: solo piezas que existen, en su hueco y ya desbloqueadas (el estado puede venir de otra versión).
 function wearing() {
   const o = (S && S.outfit) || {};
@@ -182,10 +183,10 @@ function wipModal(c, open) {
 }
 
 /* Secretos: guiños al turno de noche. Cada uno desbloquea piezas con requisito 'egg_…'. */
-function eggUnlock(id) {
+function eggUnlock(id, item) {
   if (S.ach[id]) return false;
   P.unlock(S, [id]); Store.save();
-  toast(t('egg.' + id)); sfx('win');
+  toast(id.startsWith('egg_kb_') ? t('closet.found', { o: t('outfit.' + item) }) : t('egg.' + id)); sfx('win');
   if (route.v === 'kibi') render();
   return true;
 }
