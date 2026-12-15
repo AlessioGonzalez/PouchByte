@@ -704,10 +704,17 @@ test('25. Pruébalo: sin botón en los ejemplos que no funcionan en el navegador
 
 test.describe('Colección de Kibi', () => {
   test.use({ locale: 'es-ES' });
-  test('Kibi 500 · catálogo, pistas y compras persistentes @motores', async ({ page }) => {
+  test('Kibi 500 · catálogo, pistas y compras persistentes @motores', async ({ page, browserName }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('console', m => {
+      if (m.type() !== 'error') return;
+      // WebKit avisa de una opción de viewport de Chromium. Firefox cancela tareas al recargar.
+      // Solo se excluyen esos diagnósticos del navegador. Los errores de página se registran siempre.
+      if (browserName === 'webkit' && m.text() === 'Viewport argument key "interactive-widget" not recognized and ignored.') return;
+      if (browserName === 'firefox' && m.text() === '[JavaScript Error: "InvalidStateError: Navigated away from page"]') return;
+      errors.push(m.text());
+    });
     await start(page);
     await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
     await page.goto('/?e2e=1#kibi');
