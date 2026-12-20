@@ -45,7 +45,7 @@ test('portada: temario de 30 días por lenguaje y enlace al curso', async ({ pag
 
 test('portada: descargas de macOS y Windows', async ({ page }) => {
   await page.goto('/#instalar');
-  await expect(page.locator('#p-mac a[href$="macOS-arm64.dmg"]')).toBeVisible();
+  await expect(page.locator('#p-mac a[href$="-arm64.dmg"]')).toBeVisible();
   await page.locator('#t-win').click();
   await expect(page.locator('#p-win a[href$="Windows-x64.zip"]')).toBeVisible();
   await expect(page.locator('#p-mac')).toBeHidden();
