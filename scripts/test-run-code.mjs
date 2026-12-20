@@ -92,7 +92,7 @@ test('errores: compilación, ejecución y tiempo se distinguen; la salida se cor
 });
 
 test('ninguna clave de Judge0 ni service_role en lo que se sirve al navegador', () => {
-  const files = ['index.html', 'sandbox.html', ...fs.readdirSync(path.join(ROOT, 'assets/js'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'assets/js/' + f.split(path.sep).join('/'))];
+  const files = ['index.html', 'curso.html', 'sandbox.html', 'assets/site/site.js', 'assets/site/early.js', ...fs.readdirSync(path.join(ROOT, 'assets/js'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => 'assets/js/' + f.split(path.sep).join('/'))];
   for (const f of files) {
     const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
     // JWT con role service_role (en base64: c2VydmljZV9yb2xl) o clave secreta nueva de Supabase (sb_secret_).

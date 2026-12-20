@@ -282,7 +282,14 @@ async function boot() {
   const ec = back.get('error_code') || '';
   if (back.get('error_description')) authMsg = `<p class="msg err">${esc(t('auth.err.generic', { m: /^[a-z_]{1,40}$/.test(ec) ? ec : 'error' }))}</p>`;
   if (/(access_token|refresh_token|error_description|code)=/.test(location.hash + location.search)) history.replaceState(null, '', location.pathname);
-  if (location.hash === '#inicio' || (!seenLanding() && !Store.user && !S.stats.lessons)) { await useLocale(S.locale || loc); showLanding(); return; }
+  // La presentación vive ahora en la portada (index.html). Desde ella, "Empezar el curso" llega con ?empezar
+  // o ?empezar=python; quien abre curso.html por primera vez también entra directo (su bienvenida antigua solo
+  // queda en curso.html#inicio).
+  const qs = new URLSearchParams(location.search), pick = qs.get('empezar');
+  if (qs.has('empezar')) history.replaceState(null, '', location.pathname + location.hash);
+  if (location.hash === '#inicio') { await useLocale(S.locale || loc); showLanding(); return; }
+  if (!Store.user && !S.stats.lessons && (qs.has('empezar') || !seenLanding())) { await useLocale(S.locale || loc); await leaveLanding('start', pick); return; }
+  if (pick && COURSES.includes(pick) && !r.needsAuth) { S.course = pick; Store.save(); }
   if (r.needsAuth) { await useLocale(Store.state.locale || loc); showAuth(); return; }
   await enterApp();
 }

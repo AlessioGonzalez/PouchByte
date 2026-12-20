@@ -1,5 +1,12 @@
 # PouchByte
 
+**https://pouchbyte.com** tiene dos partes:
+
+- **La portada** (`index.html`): explica qué es PouchByte con un vídeo narrado de 38 s, cómo instalar la app en Mac o Windows, el curso web gratis de 30 días, en qué se diferencian la web y la app, los planes (Gratis y Premium, 14,99 € en compra única, con 7 días de prueba) y los cinco tipos de licencia.
+- **El curso web** (`curso.html`, en `/curso`): 30 días por lenguaje en Python, Java, JavaScript y C++, gratis y sin instalar nada.
+
+La **app de escritorio** (Mac Apple Silicon y Windows x64) es la ampliación del curso web: añade Rust, lleva cada curso hasta el día 120, incluye *Mis proyectos* y lo ejecuta todo en el equipo, también sin conexión. Su código no está en este repositorio; aquí solo se enlazan sus descargas desde [Releases](https://github.com/AlessioGonzalez/PouchByte/releases).
+
 Aprende **Python, Java, JavaScript y C++** byte a byte, con retos de 30 días, rachas, energía, semillas, experiencia y ejercicios cortos. Un *nibble* son 4 bits, uno por cada lenguaje del curso; cada día del reto es un byte y cada uno de sus 8 niveles, un bit.
 
 El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python de Asabeneh. El temario, las lecciones y los ejercicios de PouchByte son propios.
@@ -15,7 +22,7 @@ Ligas semanales y amigos (pantalla Liga): necesitan cuenta. Diez ligas (de Semil
 
 Cuenta y privacidad: antes de empezar, la app pide la edad (mínimo 14 años, sin excepción con permiso de los padres) y confirmar que se ha leído la política de privacidad; solo se guarda esa confirmación y la versión de los textos, nunca la edad. En Perfil > Ajustes se pueden **descargar los datos** (JSON) y **eliminar la cuenta** (escribiendo ELIMINAR). Para que eliminar funcione, publica la Edge Function con `supabase functions deploy delete-account` (usa el secreto `ALLOWED_ORIGINS`, el mismo que run-code); borra el usuario y, en cascada, todas sus filas. Textos legales: `terminos.html`, `privacidad.html`, `aviso-legal.html` (rellena los huecos de nombre, NIF y domicilio) y `condiciones-centros.html`; deben revisarlos un profesional antes de cobrar.
 
-Dominio: la web se publica en **https://pouchbyte.com** (Cloudflare Pages, proyecto `pouchbyte`; así el repositorio puede ser privado). El workflow `pages.yml` sube la web a Cloudflare si existen los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; si no, la publica en GitHub Pages. El dominio se añade en Cloudflare > Workers & Pages > pouchbyte > Custom domains. Tras cambiar de dominio, añade `https://pouchbyte.com` en Supabase (Authentication > URL Configuration: Site URL y Redirect URLs), en Google Cloud (orígenes de JavaScript autorizados) y en el secreto `ALLOWED_ORIGINS` de las Edge Functions. El progreso sin cuenta vive en el navegador de cada origen, así que no pasa solo de la dirección antigua a la nueva; con cuenta se recupera al iniciar sesión.
+Dominio: la web se publica en **https://pouchbyte.com** (Cloudflare Pages, proyecto `pouchbyte`; así el repositorio puede ser privado). El workflow `pages.yml` sube la web a Cloudflare si existen los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; si no, la publica en GitHub Pages. El dominio se añade en Cloudflare > Workers & Pages > pouchbyte > Custom domains. Tras cambiar de dominio, añade `https://pouchbyte.com` en Supabase (Authentication > URL Configuration: Site URL y Redirect URLs), en Google Cloud (orígenes de JavaScript autorizados) y en el secreto `ALLOWED_ORIGINS` de las Edge Functions. Desde la versión 4.39 el curso vive en `/curso`: el inicio de sesión vuelve a `https://pouchbyte.com/curso`, así que esa dirección también tiene que estar en Redirect URLs. El progreso sin cuenta vive en el navegador de cada origen, así que no pasa solo de la dirección antigua a la nueva; con cuenta se recupera al iniciar sesión.
 
 En el curso de Python, los programas del editor se ejecutan en el propio navegador con [Pyodide](https://pyodide.org) dentro de un Web Worker: **Ejecutar** muestra la salida y los errores (explicados en una frase), y **Comprobar** pasa las pruebas del ejercicio. Un programa que tarda más de 5 s se corta sin congelar la página. Pyodide (unos 13 MB) se descarga la primera vez que se pulsa Ejecutar y después funciona sin conexión.
 
@@ -41,7 +48,8 @@ npm install && npx playwright install chromium firefox webkit
 node scripts/check-code.mjs       # soluciones del Taller y del editor contra sus pruebas (Java y C++ si hay javac y g++)
 npm run check:guide               # ejemplos de la guía ("Pruébalo") de Python y JavaScript, como en la app
 npm run lint                      # ESLint: errores comunes y nombres sin definir entre módulos
-npm run e2e                       # 24 recorridos a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
+npm run e2e                       # recorridos del curso y de la portada a 375 y 1280 px; los de JavaScript aislado, también en Firefox y WebKit
+node scripts/build-temario.mjs    # regenera el temario de la portada (assets/site/temario.js); --check solo comprueba
 node scripts/validate.mjs         # contenido de los 4 cursos (y ejecuta las soluciones de los programas de Python y JavaScript)
 node scripts/build-vendor.mjs     # regenera CodeMirror y copia Pyodide a assets/vendor/
 ```

@@ -2,7 +2,15 @@
 
 Web estática (sin compilar) que funciona sin conexión gracias al service worker (`sw.js`). Supabase es opcional: sin `config.js`, todo se guarda en el navegador.
 
-## Scripts de la página, en orden de carga (`index.html`)
+## Dos páginas
+
+- `index.html` es la **portada** (`/`): qué es PouchByte, el vídeo del recorrido, la instalación de la app (Mac y Windows), el curso web de 30 días, las diferencias entre la web y la app, los planes Gratis y Premium y las licencias. Usa solo `assets/site/` (`early.js`, `site.js`, `site.css`, `temario.js`, `img/`, `media/`). La CSP solo permite scripts propios.
+- `curso.html` es el **curso** (`/curso` en Cloudflare). `curso.html?empezar=python` entra directo al curso elegido; `curso.html#inicio` muestra la antigua presentación interna.
+- `assets/site/temario.js` se genera con `node scripts/build-temario.mjs` a partir de `content/*/es.js` (días 1–30). El CI falla si no está al día (`--check`).
+- El service worker sigue en la raíz porque `sandbox.html` lo necesita, pero no guarda la portada: `/`, `/index.html` y `/assets/site/*` siempre van a la red. Sin conexión, una navegación a la portada abre el curso guardado. Al activarse una versión nueva, recarga las pestañas que estaban en la portada.
+- El vídeo `assets/site/media/pouchbyte-recorrido.mp4` (38 s, 1440x900) se monta fuera del repositorio con PouchFrames a partir de grabaciones reales de la web y de la app 8.1, con planos de PouchCine, voz de PouchVoice, palabras de PouchScribe y mezcla de PouchMix.
+
+## Scripts del curso, en orden de carga (`curso.html`)
 
 | Archivo | Qué hace |
 |---|---|
@@ -32,7 +40,7 @@ Web estática (sin compilar) que funciona sin conexión gracias al service worke
 ## Reglas
 
 - Los archivos de `app.js` y `app/` son scripts clásicos que comparten el ámbito global: no se reescribe nada al moverlos, pero un nombre de primer nivel no puede repetirse en dos archivos. Al cargar solo se declaran cosas; nada se ejecuta hasta `boot()`.
-- Un archivo nuevo en `app/` va en `index.html` y en `CORE` de `sw.js`, en el mismo orden. Ningún módulo pasa de 400 líneas.
+- Un archivo nuevo en `app/` va en `curso.html` y en `CORE` de `sw.js`, en el mismo orden. Ningún módulo pasa de 400 líneas.
 - `scripts/test-security.mjs` comprueba todo esto, además de que ningún dato ajeno entra en el HTML sin pasar por `esc()`.
 - Al publicar un cambio de la web, sube `VERSION` en `assets/js/app.js` y en `sw.js` a la vez.
 

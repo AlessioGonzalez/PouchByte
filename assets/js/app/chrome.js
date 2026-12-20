@@ -137,8 +137,11 @@ function todayHTML() {
   return `<section class="card todaycard"><div class="card-h"><h3>${t('today.title')}</h3><span class="mono">${dx}/${S.goal} XP</span></div>
     <span class="meter" role="progressbar" aria-label="${t('goal.title')}" aria-valuemin="0" aria-valuemax="${S.goal}" aria-valuenow="${dx}"><i style="width:${pct}%"></i></span>
     <p class="note">${dx >= S.goal ? t('goal.done') : t('goal.left', { n: S.goal - dx })}</p>
-    <div class="tasks">${dailyCardHTML()}${repasoCardHTML()}${wsCardHTML(S.course)}</div></section>`;
+    <div class="tasks">${dailyCardHTML()}${repasoCardHTML()}${wsCardHTML(S.course)}${appCardHTML()}</div></section>`;
 }
+// El curso web dura 30 días; la app de escritorio lo amplía (Rust, 120 días). En la propia app no se anuncia.
+const IN_DESKTOP = !!window.__TAURI__;
+const appCardHTML = () => (IN_DESKTOP ? '' : `<a class="task appcard" href="index.html#app-o-web"><span class="tico">${I.download}</span><span><b>${t('app.cardTitle')}</b><small>${t('app.cardDesc')}</small></span>${I.right}</a>`);
 const railHTML = () => (WIDE.matches ? todayHTML() : '');
 function renderChrome() {
   $('#brand').innerHTML = `${kibi('idle', 36)}<span class="lbl">PouchByte</span>`;

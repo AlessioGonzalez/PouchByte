@@ -368,7 +368,7 @@ window.I18N.add('en', {
   "goal.today": "Today you have {n} of {m} XP towards your daily goal.",
   "map.go": "Continue",
   "map.dayOf2": "day {d} of 30",
-  "map.allDoneDesc": "All 30 bytes of the course are written. Replay levels to review or start another course.",
+  "map.allDoneDesc": "All 30 bytes of the course are written. Replay levels to review, start another course or keep going to day 120 with the Mac and Windows app.",
   "map.welcome": "Each day is a byte: a guide with real examples and 8 levels, one per bit. The last one is the final challenge: pass it to unlock the next day.",
   "code.kind": "Program",
   "code.title": "Write your program",
@@ -996,4 +996,7 @@ window.I18N.add('en', {
   "lg.tier.9": "Star",
   "outfit.lg_star": "Star suit",
   "un.wait": "You already changed your @username today. You can change it again tomorrow.",
+  "app.cardTitle": "Go further with the app",
+  "app.cardDesc": "Rust and 120 days per language on Mac and Windows.",
+  "app.cardLink": "Continue in the desktop app",
 });

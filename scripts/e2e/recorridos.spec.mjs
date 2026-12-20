@@ -16,11 +16,9 @@ async function passGate(page, age = 20) {
   await expect(page.locator('.gate')).toHaveCount(0);
 }
 
-// Entra desde la portada, salta la bienvenida y deja el mapa a la vista.
+// Abre el curso por primera vez (entra directo, sin la bienvenida antigua), salta la bienvenida y deja el mapa a la vista.
 async function start(page) {
-  await page.goto('/?e2e=1');
-  await expect(page.locator('#landing h1')).toBeVisible();
-  await page.locator('#landing [data-land="start"]').first().click();
+  await page.goto('/curso.html?e2e=1');
   await passGate(page);
   await page.locator('[data-ob="skip"]').click();
   await expect(page.locator('#modal')).toBeHidden();
@@ -66,8 +64,8 @@ async function completeLevel(page) {
   await expect(page.locator('#lesson')).toBeHidden();
 }
 
-test('1. portada, ejercicio de prueba y bienvenida', async ({ page }) => {
-  await page.goto('/?e2e=1');
+test('1. bienvenida antigua (curso.html#inicio), ejercicio de prueba y bienvenida', async ({ page }) => {
+  await page.goto('/curso.html?e2e=1#inicio');
   await expect(page.locator('#landing h1')).toBeVisible();
   await page.locator('[data-trial="1"]').click();
   await expect(page.locator('.trial-fb.ok')).toBeVisible();
@@ -87,7 +85,7 @@ test('1. portada, ejercicio de prueba y bienvenida', async ({ page }) => {
 
 test('2. completar el nivel 1 de Python', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#day-1-practice');
+  await page.goto('/curso.html?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
   await expect(page.locator('#lesson')).toBeVisible();
   await completeLevel(page);
@@ -101,7 +99,7 @@ test('2. completar el nivel 1 de Python', async ({ page }) => {
 
 test('3. fallar hasta quedarse sin energía (cada sección gasta 1)', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#day-1-practice');
+  await page.goto('/curso.html?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
   test.setTimeout(90000);
   for (let i = 0; i < 25; i++) await answer(page, false);
@@ -111,7 +109,7 @@ test('3. fallar hasta quedarse sin energía (cada sección gasta 1)', async ({ p
 
 test('4. cambiar a francés y a tema oscuro', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#profile-ajustes');
+  await page.goto('/curso.html?e2e=1#profile-ajustes');
   await page.locator('.prow [data-locale="fr"]').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('.page h1')).toHaveText('Ta progression');
@@ -125,12 +123,12 @@ test('4. cambiar a francés y a tema oscuro', async ({ page }) => {
 
 test('5. el progreso sigue ahí al recargar', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#day-1-practice');
+  await page.goto('/curso.html?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
   await completeLevel(page);
   await page.reload();
   await expect(page.locator('.level.done')).toHaveCount(1);
-  await page.goto('/?e2e=1#map');
+  await page.goto('/curso.html?e2e=1#map');
   await expect(page.locator('.dayrow').first().locator('.hex')).toHaveText('0x80');
 });
 
@@ -138,7 +136,7 @@ test('6. el editor se carga solo al abrirlo y el borrador sigue tras recargar', 
   const vendor = [];
   page.on('request', r => { if (r.url().includes('/assets/vendor/codemirror-')) vendor.push(r.url()); });
   await start(page);
-  await page.goto('/?e2e=1#day-1-guide');
+  await page.goto('/curso.html?e2e=1#day-1-guide');
   await page.locator('.labcard [data-go]').click();
   await expect(page.locator('#editor .cm-content')).toBeVisible();
   expect(vendor.length).toBe(1);
@@ -180,7 +178,7 @@ test('7. vestir a Kibi: lo libre se pone, lo bloqueado no, y se guarda al recarg
 test('8. Python: Comprobar marca los casos, un error se explica y un bucle infinito se corta en 5 s', async ({ page }) => {
   test.setTimeout(90000);
   await start(page);
-  await page.goto('/?e2e=1#day-1-code-0');
+  await page.goto('/curso.html?e2e=1#day-1-code-0');
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
   const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
   // El texto esperado depende del idioma del navegador: se lee de la propia página.
@@ -205,7 +203,7 @@ test('8. Python: Comprobar marca los casos, un error se explica y un bucle infin
 
 // Abre sandbox.html como lo hace la web y ejecuta programas sueltos en él.
 async function sandbox(page) {
-  await page.goto('/?e2e=1');
+  await page.goto('/curso.html?e2e=1');
   await page.evaluate(() => new Promise((ok, ko) => {
     const f = window.__sb = document.createElement('iframe');
     f.setAttribute('sandbox', 'allow-scripts'); f.src = 'sandbox.html'; f.hidden = true;
@@ -247,11 +245,11 @@ test('9. @motores JavaScript aislado: no lee localStorage, cookies ni la propia 
 test('10. @motores JavaScript en el editor: Comprobar y un bucle infinito cortado en 5 s', async ({ page }) => {
   test.setTimeout(60000);
   await start(page);
-  await page.goto('/?e2e=1#courses');
+  await page.goto('/curso.html?e2e=1#courses');
   await page.locator('[data-course="javascript"][data-open]').click();
   // El cambio de curso termina en el mapa: se espera a que acabe antes de ir al editor.
   await expect(page.locator('.hero .eyebrow')).toContainText('JavaScript');
-  await page.goto('/?e2e=1#day-1-code-0');
+  await page.goto('/curso.html?e2e=1#day-1-code-0');
   await expect(page.locator('.expect pre')).toBeVisible();
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
   const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
@@ -273,14 +271,14 @@ test('11. Java en obras: avisa antes de entrar y Ejecutar lo explica sin llamar 
   const calls = [];
   page.on('request', r => { if (r.url().includes('/functions/v1/')) calls.push(r.url()); });
   await start(page);
-  await page.goto('/?e2e=1#courses');
+  await page.goto('/curso.html?e2e=1#courses');
   await expect(page.locator('.ccard.wip')).toHaveCount(2);
   await page.locator('[data-course="java"][data-open]').click();
   await expect(page.locator('#modal .wipmodal')).toBeVisible();
   await page.locator('#modal [data-wipok]').click();
   await expect(page.locator('.hero .eyebrow')).toContainText('Java');
   await expect(page.locator('.wipbanner')).toBeVisible();
-  await page.goto('/?e2e=1#day-1-code-0');
+  await page.goto('/curso.html?e2e=1#day-1-code-0');
   await expect(page.locator('#editor .cm-content')).toBeVisible();
   await expect(page.locator('#outpanel .note')).toBeVisible();
   await page.locator('[data-act="code-run"]').click();
@@ -290,7 +288,7 @@ test('11. Java en obras: avisa antes de entrar y Ejecutar lo explica sin llamar 
 
 test('Proyectos de Kibi @motores · catálogo, filtros y desbloqueo por curso', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#taller');
+  await page.goto('/curso.html?e2e=1#taller');
   await expect(page.locator('.wsproj')).toHaveCount(20);
   await expect(page.locator('.wsproj.locked')).toHaveCount(19);
   await expect(page.locator('[data-project="logs"]')).toHaveCount(1);
@@ -314,7 +312,7 @@ test('Proyectos de Kibi @motores · catálogo, filtros y desbloqueo por curso', 
 
 test('Proyectos de Kibi · guía, datos propios, progreso y tienda independiente', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#day-1-guide');
+  await page.goto('/curso.html?e2e=1#day-1-guide');
   await page.locator('.wsbanner').click();
   await expect(page.locator('.wsproj')).toHaveCount(1);
   await page.locator('[data-go="taller-badge-1"]').click();
@@ -344,7 +342,7 @@ test('Proyectos de Kibi · guía, datos propios, progreso y tienda independiente
 
 test('Proyectos de Kibi · actualiza una pestaña abierta sin interrumpir el editor', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#taller');
+  await page.goto('/curso.html?e2e=1#taller');
   await expect(page.locator('[data-go="taller-badge-1"]')).toBeVisible();
   await page.evaluate(() => {
     const store = window.SintaxisStore;
@@ -374,7 +372,7 @@ test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade 
   await start(page);
   // Progreso hasta el día 7 (abre el primer taller) sin jugar los niveles.
   await page.evaluate(() => { const st = window.SintaxisStore.state; for (let d = 0; d < 6; d++) for (let k = 0; k < 8; k++) st.done['python:' + window.NibbleOrder.python[d] + ':' + k] = true; window.SintaxisStore.save(); });
-  await page.goto('/?e2e=1#taller');
+  await page.goto('/curso.html?e2e=1#taller');
   await expect(page.locator('.wsproj')).toHaveCount(20);
   await expect(page.locator('.shop .pc.on')).toHaveCount(0);
   await page.locator('[data-go="taller-stock-1"]').click();
@@ -395,7 +393,7 @@ test('12. Taller de Kibi: los pasos se encadenan y el proyecto terminado añade 
 
 test('13. Caza el bug: tocar una línea buena no corrige; la del error muestra los arreglos', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#day-1-practice');
+  await page.goto('/curso.html?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
   const lesson = page.locator('#lesson');
   for (let i = 0; i < 12; i++) {
@@ -416,7 +414,7 @@ test('13. Caza el bug: tocar una línea buena no corrige; la del error muestra l
 test('14. Pruébalo: un ejemplo de la guía se abre en el editor y se ejecuta', async ({ page }) => {
   test.setTimeout(60000);
   await start(page);
-  await page.goto('/?e2e=1#day-1-guide');
+  await page.goto('/curso.html?e2e=1#day-1-guide');
   await page.locator('.copybtn.try').first().click();
   await expect(page.locator('#editor .cm-content')).toBeVisible();
   await expect(page.locator('[data-act="code-check"]')).toHaveCount(0);
@@ -427,7 +425,7 @@ test('14. Pruébalo: un ejemplo de la guía se abre en el editor y se ejecuta', 
 test('15. @motores Python aislado: sin caché, almacenamiento ni red, y un resultado falso no mete HTML en la página', async ({ page }) => {
   test.setTimeout(120000);
   await start(page);
-  await page.goto('/?e2e=1#day-1-code-0');
+  await page.goto('/curso.html?e2e=1#day-1-code-0');
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
   const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
   // El Worker tiene el origen de la web: con caches podría cambiar index.html en la caché del service worker.
@@ -474,7 +472,7 @@ test('17. Tienda de Kibi y reto diario: comprar con semillas, no comprar sin ell
   await expect(page.locator('.stat.seeds b')).toHaveText('10');
   await expect(page.locator('.dcard')).toHaveCount(0);
   // Tienda del día: 6 disfraces. Con justo el precio del más barato, ese se compra y el más caro no.
-  await page.goto('/?e2e=1#kibi');
+  await page.goto('/curso.html?e2e=1#kibi');
   const tiles = page.locator('.shoptile.forsale');
   await expect(tiles).toHaveCount(6);
   const offer = await tiles.evaluateAll(ts => ts.map(x => [x.dataset.outfit, +x.dataset.price]).sort((m, n) => m[1] - n[1]));
@@ -504,7 +502,7 @@ test('18. dos personas no ven el mismo nivel en el mismo orden', async ({ browse
   for (let i = 0; i < 2; i++) {
     const ctx = await browser.newContext(), page = await ctx.newPage();
     await start(page);
-    await page.goto('/?e2e=1#day-1-practice');
+    await page.goto('/curso.html?e2e=1#day-1-practice');
     await page.locator('.level.current [data-start]').click();
     const seen = [];
     for (let k = 0; k < 40 && !(await page.locator('.done-screen').count()); k++) { seen.push(await page.locator('#lesson').getAttribute('data-sol')); await answer(page, true); }
@@ -522,14 +520,14 @@ test.describe('sin conexión', () => {
     await start(page);
     // El service worker toma el control de la página al activarse (clients.claim).
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 30000 }).toBe(true);
-    await page.goto('/?e2e=1#profile-ajustes');
+    await page.goto('/curso.html?e2e=1#profile-ajustes');
     await page.locator('[data-act="download"]').click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('nibble.dl')), { timeout: 90000 }).toContain('"py":1');
     await expect(page.locator('[data-act="download"]')).toBeEnabled();
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator('[data-offline]')).toBeVisible();
-    await page.goto('/?e2e=1#day-1-practice');
+    await page.goto('/curso.html?e2e=1#day-1-practice');
     await page.locator('.level.current [data-start]').click();
     await expect(page.locator('#lesson')).toBeVisible();
     await completeLevel(page);
@@ -541,7 +539,7 @@ test.describe('sin conexión', () => {
 
 test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se cambia el nombre, se añade un amigo y se reporta', async ({ page }) => {
   await start(page);
-  await page.goto('/?e2e=1#liga');
+  await page.goto('/curso.html?e2e=1#liga');
   await expect(page.locator('.lgnote')).toBeVisible();
   // Servidor simulado: responde a las funciones de schema.sql (sección 6) como lo haría Supabase.
   await page.evaluate(() => {
@@ -568,8 +566,8 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
       },
     };
   });
-  await page.goto('/?e2e=1#map');
-  await page.goto('/?e2e=1#liga');
+  await page.goto('/curso.html?e2e=1#map');
+  await page.goto('/curso.html?e2e=1#liga');
   await page.locator('[data-act="lg-join"]').click();
   await expect(page.locator('.lgladder li')).toHaveCount(10);
   await expect(page.locator('.lgprize .trophy')).toHaveCount(3);
@@ -620,8 +618,7 @@ test('20. Liga: sin servidor lo explica; con servidor (simulado) se entra, se ca
 });
 
 test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y se elimina la cuenta (servidor simulado)', async ({ page }) => {
-  await page.goto('/?e2e=1');
-  await page.locator('#landing [data-land="start"]').first().click();
+  await page.goto('/curso.html?e2e=1');
   const go = page.locator('#gateGo');
   await expect(go).toBeDisabled();
   await page.locator('#gateAge').fill('12');
@@ -640,7 +637,7 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
   await expect(page.locator('.dayrow').first()).toBeVisible();
   await expect(page.locator('.gate')).toHaveCount(0);
   // Descargar mis datos (sin cuenta: el progreso de este navegador).
-  await page.goto('/?e2e=1#profile-ajustes');
+  await page.goto('/curso.html?e2e=1#profile-ajustes');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act="data-export"]').click()]);
   const data = JSON.parse(readFileSync(await dl.path(), 'utf8'));
   expect(data.app).toBe('PouchByte');
@@ -654,8 +651,8 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
     S.client = { from: () => chain, rpc: () => ok(1), functions: { invoke: (n, o) => { window.__del.push([n, o.body]); return ok({ ok: true }); } },
       auth: { signOut: () => ok(null), updateUser: () => ok(null) } };
   });
-  await page.goto('/?e2e=1#map');
-  await page.goto('/?e2e=1#profile-ajustes');
+  await page.goto('/curso.html?e2e=1#map');
+  await page.goto('/curso.html?e2e=1#profile-ajustes');
   await page.locator('[data-act="del-open"]').click();
   const word = await page.locator('#modal label b').textContent();
   await page.locator('#delIn').fill('no');
@@ -669,7 +666,7 @@ test('21. Edad y cuenta: con menos de 14 no se entra; se descargan los datos y s
 test('22. Tienda con catálogo completo y piezas secretas de Kibi', async ({ page }) => {
   await start(page);
   await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
-  await page.goto('/?e2e=1#kibi');
+  await page.goto('/curso.html?e2e=1#kibi');
   // Además de los 6 destacados del día, el catálogo tiene el resto (disfraces y accesorios) y se compra igual.
   await expect(page.locator('.shoptile.forsale')).toHaveCount(6);
   const cat = page.locator('.cattile');
@@ -687,7 +684,7 @@ test('22. Tienda con catálogo completo y piezas secretas de Kibi', async ({ pag
   await expect(page.locator('[data-outfit="mic"]')).not.toHaveClass(/locked/);
   await expect(page.locator('[data-outfit="cupcake"]')).not.toHaveClass(/locked/);
   // El Kibi de las obras: tres toques dan el chaleco y el cono.
-  await page.goto('/?e2e=1#courses');
+  await page.goto('/curso.html?e2e=1#courses');
   for (let i = 0; i < 3; i++) await page.locator('.ccard.wip [data-act="wip-poke"]').first().click();
   expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_wip)).toBe(true);
 });
@@ -704,7 +701,7 @@ test('23. Todas las pantallas en los 4 idiomas: sin errores, sin desbordes, con 
     await page.evaluate(l => { window.SintaxisStore.state.locale = l; window.SintaxisStore.save(); localStorage.setItem('sintaxis.locale', l); }, loc);
     await page.reload();
     for (const r of ROUTES) {
-      await page.goto('/?e2e=1' + r);
+      await page.goto('/curso.html?e2e=1' + r);
       await expect(page.locator('#main')).not.toBeEmpty();
       await page.waitForTimeout(r.includes('code') ? 1500 : 350);
       const info = await page.evaluate(() => {
@@ -726,7 +723,7 @@ test('24. Secretos de noche y, con cuenta, el @usuario y los trofeos se piden al
   // Turno de noche: terminar un nivel a las 2:30 da el uniforme de guardia.
   await page.clock.setFixedTime(new Date('2026-12-01T02:30:00'));
   await start(page);
-  await page.goto('/?e2e=1#day-1-practice');
+  await page.goto('/curso.html?e2e=1#day-1-practice');
   await page.locator('.level.current [data-start]').click();
   await completeLevel(page);
   expect(await page.evaluate(() => !!window.SintaxisStore.state.ach.egg_night)).toBe(true);
@@ -760,7 +757,7 @@ test('24. Secretos de noche y, con cuenta, el @usuario y los trofeos se piden al
   await page.locator('#modal [data-go="profile-logros"]').click();
   await expect(page.locator('.trophycase .shelf-tr')).toHaveCount(1);
   // El disfraz de la liga Miel (6) queda desbloqueado en el armario.
-  await page.goto('/?e2e=1#kibi');
+  await page.goto('/curso.html?e2e=1#kibi');
   await page.locator('[data-wtab="body"]').click();
   await expect(page.locator('[data-outfit="lg_honey"]')).not.toHaveClass(/locked/);
 });
@@ -769,12 +766,12 @@ test('25. Pruébalo: sin botón en los ejemplos que no funcionan en el navegador
   test.setTimeout(90000);
   await start(page);
   // Día 13 de Python (módulos y pip): 6 ejemplos, solo 2 se pueden probar aquí; los otros 4 llevan la nota.
-  await page.goto('/?e2e=1#day-13-guide');
+  await page.goto('/curso.html?e2e=1#day-13-guide');
   await expect(page.locator('.codewrap')).toHaveCount(6);
   await expect(page.locator('.copybtn.try')).toHaveCount(2);
   await expect(page.locator('.trylocal')).toHaveCount(4);
   // Día 2, sección 5: input() con la entrada de ejemplo, que se puede cambiar.
-  await page.goto('/?e2e=1#day-2-try-4');
+  await page.goto('/curso.html?e2e=1#day-2-try-4');
   await expect(page.locator('#tryIn')).toHaveValue('30');
   await page.locator('[data-act="code-run"]').click();
   await expect(page.locator('#outpanel')).toContainText('31', { timeout: 60000 });
@@ -798,7 +795,7 @@ test.describe('Colección de Kibi', () => {
     });
     await start(page);
     await page.evaluate(() => { window.NibbleProgress.add(window.SintaxisStore.state, 'e2e', { seeds: 300 }); window.SintaxisStore.save(); });
-    await page.goto('/?e2e=1#kibi');
+    await page.goto('/curso.html?e2e=1#kibi');
     const tab = key => page.locator(`[data-wtab="${key}"]`).click();
     const tile = id => page.locator(`[data-outfit="${id}"]`);
     await expect(page.locator('.cattile')).toHaveCount(24);

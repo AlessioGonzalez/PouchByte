@@ -1,9 +1,9 @@
 /* Nibble: núcleo de la interfaz. Depende de content-api.js, i18n.js, store.js y kibi.js.
-   Las pantallas están en assets/js/app/ (un archivo por pantalla, en el orden de index.html). Todos son scripts clásicos
+   Las pantallas están en assets/js/app/ (un archivo por pantalla, en el orden de curso.html). Todos son scripts clásicos
    que comparten el ámbito global: lo de aquí (estado, utilidades, iconos, contenido y navegación) lo usan todos.
    Nada se ejecuta hasta boot(), al final de app/events.js. */
 'use strict';
-const VERSION = '4.38.0';
+const VERSION = '4.39.0';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);

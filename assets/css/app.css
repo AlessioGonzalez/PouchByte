@@ -8,8 +8,9 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/jetbrains-mono-latin.woff2) format("woff2")}
 
 :root{
-  --bg:#F4F2EC; --surface:#FFFFFF; --surface-2:#FAF9F5; --sunk:#ECE9E1; --ink:#16181D; --ink-2:#3C404A; --muted:#626874;
-  --line:#E2DFD6; --line-2:#CFCBC0;
+  /* Papel frío, el mismo de la portada (index.html): el naranja de Kibi y el color de cada curso resaltan sobre él. */
+  --bg:#F1F4F2; --surface:#FFFFFF; --surface-2:#F8FAF9; --sunk:#E7ECEA; --ink:#16181D; --ink-2:#3C404A; --muted:#5F6770;
+  --line:#DDE4E1; --line-2:#C8D1CD;
   --ok:#1A7F45; --ok-soft:#E3F3E8; --ok-ink:#11622F;
   --bad:#CF3A3A; --bad-soft:#FBE6E4; --bad-ink:#8E1F1F; --on-ok:#FFFFFF; --on-bad:#FFFFFF;
   --gold:#E0A100; --gold-ink:#2A1C00; --gold-text:#875F00; --heart:#E0445A; --energy:#0B7F5E; --flame:#E2600C; --gem:#1F78BD;
@@ -1118,6 +1119,8 @@ main.swap > *{animation:swapIn .28s var(--ease)}
 .tasks{display:flex;flex-direction:column;margin:0 -8px}
 .task{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px;border:0;border-radius:10px;background:none;text-align:left;color:var(--ink);transition:background-color .15s}
 .task:hover{background:var(--sunk)}
+a.task{text-decoration:none}
+.task.appcard .tico{color:var(--flame)}
 .task + .task{border-top:1px solid var(--line);border-radius:0}
 .task b{display:block;font-weight:600;font-size:.9375rem}
 .task small{display:block;color:var(--muted);font-size:.8125rem;line-height:1.35}
