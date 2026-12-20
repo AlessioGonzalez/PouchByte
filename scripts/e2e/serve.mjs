@@ -25,7 +25,8 @@ const headersFor = url => Object.assign({}, ...RULES.filter(r => r.path.endsWith
 
 createServer(async (req, res) => {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = path.join(ROOT, url === '/' ? 'index.html' : url);
+  // Como Cloudflare Pages: /curso sirve curso.html.
+  const file = path.join(ROOT, url === '/' ? 'index.html' : /^\/[\w-]+$/.test(url) ? url + '.html' : url);
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end(); return; }
   try {
     const body = await readFile(file);

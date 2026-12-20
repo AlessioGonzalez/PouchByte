@@ -35,7 +35,10 @@ jobs:
           node-version: 22
 
       - name: Validar el contenido
-        run: node scripts/validate.mjs
+        run: |
+          node scripts/validate.mjs
+          # La portada muestra el temario de los 30 días: assets/site/temario.js debe coincidir con content/.
+          node scripts/build-temario.mjs --check
 
       # Genera ejercicios de práctica y ejecuta los de Python y JavaScript para comprobar las respuestas.
       - name: Comprobar el generador de ejercicios
@@ -86,7 +89,7 @@ jobs:
         # La CSP deja conectar solo con este proyecto de Supabase (no con cualquier *.supabase.co).
         # Solo el origen (https://xxxx.supabase.co): si la variable trae una ruta como /rest/v1/, el login fallaría.
         run: |
-          node -e "const fs = require('fs'), o = new URL(process.env.SUPABASE_URL).origin, f = 'index.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('https://*.supabase.co wss://*.supabase.co', o + ' ' + o.replace(/^https:/, 'wss:')))"
+          node -e "const fs = require('fs'), o = new URL(process.env.SUPABASE_URL).origin, f = 'curso.html'; fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('https://*.supabase.co wss://*.supabase.co', o + ' ' + o.replace(/^https:/, 'wss:')))"
           node -e "require('fs').writeFileSync('assets/js/config.js', 'window.SINTAXIS_CONFIG = ' + JSON.stringify({ supabaseUrl: new URL(process.env.SUPABASE_URL).origin, supabaseAnonKey: process.env.SUPABASE_ANON_KEY, google: process.env.SUPABASE_GOOGLE !== 'false', captchaSiteKey: process.env.TURNSTILE_SITE_KEY || '' }) + ';\n')"
 
       # Sin Supabase, las sugerencias se envían como incidencias (issues) de este repositorio.
@@ -98,7 +101,7 @@ jobs:
         run: |
           mkdir -p _site
           # sandbox.html: el entorno aislado del JavaScript del alumno (y el service worker lo precarga: sin él no se instala).
-          cp -r index.html privacidad.html sandbox.html manifest.webmanifest sw.js _headers assets content .well-known _site/
+          cp -r index.html curso.html privacidad.html sandbox.html manifest.webmanifest sw.js _headers assets content .well-known _site/
           # Los logos de marca (assets/brand) no los usa ninguna página publicada.
           rm -rf _site/assets/brand
           touch _site/.nojekyll

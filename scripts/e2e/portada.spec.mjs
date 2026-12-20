@@ -1,0 +1,60 @@
+// Portada (index.html): lo que se puede tocar sin cuenta. La lección del día 1, el temario y las pestañas.
+import { test, expect } from '@playwright/test';
+
+// Respuestas correctas de los ocho niveles de assets/site/site.js (LEVELS[i].opts[ok]).
+const RIGHT = ['Hola, Kibi', '6', 'print', 'La primera', 'bytes', 'float', '4', 'True'];
+const exact = s => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+
+test('portada: la lección del día 1 enciende los 8 bits y termina en 0xFF @motores', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.locator('h1')).toContainText('byte a byte');
+  await expect(page.locator('#hex')).toHaveText('0x00');
+  // Un fallo no avanza: el botón queda desactivado y el bit sigue apagado.
+  await page.locator('#qOpts .opt').filter({ hasText: exact('"Hola, Kibi"') }).click();
+  await expect(page.locator('#qOpts .opt.wrong')).toBeDisabled();
+  await expect(page.locator('#byte span.on')).toHaveCount(0);
+  for (const [i, a] of RIGHT.entries()) {
+    await expect(page.locator('#qKind')).toContainText(`Nivel ${i + 1}`);
+    await page.locator('#qOpts .opt').filter({ hasText: exact(a) }).click();
+    await expect(page.locator('#byte span.on')).toHaveCount(i + 1);
+  }
+  await expect(page.locator('#hex')).toHaveText('0xFF');
+  await expect(page.locator('#lessonDone')).toBeVisible();
+  await page.locator('#lessonAgain').click();
+  await expect(page.locator('#hex')).toHaveText('0x00');
+  expect(errors).toEqual([]);
+});
+
+test('portada: temario de 30 días por lenguaje y enlace al curso', async ({ page }) => {
+  await page.goto('/#curso');
+  await expect(page.locator('#days .day')).toHaveCount(30);
+  await expect(page.locator('#days .day.week')).toHaveCount(4);
+  await page.locator('#days .day[data-n="7"]').click();
+  await expect(page.locator('#dayNum')).toContainText('Día 7 de 30');
+  await expect(page.locator('#dayTitle')).not.toBeEmpty();
+  await page.locator('#langTabs [data-lang="javascript"]').click();
+  await expect(page.locator('#courseCta')).toHaveAttribute('href', 'curso.html?empezar=javascript');
+  await expect(page.locator('#dayNum')).toContainText('Día 7 de 30');
+  // Flechas del teclado entre pestañas.
+  await page.locator('#langTabs [data-lang="javascript"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#langTabs [data-lang="java"]')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('portada: descargas de macOS y Windows', async ({ page }) => {
+  await page.goto('/#instalar');
+  await expect(page.locator('#p-mac a[href$="macOS-arm64.dmg"]')).toBeVisible();
+  await page.locator('#t-win').click();
+  await expect(page.locator('#p-win a[href$="Windows-x64.zip"]')).toBeVisible();
+  await expect(page.locator('#p-mac')).toBeHidden();
+});
+
+test('portada: "Empezar el curso" abre curso.html sin la bienvenida antigua', async ({ page }) => {
+  await page.goto('/#curso');
+  await page.locator('#courseCta').click();
+  await expect(page).toHaveURL(/curso\.html$/);
+  await expect(page.locator('#landing')).toBeHidden();
+  await expect(page.locator('#gateGo')).toBeVisible();
+});

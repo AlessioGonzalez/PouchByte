@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(path.join(ROOT, f), 'utf8');
-// La interfaz: el núcleo (app.js) y una pantalla por archivo (app/*.js), en el orden en que los carga index.html.
-const APP_FILES = [...read('index.html').matchAll(/<script src="assets\/js\/(app(?:\/[\w-]+)?\.js)"><\/script>/g)].map(m => m[1]);
+// La interfaz: el núcleo (app.js) y una pantalla por archivo (app/*.js), en el orden en que los carga curso.html.
+const APP_FILES = [...read('curso.html').matchAll(/<script src="assets\/js\/(app(?:\/[\w-]+)?\.js)"><\/script>/g)].map(m => m[1]);
 const APP = APP_FILES.map(f => read('assets/js/' + f)).join('\n');
 
 // Todas las interpolaciones ${...} de un archivo, con su expresión completa (llaves equilibradas).
@@ -69,11 +69,13 @@ test('esc() escapa los caracteres de HTML', () => {
 });
 
 test('sin CDN: las páginas, el service worker y la app solo cargan archivos propios', () => {
-  for (const f of ['index.html', 'privacidad.html']) {
+  for (const f of ['index.html', 'curso.html', 'privacidad.html']) {
     const html = read(f);
-    const ext = [...html.matchAll(/<(script|link)\b[^>]*\b(src|href)="(https?:)?\/\/[^"]+"/g)].map(m => m[0]);
+    // rel="canonical" solo nombra la dirección de la página: no carga nada.
+    const ext = [...html.matchAll(/<(script|link)\b(?![^>]*rel="canonical")[^>]*\b(src|href)="(https?:)?\/\/[^"]+"/g)].map(m => m[0]);
     assert.deepEqual(ext, [], `${f} carga archivos de otro dominio`);
-    assert.ok(/<script src="assets\/js\/theme\.js"><\/script>/.test(html), `${f} no carga theme.js`);
+    // La portada (index.html) no usa el tema de la app: su primer script es assets/site/early.js.
+    assert.ok(/<script src="assets\/(js\/theme|site\/early)\.js"><\/script>/.test(html), `${f} no carga theme.js ni early.js`);
     assert.ok(!/<script>(?!<\/script>)/.test(html), `${f} tiene un script en línea (lo bloquearía la CSP)`);
   }
   assert.ok(!/https?:\/\//.test(read('sw.js').replace(/\/\*[\s\S]*?\*\//g, '')), 'sw.js menciona otro dominio');
@@ -90,9 +92,9 @@ test('todos los scripts de la web son JavaScript válido', () => {
 test('la interfaz está partida en módulos coherentes: todos cargados y precargados en orden, sin nombres repetidos', () => {
   const dir = fs.readdirSync(path.join(ROOT, 'assets/js/app')).filter(f => f.endsWith('.js')).map(f => 'app/' + f);
   assert.equal(APP_FILES[0], 'app.js', 'el núcleo (app.js) va el primero');
-  assert.deepEqual([...APP_FILES.slice(1)].sort(), dir.sort(), 'index.html no carga todos los archivos de assets/js/app/ (o carga alguno que no existe)');
+  assert.deepEqual([...APP_FILES.slice(1)].sort(), dir.sort(), 'curso.html no carga todos los archivos de assets/js/app/ (o carga alguno que no existe)');
   const pre = read('sw.js').match(/const CORE = \[([^\]]+)\]/)[1].match(/'assets\/js\/app[^']*'/g).map(x => x.slice(11, -1));
-  assert.deepEqual(pre, APP_FILES, 'sw.js debe precargar los mismos módulos que index.html, en el mismo orden');
+  assert.deepEqual(pre, APP_FILES, 'sw.js debe precargar los mismos módulos que curso.html, en el mismo orden');
   const seen = new Map();
   for (const f of APP_FILES) {
     const src = read('assets/js/' + f);
@@ -126,8 +128,8 @@ test('la caché del service worker lleva la misma versión que la app', () => {
   assert.equal(v('sw.js'), v('assets/js/app.js'), 'cambia VERSION en sw.js y en app.js a la vez: si no, los usuarios siguen con la caché vieja');
 });
 
-test('index.html tiene una CSP estricta para scripts', () => {
-  const m = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+for (const page of ['index.html', 'curso.html']) test(`${page} tiene una CSP estricta para scripts`, () => {
+  const m = read(page).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
   assert.ok(m, 'falta la meta Content-Security-Policy');
   const csp = m[1];
   assert.match(csp, /default-src 'self'/);
@@ -166,7 +168,7 @@ test('_headers: cada página publicada lleva las cabeceras contra marcos ajenos 
   for (const h of ['Strict-Transport-Security: max-age=31536000', 'X-Content-Type-Options: nosniff', 'Cross-Origin-Opener-Policy: same-origin'])
     assert.ok(all.some(l => l.startsWith(h)), `/* sin ${h}`);
   const pages = read('.github/workflows/pages.yml').match(/cp -r ([^\n]+) _site\//)[1].split(/\s+/).filter(f => f.endsWith('.html'));
-  assert.ok(pages.includes('index.html') && pages.includes('sandbox.html'));
+  assert.ok(pages.includes('index.html') && pages.includes('curso.html') && pages.includes('sandbox.html'));
   for (const f of pages) {
     const name = f.replace(/\.html$/, ''), paths = f === 'index.html' ? ['/', '/index.html'] : ['/' + name, '/' + f];
     for (const p of paths) {

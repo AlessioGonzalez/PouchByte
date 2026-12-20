@@ -38,7 +38,7 @@ export default [
       'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
     },
   },
-  { files: ['assets/js/**/*.js', 'sw.js', 'content/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
+  { files: ['assets/js/**/*.js', 'assets/site/**/*.js', 'sw.js', 'content/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
   { files: ['sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['assets/js/py-worker.js'], languageOptions: { sourceType: 'module', globals: globals.worker } },
   { files: ['assets/js/sandbox.js'], languageOptions: { globals: globals.worker } },

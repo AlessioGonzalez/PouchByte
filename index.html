@@ -2,66 +2,364 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<!-- CSP en meta (GitHub Pages no permite cabeceras propias). Todo se sirve desde la propia web salvo la API de Supabase y el CAPTCHA (Cloudflare Turnstile, solo si está activado).
-     frame-ancestors no funciona en meta: lo cubre theme.js. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Portada de PouchByte: explica la app y el curso web. Todo se sirve desde la propia web: sin CDN, sin rastreo.
+     frame-ancestors va en _headers (la meta CSP no puede ponerlo). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>PouchByte</title>
-<meta name="description" content="PouchByte: aprende Python, Java, JavaScript y C++ byte a byte, con retos de 30 días, niveles que mezclan elegir y escribir código, y Kibi, tu hámster programador.">
-<meta name="theme-color" content="#F6F6F4">
-<script src="assets/js/theme.js"></script>
+<title>PouchByte · Aprende a programar byte a byte, en la web o en Mac y Windows</title>
+<meta name="description" content="Aprende Python, Java, JavaScript, C++ y Rust desde cero con días de 8 niveles y Kibi, un hámster programador. Curso web de 30 días gratis; app para Mac y Windows con 120 días por lenguaje.">
+<meta name="theme-color" content="#08302F">
+<link rel="canonical" href="https://pouchbyte.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PouchByte">
+<meta property="og:title" content="PouchByte · Aprende a programar byte a byte">
+<meta property="og:description" content="Curso web de 30 días gratis y app para Mac y Windows con cinco lenguajes y 4.800 niveles.">
+<meta property="og:url" content="https://pouchbyte.com/">
+<meta property="og:image" content="https://pouchbyte.com/assets/site/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PouchByte">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="format-detection" content="telephone=no">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/site/site.css">
+<script src="assets/site/early.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
-<div id="landing" class="landing" hidden></div>
-<div id="auth" class="auth" hidden></div>
-<div class="shell" id="shell" hidden>
-  <aside class="side" aria-label="Menú">
-    <button class="brand" id="brand" data-go="map" aria-label="PouchByte"></button>
-    <nav class="nav" id="sidenav"></nav>
-    <div class="side-foot" id="sidefoot"></div>
-  </aside>
-  <div class="col">
-    <header class="topbar" id="topbar"></header>
-    <main id="main" tabindex="-1"></main>
-  </div>
-  <aside class="rail" id="rail" aria-label="Progreso"></aside>
-</div>
-<nav class="bottomnav" id="bottomnav" aria-label="Menú" hidden></nav>
-<div id="lesson" hidden role="dialog" aria-modal="true"></div>
-<div id="modal" hidden></div>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/content-api.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/order.js"></script>
-<script src="assets/js/progress.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/kibi.js"></script>
-<script src="assets/js/kibi-collection.js"></script>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/app/chrome.js"></script>
-<script src="assets/js/app/learn.js"></script>
-<script src="assets/js/app/runner.js"></script>
-<script src="assets/js/app/workshop.js"></script>
-<script src="assets/js/app/wardrobe.js"></script>
-<script src="assets/js/app/league.js"></script>
-<script src="assets/js/app/profile.js"></script>
-<script src="assets/js/app/shell.js"></script>
-<script src="assets/js/app/lesson-build.js"></script>
-<script src="assets/js/app/lesson.js"></script>
-<script src="assets/js/app/landing.js"></script>
-<script src="assets/js/app/events.js"></script>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="PouchByte, inicio"><img src="assets/site/img/kibi.svg" alt="" width="36" height="36"><span>PouchByte</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="Secciones">
+      <a href="#que-es">Qué es</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#curso">Curso web</a>
+      <a href="#app-o-web">App o web</a>
+      <a href="#licencias">Precios</a>
+      <a href="#dudas">Dudas</a>
+      <a class="btn btn-small btn-mint nav-cta" href="curso.html" data-course-link>Abrir el curso</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span class="menu-ico" aria-hidden="true"></span><span class="sr">Abrir el menú</span></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1 · Portada: qué es, para quién, y el vídeo de la app de verdad. -->
+<section class="hero" id="top" data-enter>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Aprende a programar byte&nbsp;a&nbsp;byte, desde cero.</h1>
+      <p class="lead">Python, Java, JavaScript, C++ y Rust en días cortos de ocho niveles, con Kibi, un hámster programador que corrige contigo. Empieza gratis con el curso web de 30 días y amplíalo con la app para Mac y Windows: Rust y 120 días por lenguaje.</p>
+      <div class="actions">
+        <a class="btn btn-orange" href="#instalar">Descargar la app</a>
+        <a class="btn btn-ghost-light" href="curso.html?empezar" data-course-link data-continue="Continuar mi curso web">Empezar el curso web gratis</a>
+      </div>
+      <div class="register" aria-label="Un día del curso: ocho niveles, ocho bits">
+        <div class="leds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="register-txt"><code>0xFF</code> Un día son 8 niveles: 7 de práctica y un reto. Cada nivel enciende un bit.</p>
+      </div>
+    </div>
+
+    <figure class="window hero-media">
+      <!-- Los botones van en la barra de la ventana: sobre el vídeo taparían sus subtítulos. -->
+      <div class="window-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span>Recorrido · 38 s</span>
+        <div class="tour-ctl">
+          <button class="chip" id="tourSound" aria-pressed="false">Ver con sonido</button>
+          <button class="chip" id="tourPause" aria-pressed="false">Pausar</button>
+        </div>
+      </div>
+      <!-- Vídeo hecho con capturas reales (curso web y app 8.0), voz y subtítulos: PouchFrames + PouchVoice. Sin sonido al empezar; el botón lo reinicia con voz. -->
+      <video id="tour" class="tour" autoplay muted loop playsinline preload="metadata" poster="assets/site/media/poster.jpg" aria-label="Recorrido de 38 segundos por PouchByte, narrado y con subtítulos: un día de curso en ocho bits, los ejercicios de código, Kibi, el curso web gratis de 30 días y la app para Mac y Windows">
+        <source src="assets/site/media/pouchbyte-recorrido.mp4" type="video/mp4">
+      </video>
+    </figure>
+  </div>
+</section>
+
+<!-- 2 · Qué es: un día se prueba aquí mismo, nivel a nivel. -->
+<section class="sec sec-paper" id="que-es">
+  <div class="wrap split">
+    <div class="split-copy">
+      <h2>Un día de curso, en ocho bits</h2>
+      <p class="lead-dark">Cada día empieza con una guía corta y ejemplos que puedes ejecutar. Después vienen siete niveles de práctica que mezclan elegir, completar, ordenar y escribir código, y un reto final. Los ejercicios se generan para ti, así que repetir un nivel no es memorizarlo.</p>
+      <ul class="facts">
+        <li><b>Repaso de hoy.</b> Lo que fallas vuelve al día siguiente, y luego a los 3, 7 y 14 días.</li>
+        <li><b>Reto diario.</b> El mismo ejercicio para todo tu grupo, una vez al día.</li>
+        <li><b>Kibi.</b> Gana semillas, viste a Kibi y compite en ligas semanales con tus amigos.</li>
+      </ul>
+      <p class="hint">Prueba aquí los ocho niveles del día 1 de Python.</p>
+    </div>
+
+    <div class="window lesson" id="lesson">
+      <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>Día 1 · Tu primer programa</span></div>
+      <div class="lesson-body">
+        <div class="lesson-top">
+          <div class="byte" id="byte" role="img" aria-label="0 de 8 niveles superados"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <code class="hex" id="hex">0x00</code>
+        </div>
+        <p class="q-kind" id="qKind">Nivel 1 · Elige</p>
+        <p class="q-text" id="qText">¿Qué muestra este programa?</p>
+        <pre class="code" id="qCode"><code></code></pre>
+        <div class="opts" id="qOpts" role="group" aria-labelledby="qText"></div>
+        <p class="q-fb" id="qFb" role="status" aria-live="polite"></p>
+        <div class="lesson-done" id="lessonDone" hidden>
+          <img src="assets/site/img/kibi-happy.svg" alt="" width="88" height="88">
+          <div><p class="done-title">Byte completo: <code>0xFF</code></p><p>Así es cada día en PouchByte. El curso de verdad guarda tu racha, tus semillas y tu repaso.</p>
+          <div class="actions"><a class="btn btn-orange" href="curso.html?empezar=python" data-course-link>Seguir con el día 1</a><button class="btn btn-line" id="lessonAgain">Repetir el día</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Instalación de la app de escritorio. -->
+<section class="sec sec-white" id="instalar">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Instala la app en Mac o Windows</h2>
+      <p class="lead-dark">PouchByte 8.1 es la versión completa: cinco lenguajes, 120 días por curso y todo se ejecuta en tu equipo, también sin conexión. Los primeros 7 días son gratis.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Sistema operativo">
+      <button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="true" class="tab">macOS</button>
+      <button role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1" class="tab">Windows</button>
+    </div>
+
+    <div class="tab-panel install" role="tabpanel" id="p-mac" aria-labelledby="t-mac">
+      <div class="dl">
+        <img class="dl-kibi" src="assets/site/img/kibi-mac.svg" alt="" width="96" height="96">
+        <p class="dl-name">PouchByte 8.1.0 para Mac</p>
+        <p class="dl-meta">Apple Silicon (M1 o posterior), macOS 12 o posterior. DMG de 13,4 MB.</p>
+        <a class="btn btn-orange" href="https://github.com/AlessioGonzalez/PouchByte/releases/download/v8.1.0/PouchByte-8.1.0-macOS-arm64.dmg">Descargar para Mac</a>
+        <div class="sum"><span>SHA-256</span><code id="sumMac">9219169dfb2d0a4bad64e24ccc7c71147cb0517e9c88ee704f257bdc887063be</code><button class="copy" data-copy="sumMac" aria-label="Copiar la suma SHA-256 del DMG">Copiar</button></div>
+      </div>
+      <ol class="steps">
+        <li><b>Abre el DMG</b> y arrastra PouchByte a la carpeta Aplicaciones.</li>
+        <li><b>La primera vez, haz clic derecho en PouchByte y elige Abrir.</b> La app aún no está notarizada por Apple, así que macOS te pide confirmarlo. Si no aparece la opción, ve a Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente.</li>
+        <li><b>Inicia sesión con tu cuenta de PouchByte.</b> La primera apertura necesita internet. Si ya usas el curso web, entra con la misma cuenta y tu progreso común se une.</li>
+        <li><b>Pulsa Probar 7 días gratis</b> o escribe tu código de licencia. A partir de aquí puedes estudiar sin conexión.</li>
+      </ol>
+      <div class="req">
+        <p class="req-title">Para ejecutar cada lenguaje</p>
+        <ul>
+          <li><b>Python y JavaScript</b> vienen incluidos.</li>
+          <li><b>C++</b> usa las herramientas de Xcode: <span class="cmd"><code id="cmdXcode">xcode-select --install</code><button class="copy" data-copy="cmdXcode" aria-label="Copiar el comando de Xcode">Copiar</button></span></li>
+          <li><b>Java</b> necesita un JDK 17 o posterior instalado.</li>
+          <li><b>Rust</b> necesita Rust estable: <span class="cmd"><code id="cmdRust">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code><button class="copy" data-copy="cmdRust" aria-label="Copiar el comando de Rust">Copiar</button></span></li>
+        </ul>
+        <p class="req-note">En la app, Perfil → Estudiar sin conexión → Comprobar te dice qué falta. Los programas se compilan en una carpeta privada, sin red.</p>
+      </div>
+    </div>
+
+    <div class="tab-panel install" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
+      <div class="dl">
+        <img class="dl-kibi" src="assets/site/img/kibi-dev.svg" alt="" width="96" height="96">
+        <p class="dl-name">PouchByte 8.1.0 para Windows</p>
+        <p class="dl-meta">Windows 10 u 11 de 64 bits (x64). ZIP portátil de 16,2 MB.</p>
+        <a class="btn btn-orange" href="https://github.com/AlessioGonzalez/PouchByte/releases/download/v8.1.0/PouchByte-8.1.0-Windows-x64.zip">Descargar para Windows</a>
+        <div class="sum"><span>SHA-256</span><code id="sumWin">9ed6d64a2ba3995722fe93eacd303d44070f8a16586c57b0cbefb6e80ad2e6d5</code><button class="copy" data-copy="sumWin" aria-label="Copiar la suma SHA-256 del ZIP">Copiar</button></div>
+      </div>
+      <ol class="steps">
+        <li><b>Extrae todo el ZIP</b> en una carpeta tuya, por ejemplo Documentos. Deja <code>WebView2Loader.dll</code> junto a <code>PouchByte.exe</code>: la app necesita los dos.</li>
+        <li><b>Abre PouchByte.exe.</b> Si Windows SmartScreen avisa, pulsa Más información → Ejecutar de todas formas. El ejecutable aún no lleva firma de editor.</li>
+        <li><b>Inicia sesión con tu cuenta de PouchByte.</b> La primera apertura necesita internet. Con la misma cuenta del curso web, tu progreso común se une.</li>
+        <li><b>Pulsa Probar 7 días gratis</b> o escribe tu código de licencia. A partir de aquí puedes estudiar sin conexión.</li>
+      </ol>
+      <div class="req">
+        <p class="req-title">Para ejecutar cada lenguaje</p>
+        <ul>
+          <li><b>WebView2 de Microsoft</b> tiene que estar instalado. Windows 11 ya lo trae; en Windows 10 llega con Microsoft Edge o desde <a href="https://developer.microsoft.com/microsoft-edge/webview2/">la página de WebView2</a>.</li>
+          <li><b>Python y JavaScript</b> vienen incluidos.</li>
+          <li><b>C++, Java y Rust</b> se compilan en contenedores sin red: instala <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop</a> y, en la app, ve a Perfil → Estudiar sin conexión → Descargar compiladores.</li>
+        </ul>
+        <p class="req-note">Tu progreso se guarda en tu perfil de Windows. Para cambiar de equipo, sincroniza con tu cuenta o exporta una copia en Perfil → Copias locales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · El curso web de 30 días. -->
+<section class="sec sec-board" id="curso">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>El curso web de 30 días, gratis</h2>
+      <p class="lead-light">Cuatro lenguajes en el navegador, sin instalar nada y sin anuncios. Treinta días por curso, con un proyecto de Kibi al final de cada semana. Elige un lenguaje y mira su temario.</p>
+    </div>
+    <div class="course">
+      <div class="course-side">
+        <div class="tabs tabs-dark" role="tablist" aria-label="Lenguaje del curso" id="langTabs">
+          <button role="tab" class="tab" id="l-python" aria-controls="syllabus" aria-selected="true" data-lang="python">Python</button>
+          <button role="tab" class="tab" id="l-javascript" aria-controls="syllabus" aria-selected="false" tabindex="-1" data-lang="javascript">JavaScript</button>
+          <button role="tab" class="tab" id="l-java" aria-controls="syllabus" aria-selected="false" tabindex="-1" data-lang="java">Java</button>
+          <button role="tab" class="tab" id="l-cpp" aria-controls="syllabus" aria-selected="false" tabindex="-1" data-lang="cpp">C++</button>
+        </div>
+        <div class="day-card" id="dayCard" aria-live="polite">
+          <p class="day-num" id="dayNum">Día 1</p>
+          <p class="day-title" id="dayTitle">Tu primer programa</p>
+          <p class="day-desc" id="dayDesc"></p>
+        </div>
+        <ul class="facts facts-light">
+          <li><b>Sin cuenta</b> tu progreso se guarda en el navegador; <b>con cuenta</b> lo tienes en todos tus dispositivos.</li>
+          <li><b>Python se ejecuta en tu navegador</b> y JavaScript en un espacio aislado. En Java y C++ ya puedes leer las guías y hacer los niveles; ejecutar tus propios programas está en obras.</li>
+          <li><b>Funciona sin conexión</b> y en español, inglés, francés e italiano.</li>
+        </ul>
+        <a class="btn btn-orange" id="courseCta" href="curso.html?empezar=python" data-course-link>Empezar el curso de Python</a>
+      </div>
+      <div class="syllabus" id="syllabus" role="tabpanel" aria-labelledby="l-python">
+        <ol class="days" id="days" aria-label="Los 30 días del curso"></ol>
+        <p class="days-key"><span class="key"></span>Proyecto de Kibi de la semana</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Diferencias entre la app y la web. -->
+<section class="sec sec-paper" id="app-o-web">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>La app es la expansión del curso web</h2>
+      <p class="lead-dark">Los 30 días de la web son la base, y son gratis. La app de escritorio continúa donde la web termina: añade Rust, lleva cada curso hasta el día 120 y te deja trabajar en proyectos propios con todo ejecutándose en tu equipo.</p>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <caption class="sr">Diferencias entre la app de escritorio y el curso web</caption>
+        <thead><tr><th scope="col"><span class="sr">Característica</span></th><th scope="col"><img src="assets/site/img/kibi-web.svg" alt="" width="40" height="40">Gratis: curso web</th><th scope="col" class="col-app"><img src="assets/site/img/kibi-mac.svg" alt="" width="40" height="40">Premium: app para Mac y Windows</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Precio</th><td>Gratis y sin anuncios</td><td class="col-app">14,99 €, compra única, con 7 días de prueba gratis</td></tr>
+          <tr><th scope="row">Lenguajes</th><td>Python, JavaScript, Java y C++</td><td class="col-app">Los cuatro y Rust</td></tr>
+          <tr><th scope="row">Días por curso</th><td>30 días, 240 niveles</td><td class="col-app">Los mismos 30 días y 90 más: 120 días, 960 niveles</td></tr>
+          <tr><th scope="row">Niveles en total</th><td>960</td><td class="col-app">4.800</td></tr>
+          <tr><th scope="row">Proyectos</th><td>Proyectos de Kibi guiados, en tres pasos</td><td class="col-app">Además: encargos, Mi primera app en tres entregas, Abre tu tienda y diez sesiones de especialización por lenguaje</td></tr>
+          <tr><th scope="row">Tus propios programas</th><td>El editor de cada ejercicio</td><td class="col-app">Mis proyectos: varios archivos, versiones, pruebas propias y exportación</td></tr>
+          <tr><th scope="row">Dónde se ejecuta el código</th><td>Python y JavaScript en el navegador</td><td class="col-app">Los cinco lenguajes en tu equipo, en un entorno aislado sin red</td></tr>
+          <tr><th scope="row">Sin conexión</th><td>Lo que ya abriste, o un curso descargado</td><td class="col-app">Todo, tras iniciar sesión la primera vez</td></tr>
+          <tr><th scope="row">Cuenta</th><td>Opcional</td><td class="col-app">Necesaria en la primera apertura</td></tr>
+          <tr><th scope="row">Kibi</th><td>Armario, tienda de semillas y ligas semanales</td><td class="col-app">Probador con 640 piezas y 68 banners, Kibi World, Mi taller y 24 reacciones</td></tr>
+          <tr><th scope="row">Amigos</th><td>Ligas y solicitudes por @usuario</td><td class="col-app">Además: visitas a tu taller, demos y la Tienda entre dos</td></tr>
+          <tr><th scope="row">Progreso</th><td colspan="2" class="span">Los 30 días comunes, la experiencia y las semillas se sincronizan entre la web y la app con la misma cuenta. Rust, los días 31 a 120 y tus archivos se quedan en el equipo, y se pasan a otro con una copia.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Prueba gratuita y licencias. -->
+<section class="sec sec-white" id="licencias">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Gratis o Premium</h2>
+      <p class="lead-dark">El curso web es gratis para siempre. Premium es la app de escritorio: un solo pago, sin suscripción, con la misma licencia en Mac y en Windows.</p>
+    </div>
+
+    <div class="plans">
+      <article class="plan">
+        <p class="plan-name">Gratis</p>
+        <p class="plan-price"><b>0 €</b> para siempre</p>
+        <ul>
+          <li>Curso web de 30 días en Python, JavaScript, Java y C++</li>
+          <li>960 niveles, repaso de hoy y reto diario</li>
+          <li>Proyectos de Kibi, armario y ligas semanales</li>
+          <li>En el navegador, también en el móvil y sin conexión</li>
+          <li>Cuenta opcional para guardar el progreso en la nube</li>
+        </ul>
+        <a class="btn btn-line" href="curso.html?empezar" data-course-link>Empezar el curso web</a>
+      </article>
+      <article class="plan plan-premium">
+        <p class="plan-name">Premium</p>
+        <p class="plan-price"><b>14,99 €</b> compra única</p>
+        <ul>
+          <li>Todo lo del plan gratis, con tu progreso unido por tu cuenta</li>
+          <li>Rust y 120 días por lenguaje: 4.800 niveles</li>
+          <li>Encargos, Mi primera app, Abre tu tienda y sesiones de especialización</li>
+          <li>Mis proyectos con varios archivos, versiones y pruebas</li>
+          <li>Los cinco lenguajes en tu equipo, sin conexión</li>
+          <li>Kibi World, probador de 640 piezas y extras de licencia</li>
+        </ul>
+        <a class="btn btn-orange" href="#instalar">Probar 7 días gratis</a>
+      </article>
+    </div>
+
+    <div class="trial">
+      <img src="assets/site/img/kibi-trial.svg" alt="" width="84" height="84">
+      <div>
+        <p class="trial-title">Prueba Premium 7 días, sin tarjeta</p>
+        <p>La prueba dura 168 horas desde que pulsas Probar 7 días gratis, aunque cierres la app, y no se cobra nada al terminar. Si caduca, puedes exportar tu progreso y tus proyectos, y al activar una licencia lo recuperas todo.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Tipos de licencia Premium</h3>
+    <p class="sub-lead">La licencia Personal es la que compras. Las demás se entregan a quien promociona, escribe sobre PouchByte o colabora en él. Todas desbloquean la app completa; cambian los extras, que nunca dan puntos de liga.</p>
+    <div class="lic-wrap">
+      <table class="lic">
+        <caption class="sr">Qué incluye cada licencia</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr">Ventaja</span></th>
+            <th scope="col"><img src="assets/site/img/kibi-personal.svg" alt="" width="56" height="56"><span>Personal</span></th>
+            <th scope="col"><img src="assets/site/img/kibi-promo.svg" alt="" width="56" height="56"><span>Promocional</span></th>
+            <th scope="col"><img src="assets/site/img/kibi-prensa.svg" alt="" width="56" height="56"><span>Prensa</span></th>
+            <th scope="col"><img src="assets/site/img/kibi-dev.svg" alt="" width="56" height="56"><span>Desarrollador</span></th>
+            <th scope="col" class="col-fd"><img src="assets/site/img/kibi-founding.svg" alt="" width="56" height="56"><span>Founding Developer</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="how"><th scope="row">Cómo se consigue</th><td>Premium: 14,99 €, compra única</td><td>En acciones promocionales</td><td>Para medios, a petición</td><td>Para quien prueba o colabora, a petición</td><td class="col-fd">Solo por invitación</td></tr>
+          <tr><th scope="row">App completa: 5 lenguajes, 120 días, proyectos y uso sin conexión</th><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">El mismo código en Mac y Windows; tus equipos, en Perfil → Mis equipos</th><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">Banners animados de la licencia</th><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td class="col-fd"><span class="yes">Los ocho</span></td></tr>
+          <tr><th scope="row">Meta semanal de lecciones con seguimiento</th><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">Tres aureolas para Kibi: Océano, Aurora y Atardecer</th><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">Ficha para capturas, sin datos de tu perfil</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">Cinco plantillas de proyecto editables, una por lenguaje</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+          <tr><th scope="row">Insignia dorada, ocho banners exclusivos con sello FD, piezas de gala y marco dorado en la vitrina</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lic-foot">
+      <p>Activa o cambia tu licencia en Perfil → Licencia. Si cambias de equipo, Recuperar por cuenta la trae de vuelta.</p>
+      <a class="btn btn-line" href="mailto:nibblebytesproyect@gmail.com?subject=Licencia%20de%20PouchByte">Pedir una licencia</a>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Dudas frecuentes. -->
+<section class="sec sec-paper" id="dudas">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <h2>Dudas frecuentes</h2>
+      <img src="assets/site/img/kibi-prensa.svg" alt="" width="140" height="140">
+    </div>
+    <div class="faq">
+      <details><summary>¿Tengo que saber programar?</summary><p>No. El día 1 empieza desde cero, con tu primer programa. Si ya sabes, la prueba de nivel del curso te deja saltar días.</p></details>
+      <details><summary>¿Cuánto tiempo necesito al día?</summary><p>Un nivel dura unos 3 minutos. Tú eliges la meta diaria, de 5 a 20 minutos, y en la app puedes planificar tu semana.</p></details>
+      <details><summary>¿Mi progreso pasa de la web a la app?</summary><p>Sí, con la misma cuenta: los 30 días comunes, la experiencia, las semillas y los proyectos de Kibi compatibles. Lo exclusivo de la app (Rust, los días 31 a 120 y tus archivos) se queda en el equipo y se lleva a otro con una copia local.</p></details>
+      <details><summary>¿Por qué mi Mac o Windows avisa al abrir la app?</summary><p>Porque los paquetes aún no llevan la notarización de Apple ni la firma de editor de Windows. Comprueba la suma SHA-256 de la descarga con la de esta página y sigue los pasos de instalación.</p></details>
+      <details><summary>¿Qué pasa cuando terminan los 7 días de prueba?</summary><p>Se bloquean los cursos y las herramientas de la app, pero no se borra nada. Puedes exportar tu progreso y tus proyectos, y al activar una licencia recuperas el acceso. Cambiar de cuenta no reinicia la prueba.</p></details>
+      <details><summary>¿Hay app para el móvil?</summary><p>Todavía no. El curso web funciona en el navegador del móvil y se puede añadir a la pantalla de inicio.</p></details>
+      <details><summary>¿Qué edad hace falta?</summary><p>14 años como mínimo para crear una cuenta. Nunca guardamos tu edad, solo que la confirmaste.</p></details>
+      <details><summary>¿Qué datos guardáis?</summary><p>Sin cuenta, nada sale de tu navegador. Con cuenta, tu progreso y tu perfil. Puedes descargar tus datos o borrar la cuenta desde Perfil → Ajustes. Lo explica la <a href="privacidad.html">política de privacidad</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><img src="assets/site/img/kibi.svg" alt="" width="44" height="44"><div><p class="foot-name">PouchByte</p><p>App 8.1.0 · curso web 4.39.0</p></div></div>
+    <nav class="foot-links" aria-label="Enlaces">
+      <a href="curso.html" data-course-link>Curso web</a>
+      <a href="#instalar">Descargas</a>
+      <a href="privacidad.html">Privacidad</a>
+      <a href="https://github.com/AlessioGonzalez/PouchByte">Código en GitHub</a>
+      <a href="mailto:nibblebytesproyect@gmail.com?subject=Seguridad">Avisar de un fallo de seguridad</a>
+    </nav>
+    <p class="foot-legal">© 2026 PouchByte. Todos los derechos reservados. El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python, de Asabeneh; el temario, las lecciones y los ejercicios son propios.</p>
+  </div>
+</footer>
+
+<script src="assets/site/temario.js"></script>
+<script src="assets/site/site.js"></script>
 </body>
 </html>

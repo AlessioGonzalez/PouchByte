@@ -368,7 +368,7 @@ window.I18N.add('fr', {
   "goal.today": "Aujourd’hui : {n} XP sur les {m} de ton objectif.",
   "map.go": "Continuer",
   "map.dayOf2": "jour {d} sur 30",
-  "map.allDoneDesc": "Les 30 octets du cours sont écrits. Refais des niveaux pour réviser ou commence un autre cours.",
+  "map.allDoneDesc": "Les 30 octets du cours sont écrits. Refais des niveaux pour réviser, commence un autre cours ou continue jusqu’au jour 120 avec l’app pour Mac et Windows.",
   "map.welcome": "Chaque jour est un octet : un guide avec des exemples réels et 8 niveaux, un par bit. Le dernier est le défi final : réussis-le pour débloquer le jour suivant.",
   "code.kind": "Programme",
   "code.title": "Écris ton programme",
@@ -996,4 +996,7 @@ window.I18N.add('fr', {
   "lg.tier.9": "Étoile",
   "outfit.lg_star": "Tenue Étoile",
   "un.wait": "Tu as déjà changé ton @pseudo aujourd’hui. Tu pourras le changer à nouveau demain.",
+  "app.cardTitle": "Va plus loin avec l'app",
+  "app.cardDesc": "Rust et 120 jours par langage sur Mac et Windows.",
+  "app.cardLink": "Continuer dans l'app de bureau",
 });

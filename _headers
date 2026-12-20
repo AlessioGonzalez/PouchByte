@@ -21,6 +21,12 @@
 /index.html
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
+/curso
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/curso.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 /privacidad
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
@@ -42,6 +48,18 @@
   Cache-Control: no-cache
 /content/*
   Cache-Control: no-cache
+# Portada: código, estilos y temario uno a uno (dos reglas con Cache-Control se suman y ganaría no-cache también en el vídeo).
+/assets/site/early.js
+  Cache-Control: no-cache
+/assets/site/site.js
+  Cache-Control: no-cache
+/assets/site/site.css
+  Cache-Control: no-cache
+/assets/site/temario.js
+  Cache-Control: no-cache
+# El vídeo de la portada pesa 4 MB: se guarda un día.
+/assets/site/media/*
+  Cache-Control: public, max-age=86400
 
 # Lo que lleva la versión en el nombre (Pyodide, CodeMirror, supabase-js) y las fuentes no cambia nunca.
 /assets/vendor/*
