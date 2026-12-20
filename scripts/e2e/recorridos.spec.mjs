@@ -840,3 +840,34 @@ test.describe('Colección de Kibi', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('Invitado con Supabase configurado y cuenta opcional @motores', async ({page}) => {
+  const calls=[];
+  await page.route('**/assets/js/config.js*',r=>r.fulfill({ contentType:'text/javascript',
+    body:"window.SINTAXIS_CONFIG={supabaseUrl:'https://mock.supabase.co',supabaseAnonKey:'test',google:false};" }));
+  await page.route('https://mock.supabase.co/**',r=>{
+    const url=new URL(r.request().url());
+    if(!url.pathname.endsWith('/settings'))calls.push(url.pathname);
+    return r.fulfill({json:{},headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  await page.goto('/curso.html?empezar=javascript');
+  await passGate(page);
+  await page.locator('[data-ob="skip"]').click();
+  await expect(page.locator('.dayrow')).toHaveCount(30);
+  expect(await page.evaluate(()=>window.SintaxisStore.key())).toBe('sintaxis.v3.local');
+  await page.evaluate(()=>{
+    const store=window.SintaxisStore;
+    store.state.drafts.test='persist';
+    store.save();
+  });
+  await page.reload();
+  await expect(page.locator('.dayrow')).toHaveCount(30);
+  expect(await page.evaluate(()=>window.SintaxisStore.state.course)).toBe('javascript');
+  await page.evaluate(()=>{window.location.hash='profile';});
+  await page.locator('[data-land=signin]').click();
+  await expect(page.locator('#authForm')).toBeVisible();
+  await page.locator('#auth [data-land=start]').click();
+  await expect(page.locator('#shell')).toBeVisible();
+  expect(await page.evaluate(()=>window.SintaxisStore.state.drafts.test)).toBe('persist');
+  expect(calls).toEqual([]);
+});

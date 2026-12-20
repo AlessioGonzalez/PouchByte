@@ -96,9 +96,13 @@ function showLanding() {
 async function leaveLanding(mode, course) {
   try { localStorage.setItem(SEEN, '1'); } catch (e) { /* */ }
   clearTimeout(typerTimer); $('#landing').hidden = true; $('#landing').innerHTML = '';
+  if (mode === 'start' && !Store.user) {
+    Store.startGuest();
+    S = Store.state;
+  }
   if (course && COURSES.includes(course)) { S.course = course; Store.save(); }
   if (location.hash === '#inicio') history.replaceState(null, '', location.pathname + location.search);
-  if (Store.configured && !Store.user) { authMode = mode === 'signin' ? 'signin' : 'signup'; authMsg = ''; if (authMode === 'signup' && !gateOk()) await ageGate(); showAuth(); }
+  if (mode !== 'start' && Store.configured && !Store.user) { authMode = mode === 'signin' ? 'signin' : 'signup'; authMsg = ''; if (authMode === 'signup' && !gateOk()) await ageGate(); showAuth(); }
   else await enterApp();
 }
 
@@ -121,6 +125,7 @@ function renderAuth() {
   a.innerHTML = `<div class="authcard"><div class="brand">${kibi('idle', 44, 'float')}<span>PouchByte</span></div>
     <h1>${reset ? t('auth.forgot') : authMode === 'signup' ? t('auth.signupTitle') : t('auth.title')}</h1><p class="sub">${t('auth.sub')}</p>
     ${!reset && Store.cfg.google !== false && (!Store.providers || Store.providers.google) ? `<button class="btn gbtn block" type="button" data-act="google">${GOOGLE_G}${t('auth.google')}</button><p class="or"><span>${t('auth.or')}</span></p>` : ''}
+    ${reset ? '' : `<button type="button" class="btn ghost block" data-land="start">${t('guest')}</button>`}
     <form id="authForm" style="display:flex;flex-direction:column;gap:14px">
       <div class="field"><label for="aemail">${t('auth.email')}</label><input id="aemail" type="email" autocomplete="email" required></div>
       ${reset ? '' : `<div class="field"><label for="apw">${t('auth.password')}</label><input id="apw" type="password" minlength="8" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required></div>`}
@@ -138,6 +143,7 @@ function renderAuth() {
     if (authMode === 'signup' && pw.length < 8) { authMsg = `<p class="msg err">${t('auth.err.short')}</p>`; renderAuth(); $('#aemail').value = email; $('#apw').focus(); return; }
     if (Store.cfg.captchaSiteKey && !Store.captcha) { $('#authMsg').innerHTML = `<p class="msg err">${t('auth.captcha')}</p>`; return; }
     btn.disabled = true; btn.textContent = t('auth.loading');
+    a.querySelectorAll('button').forEach(button => { button.disabled = true; });
     try {
       if (authMode === 'reset') { await Store.sendReset(email); authMsg = `<p class="msg ok">${t('auth.resetSent')}</p>`; renderAuth(); return; }
       if (authMode === 'signup') { const r = await Store.signUp(email, pw); Store.track('signup', { locale: S.locale || window.I18N.get() }); if (r === 'confirm') { authMsg = `<p class="msg ok">${t('auth.confirm')}</p>`; authMode = 'signin'; renderAuth(); return; } }
@@ -234,6 +240,7 @@ async function enterApp() {
   if (!S.locale) S.locale = detectLocale();
   if (!COURSES.includes(S.course)) S.course = 'python';
   await Promise.all([useLocale(S.locale), loadPractice()]);
+  $('#auth').replaceChildren();
   $('#auth').hidden = true; $('#landing').hidden = true; $('#shell').hidden = false; $('#bottomnav').hidden = false;
   $('#main').innerHTML = `<div class="wrap"><p class="notice">${t('content.loading')}</p></div>`;
   await loadCurrent();
@@ -288,7 +295,7 @@ async function boot() {
   const qs = new URLSearchParams(location.search), pick = qs.get('empezar');
   if (qs.has('empezar')) history.replaceState(null, '', location.pathname + location.hash);
   if (location.hash === '#inicio') { await useLocale(S.locale || loc); showLanding(); return; }
-  if (!Store.user && !S.stats.lessons && (qs.has('empezar') || !seenLanding())) { await useLocale(S.locale || loc); await leaveLanding('start', pick); return; }
+  if (!Store.user && (Store.guestMode() || qs.has('empezar') || !seenLanding()) && !authMsg) { await useLocale(S.locale || loc); await leaveLanding('start', pick); return; }
   if (pick && COURSES.includes(pick) && !r.needsAuth) { S.course = pick; Store.save(); }
   if (r.needsAuth) { await useLocale(Store.state.locale || loc); showAuth(); return; }
   await enterApp();

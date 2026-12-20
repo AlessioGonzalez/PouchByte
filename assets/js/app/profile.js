@@ -97,6 +97,9 @@ function renderProfile() {
   const acc = S.stats.answered ? Math.round(S.stats.correct / S.stats.answered * 100) : 0, tab = route.ptab || 'progreso';
   let h = `<div class="page"><header class="phead">${kibi('idle', 72)}<div><p class="eyebrow">${t('nav.profile')}</p><h1>${t('profile.title')}</h1>
     <p class="lead">${Store.user ? (UN ? '@' + esc(UN) : esc(Store.user.email || '')) : t('profile.localTitle')}</p></div></header>${profileTabs(tab)}`;
+  if (!Store.user && Store.configured) {
+    h += `<div class="plist"><div class="prow"><span class="medal">${I.user}</span><div><b>${t('profile.localTitle')}</b><p>${t('profile.localMode')}</p></div><button class="btn small primary" data-land="signin">${t('auth.signin')}</button></div></div>`;
+  }
   if (tab === 'progreso') {
   h += `<div class="ptiles">
     <div class="ptile"><span>${t('profile.streak', { n: S.streak })}</span><b>${S.streak}</b></div>

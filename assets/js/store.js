@@ -65,13 +65,25 @@
     },
 
     /* Devuelve { needsAuth } */
+    guestMode() {
+      try { return localStorage.getItem('pouchbyte.web.guest') === '1'; }
+      catch { return false; }
+    },
+    startGuest() {
+      if (this.user) return;
+      this.uid = null;
+      this.use(this.readLocal());
+      this.setSync('local');
+      try { localStorage.setItem('pouchbyte.web.guest','1'); } catch { /* solo esta visita */ }
+    },
     async init() {
       if (!this.configured) { this.use(this.readLocal()); this.setSync('local'); return { needsAuth: false }; }
       try { await this.loadSdk(); }
       catch (e) {
         // Sin red: se sigue con la copia local del último usuario, que se subirá en la próxima visita con red.
         this.configured = false;
-        try { this.uid = localStorage.getItem(LAST_USER); } catch (er) { /* */ }
+        // Un fallo al cargar el SDK no identifica a la persona que está usando el navegador.
+        this.uid = null;
         this.use(this.readLocal()); this.setSync('err'); return { needsAuth: false, sdkError: true };
       }
       this.client = g.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
@@ -83,7 +95,12 @@
         .then(r => (r.ok ? r.json() : null)).then(j => (j && j.external) || null).catch(() => null);
       this.client.auth.onAuthStateChange((ev) => {
         if (ev === 'PASSWORD_RECOVERY') this.emit('recovery');
-        if (ev === 'SIGNED_OUT') { this.user = null; this.emit('signedout'); }
+        if (ev === 'SIGNED_OUT' && this.user) {
+          this.user = null;
+          this.uid = null;
+          this.use(this.readLocal());
+          this.emit('signedout');
+        }
       });
       try {
         const { data } = await this.client.auth.getSession();
@@ -93,6 +110,7 @@
     },
 
     async startUser(user) {
+      try { localStorage.removeItem('pouchbyte.web.guest'); } catch { /* solo esta visita */ }
       this.user = user;
       this.rev = 0;
       try { localStorage.setItem(LAST_USER, user.id); } catch (e) { /* */ }
@@ -204,6 +222,7 @@
     /* Medición sin datos personales (tabla events, ver schema.sql): solo tipo, curso, día e idioma.
        Sin usuario, sin identificador y sin cookies. Si falla (sin red, sin la tabla), el evento se pierde. */
     track(type, r = {}) {
+      if (!this.user) return;
       if (!this.client) return;
       this.client.from('events').insert({ type, course: r.course || null, day: r.day || null, locale: r.locale || null })
         .then(() => {}, () => {});
