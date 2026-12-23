@@ -5,7 +5,7 @@
 // Secretos (Supabase > Edge Functions > Secrets): ALLOWED_ORIGINS, los mismos orígenes que run-code.
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo (la service_role nunca llega al navegador).
 // Publicar: supabase functions deploy delete-account
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { handle } from './logic.js';
 
 const env = Deno.env.toObject();

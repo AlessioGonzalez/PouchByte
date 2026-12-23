@@ -11,7 +11,7 @@
 //   JUDGE0_JAVA_ID / JUDGE0_CPP_ID   ids de lenguaje si tu Judge0 no usa los de Judge0 CE (62 y 54)
 // SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los pone Supabase solo.
 // Publicar: supabase functions deploy run-code
-import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { handle, WALL_S } from './logic.js';
 
 const env = Deno.env.toObject();

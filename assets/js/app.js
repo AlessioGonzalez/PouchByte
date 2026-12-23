@@ -3,7 +3,7 @@
    que comparten el ámbito global: lo de aquí (estado, utilidades, iconos, contenido y navegación) lo usan todos.
    Nada se ejecuta hasta boot(), al final de app/events.js. */
 'use strict';
-const VERSION = '4.39.1';
+const VERSION = '4.39.2';
 const Store = window.SintaxisStore;
 const P = window.NibbleProgress;
 const t = (k, v) => window.I18N.t(k, v);

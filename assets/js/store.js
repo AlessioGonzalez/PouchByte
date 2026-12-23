@@ -9,7 +9,7 @@
   // u otra ruta detrás, se quita; con ella, el inicio de sesión iría a una dirección que no existe.
   try { if (CFG.supabaseUrl) CFG.supabaseUrl = new URL(CFG.supabaseUrl).origin; } catch (e) { CFG.supabaseUrl = ''; }
   // Copia propia de supabase-js (sin CDN en tiempo de ejecución; licencia MIT, ver THIRD_PARTY_NOTICES.md).
-  const SDK = 'assets/vendor/supabase-js-2.45.4.min.js';
+  const SDK = 'assets/vendor/supabase-js-2.121.0.min.js';
   const P = g.NibbleProgress;
   const MAXH = P.MAXH, fresh = P.fresh, merge = P.merge;
   const uuid = () => (g.crypto && crypto.randomUUID ? crypto.randomUUID()

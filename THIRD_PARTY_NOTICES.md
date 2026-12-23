@@ -4,7 +4,7 @@ PouchByte incluye estos componentes, que conservan sus propias licencias. La lic
 
 | Componente | Archivo | Licencia |
 |---|---|---|
-| [supabase-js](https://github.com/supabase/supabase-js) 2.45.4 | `assets/vendor/supabase-js-2.45.4.min.js` | MIT, © Supabase |
+| [supabase-js](https://github.com/supabase/supabase-js) 2.121.0 | `assets/vendor/supabase-js-2.121.0.min.js` | MIT, © Supabase |
 | [CodeMirror](https://codemirror.net) 6.44.2 y sus paquetes de lenguaje (Python, JavaScript, Java, C++), con Lezer | `assets/vendor/codemirror-6.44.2.js` (generado con `scripts/build-vendor.mjs`) | MIT, © Marijn Haverbeke y colaboradores |
 | [Pyodide](https://pyodide.org) 314.0.7, con CPython y su biblioteca estándar | `assets/vendor/pyodide-314.0.7/` (copiado sin cambios por `scripts/build-vendor.mjs`; código fuente en [github.com/pyodide/pyodide](https://github.com/pyodide/pyodide)) | Pyodide: Mozilla Public License 2.0, © Pyodide contributors y Mozilla. CPython y su biblioteca estándar (`python_stdlib.zip`): Python Software Foundation License |
 | [Figtree](https://github.com/erikdkennedy/figtree) | `assets/fonts/figtree-latin.woff2` | SIL Open Font License 1.1 (texto completo en `assets/fonts/OFL-Figtree.txt`), © The Figtree Project Authors |

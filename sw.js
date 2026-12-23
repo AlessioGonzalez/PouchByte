@@ -6,14 +6,14 @@
    - assets/vendor/ (CodeMirror, Pyodide: unos 13 MB) va a otra caché que no se borra al cambiar de versión: sus archivos
      llevan la versión en el nombre y no cambian. Se guardan la primera vez que se piden; después funcionan sin conexión.
    - Todo lo demás (la API de Supabase, inicio de sesión, envíos) va siempre a la red y nunca se guarda. */
-const VERSION = '4.39.1';
+const VERSION = '4.39.2';
 const CACHE = 'nibble-' + VERSION;
 // shortcut: las versiones viejas de assets/vendor/ se quedan en esta caché; si se actualiza Pyodide a menudo, borrar las que no usa la app.
 const VENDOR = 'nibble-vendor';
 const CORE = ['curso.html', 'manifest.webmanifest', 'assets/css/app.css', 'assets/icon.svg',
   'assets/fonts/figtree-latin.woff2', 'assets/fonts/jetbrains-mono-latin.woff2',
   'assets/js/theme.js', 'assets/js/config.js', 'assets/js/content-api.js', 'assets/js/i18n.js', 'assets/js/i18n/es.js', 'assets/js/i18n/en.js', 'assets/js/i18n/fr.js', 'assets/js/i18n/it.js', 'assets/js/order.js', 'assets/js/progress.js',
-  'assets/js/store.js', 'assets/js/practice.js', 'assets/js/kibi.js', 'assets/js/kibi-collection.js', 'assets/js/app.js', 'assets/js/app/chrome.js', 'assets/js/app/learn.js', 'assets/js/app/runner.js', 'assets/js/app/workshop.js', 'assets/js/app/wardrobe.js', 'assets/js/app/league.js', 'assets/js/app/profile.js', 'assets/js/app/shell.js', 'assets/js/app/lesson-build.js', 'assets/js/app/lesson.js', 'assets/js/app/landing.js', 'assets/js/app/events.js', 'assets/js/py-worker.js', 'sandbox.html', 'assets/js/sandbox.js', 'assets/vendor/supabase-js-2.45.4.min.js'];
+  'assets/js/store.js', 'assets/js/practice.js', 'assets/js/kibi.js', 'assets/js/kibi-collection.js', 'assets/js/app.js', 'assets/js/app/chrome.js', 'assets/js/app/learn.js', 'assets/js/app/runner.js', 'assets/js/app/workshop.js', 'assets/js/app/wardrobe.js', 'assets/js/app/league.js', 'assets/js/app/profile.js', 'assets/js/app/shell.js', 'assets/js/app/lesson-build.js', 'assets/js/app/lesson.js', 'assets/js/app/landing.js', 'assets/js/app/events.js', 'assets/js/py-worker.js', 'sandbox.html', 'assets/js/sandbox.js', 'assets/vendor/supabase-js-2.121.0.min.js'];
 
 /* Desde la 4.39 la portada (index.html y assets/site/) presenta PouchByte y el curso vive en curso.html.
    La portada va siempre a la red (no se guarda: así se ve al momento cualquier cambio) y, sin conexión, se abre el
@@ -54,7 +54,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.pathname.includes('/assets/vendor/')) {
-    e.respondWith(caches.open(VENDOR).then(async cache => (await cache.match(req)) || fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; })));
+    e.respondWith(caches.open(VENDOR).then(async cache => (await cache.match(req)) || (await caches.match(req)) /* supabase-js se precarga en CACHE */ || fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; })));
     return;
   }
   e.respondWith(caches.open(CACHE).then(async cache => {
