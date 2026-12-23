@@ -180,7 +180,7 @@ test('8. Python: Comprobar marca los casos, un error se explica y un bucle infin
   await start(page);
   await page.goto('/curso.html?e2e=1#day-1-code-0');
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
-  const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
+  const write = async code => { await editor.click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
   // El texto esperado depende del idioma del navegador: se lee de la propia página.
   const greet = (await page.locator('.expect pre').innerText()).split('\n')[0];
   await write(`print(${JSON.stringify(greet)})\nprint(7 * 6)\n`);
@@ -252,7 +252,7 @@ test('10. @motores JavaScript en el editor: Comprobar y un bucle infinito cortad
   await page.goto('/curso.html?e2e=1#day-1-code-0');
   await expect(page.locator('.expect pre')).toBeVisible();
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
-  const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
+  const write = async code => { await editor.click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
   const greet = (await page.locator('.expect pre').innerText()).split('\n')[0];
   await write(`console.log(${JSON.stringify(greet)});\nconsole.log(7 * 6);\n`);
   await page.locator('[data-act="code-check"]').click();
@@ -427,7 +427,7 @@ test('15. @motores Python aislado: sin caché, almacenamiento ni red, y un resul
   await start(page);
   await page.goto('/curso.html?e2e=1#day-1-code-0');
   const editor = page.locator('#editor .cm-content'), out = page.locator('#outpanel');
-  const write = async code => { await editor.click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
+  const write = async code => { await editor.click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Delete'); await page.keyboard.insertText(code); };
   // El Worker tiene el origen de la web: con caches podría cambiar index.html en la caché del service worker.
   await write("import js\nfor k in ['caches', 'indexedDB', 'fetch', 'XMLHttpRequest', 'WebSocket', 'Worker']:\n    print(k, hasattr(js, k))\n");
   await page.locator('[data-act="code-run"]').click();
