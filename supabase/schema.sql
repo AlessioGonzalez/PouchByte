@@ -172,20 +172,25 @@ group by course;
 -- =====================================================================
 -- 3. Sugerencias: el formulario "Sugerencias" de la app.
 --    Solo los usuarios con sesión pueden enviarlas, y nadie puede leerlas desde la app:
---    se revisan en Supabase > Table Editor > suggestions (cambia status a 'read' o 'done').
+--    se revisan en PouchByte Admin > Sugerencias (o en Supabase > Table Editor > suggestions).
 -- =====================================================================
 create table if not exists public.suggestions (
   id         bigint generated always as identity primary key,
   user_id    uuid        default auth.uid() references auth.users (id) on delete cascade,
   kind       text        not null check (kind in ('idea', 'bug', 'content', 'other')),
   message    text        not null check (char_length(btrim(message)) between 10 and 2000),
-  course     text        check (course in ('python', 'java', 'javascript', 'cpp')),
+  course     text        check (course in ('python', 'java', 'javascript', 'cpp', 'rust')),
   locale     text        check (locale in ('es', 'en', 'fr', 'it')),
-  day        smallint    check (day between 1 and 30),
+  day        smallint    check (day between 1 and 90),
   status     text        not null default 'new' check (status in ('new', 'read', 'done')),
   created_at timestamptz not null default now()
 );
 create index if not exists suggestions_time on public.suggestions (created_at desc);
+-- La app de escritorio tiene Rust y 90 días: los límites anteriores (4 cursos, 30 días) rechazaban esas sugerencias.
+alter table public.suggestions drop constraint if exists suggestions_course_check;
+alter table public.suggestions add constraint suggestions_course_check check (course in ('python', 'java', 'javascript', 'cpp', 'rust'));
+alter table public.suggestions drop constraint if exists suggestions_day_check;
+alter table public.suggestions add constraint suggestions_day_check check (day between 1 and 90);
 -- Al eliminar una cuenta (Edge Function delete-account) se borran también sus sugerencias: no queda ninguna fila suya.
 -- Las instalaciones anteriores tenían "on delete set null": se rehace la clave.
 alter table public.suggestions drop constraint if exists suggestions_user_id_fkey;
