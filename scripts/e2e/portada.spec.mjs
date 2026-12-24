@@ -67,3 +67,34 @@ test('una dirección que no existe responde 404 con la página propia', async ({
   await page.getByRole('link', { name: 'Volver a la portada' }).click();
   await expect(page.locator('#top h1')).toBeVisible();
 });
+
+test('portada: en el móvil no se descarga el vídeo y lo largo va plegado', async ({ page }) => {
+  const movil = page.viewportSize().width <= 640, videos = [];
+  page.on('request', r => { if (r.url().endsWith('.mp4')) videos.push(r.url()); });
+  await page.goto('/');
+  await expect(page.locator('#top h1')).toHaveCSS('opacity', '1');
+  const rows = page.locator('#compare tbody tr'), more = page.locator('#compareMore'), req = page.locator('#p-mac .req');
+  if (movil) {
+    await page.waitForTimeout(800);
+    expect(videos).toEqual([]);
+    await expect(req).not.toHaveAttribute('open');
+    await expect(rows.nth(5)).toBeHidden();
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    // El vídeo se pide al pulsar Reproducir.
+    await page.locator('#tourPause').click();
+    await expect.poll(() => videos.length).toBeGreaterThan(0);
+  } else {
+    await expect.poll(() => videos.length).toBeGreaterThan(0);
+    await expect(more).toBeHidden();
+    await expect(req).toHaveAttribute('open');
+  }
+  await expect(rows.last()).toBeVisible();
+});
+
+test('portada: a la vista, la licencia que se compra; las otras cuatro, al desplegar', async ({ page }) => {
+  await page.goto('/#licencias');
+  await expect(page.locator('.lic-name:visible')).toHaveText(['Personal']);
+  await page.locator('.lic-more summary').click();
+  await expect(page.locator('.lic-name:visible')).toHaveCount(5);
+});

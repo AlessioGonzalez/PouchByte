@@ -69,8 +69,8 @@
           <button class="chip" id="tourPause" aria-pressed="false">Pausar</button>
         </div>
       </div>
-      <!-- Vídeo hecho con capturas reales (curso web y app 8.0), voz y subtítulos: PouchFrames + PouchVoice. Sin sonido al empezar; el botón lo reinicia con voz. -->
-      <video id="tour" class="tour" autoplay muted loop playsinline preload="metadata" poster="assets/site/media/poster.jpg" aria-label="Recorrido de 38 segundos por PouchByte, narrado y con subtítulos: un día de curso en ocho bits, los ejercicios de código, Kibi, el curso web gratis de 30 días y la app para Mac y Windows">
+      <!-- Vídeo hecho con capturas reales (curso web y app 8.0), voz y subtítulos: PouchFrames + PouchVoice. Sin sonido al empezar; el botón lo reinicia con voz. Lo arranca site.js: en el móvil no se descarga hasta que se pulsa. -->
+      <video id="tour" class="tour" muted loop playsinline preload="none" poster="assets/site/media/poster.jpg" aria-label="Recorrido de 38 segundos por PouchByte, narrado y con subtítulos: un día de curso en ocho bits, los ejercicios de código, Kibi, el curso web gratis de 30 días y la app para Mac y Windows">
         <source src="assets/site/media/pouchbyte-recorrido.mp4" type="video/mp4">
       </video>
     </figure>
@@ -140,8 +140,8 @@
         <li><b>Entra sin cuenta o inicia sesión.</b> Sin cuenta, todo se guarda en tu Mac. Si ya usas el curso web, entra con la misma cuenta y tu progreso común se une.</li>
         <li><b>Sigue gratis, pulsa Probar 7 días gratis</b> o escribe tu código de licencia. A partir de aquí puedes estudiar sin conexión.</li>
       </ol>
-      <div class="req">
-        <p class="req-title">Para ejecutar cada lenguaje</p>
+      <details class="req" open>
+        <summary class="req-title">Para ejecutar cada lenguaje</summary>
         <ul>
           <li><b>Python y JavaScript</b> vienen incluidos.</li>
           <li><b>C++</b> usa las herramientas de Xcode: <span class="cmd"><code id="cmdXcode">xcode-select --install</code><button class="copy" data-copy="cmdXcode" aria-label="Copiar el comando de Xcode">Copiar</button></span></li>
@@ -149,7 +149,7 @@
           <li><b>Rust</b> necesita Rust estable: <span class="cmd"><code id="cmdRust">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code><button class="copy" data-copy="cmdRust" aria-label="Copiar el comando de Rust">Copiar</button></span></li>
         </ul>
         <p class="req-note">En la app, Perfil → Estudiar sin conexión → Comprobar te dice qué falta. Los programas se compilan en una carpeta privada, sin red.</p>
-      </div>
+      </details>
     </div>
 
     <div class="tab-panel install" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
@@ -166,15 +166,15 @@
         <li><b>Entra sin cuenta o inicia sesión.</b> Sin cuenta, todo se guarda en tu equipo. Con la misma cuenta del curso web, tu progreso común se une.</li>
         <li><b>Sigue gratis, pulsa Probar 7 días gratis</b> o escribe tu código de licencia. A partir de aquí puedes estudiar sin conexión.</li>
       </ol>
-      <div class="req">
-        <p class="req-title">Para ejecutar cada lenguaje</p>
+      <details class="req" open>
+        <summary class="req-title">Para ejecutar cada lenguaje</summary>
         <ul>
           <li><b>WebView2 de Microsoft</b> tiene que estar instalado. Windows 11 ya lo trae; en Windows 10 llega con Microsoft Edge o desde <a href="https://developer.microsoft.com/microsoft-edge/webview2/">la página de WebView2</a>.</li>
           <li><b>Python y JavaScript</b> vienen incluidos.</li>
           <li><b>C++, Java y Rust</b> se compilan en contenedores sin red: instala <a href="https://docs.docker.com/desktop/setup/install/windows-install/">Docker Desktop</a> y, en la app, ve a Perfil → Estudiar sin conexión → Descargar compiladores.</li>
         </ul>
         <p class="req-note">Tu progreso se guarda en tu perfil de Windows. Para cambiar de equipo, sincroniza con tu cuenta o exporta una copia en Perfil → Copias locales.</p>
-      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -222,11 +222,11 @@
       <p class="lead-dark">Los primeros 30 días son gratis en la web y en la app. Con Premium, la app continúa donde la web termina: añade Rust, lleva cada curso hasta el día 120 y te deja trabajar en proyectos propios con todo ejecutándose en tu equipo.</p>
     </div>
     <div class="compare-wrap">
-      <table class="compare">
+      <table class="compare" id="compare">
         <caption class="sr">Diferencias entre la app de escritorio y el curso web</caption>
         <thead><tr><th scope="col"><span class="sr">Característica</span></th><th scope="col"><img src="assets/site/img/kibi-web.svg" alt="" width="40" height="40">Curso web: gratis</th><th scope="col" class="col-app"><img src="assets/site/img/kibi-mac.svg" alt="" width="40" height="40">App para Mac y Windows: gratis o Premium</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Precio</th><td>Gratis y sin anuncios</td><td class="col-app">Gratis los días 1 a 30. Premium, 14,99 € en un solo pago, con prueba opcional de 7 días</td></tr>
+          <tr><th scope="row">Precio</th><td>Gratis y sin anuncios</td><td class="col-app">Gratis los días 1 a 30. Premium, 14,99&nbsp;€ en un solo pago, con prueba opcional de 7 días</td></tr>
           <tr><th scope="row">Lenguajes</th><td>Python, JavaScript, Java y C++</td><td class="col-app">Los mismos cuatro gratis. Con Premium, también Rust</td></tr>
           <tr><th scope="row">Días por curso</th><td>30 días, 240 niveles</td><td class="col-app">Los mismos 30 días gratis. Con Premium, 90 más: 120 días, 960 niveles</td></tr>
           <tr><th scope="row">Niveles en total</th><td>960</td><td class="col-app">960 gratis. Con Premium, 4.800</td></tr>
@@ -241,6 +241,7 @@
         </tbody>
       </table>
     </div>
+    <button class="btn btn-line compare-more" id="compareMore" aria-controls="compare" aria-expanded="false" hidden>Ver la comparación completa</button>
   </div>
 </section>
 
@@ -267,7 +268,7 @@
       </article>
       <article class="plan plan-premium">
         <p class="plan-name">Premium</p>
-        <p class="plan-price"><b>14,99 €</b> compra única</p>
+        <p class="plan-price"><b>14,99&nbsp;€</b> compra única</p>
         <ul>
           <li>Todo lo del plan gratis, con tu progreso unido por tu cuenta</li>
           <li>Rust y 120 días por lenguaje: 4.800 niveles</li>
@@ -288,34 +289,40 @@
       </div>
     </div>
 
-    <h3 class="sub">Tipos de licencia Premium</h3>
-    <p class="sub-lead">La licencia Personal es la que compras. Las demás se entregan a quien promociona, escribe sobre PouchByte o colabora en él. Todas desbloquean la app completa; cambian los extras, que nunca dan puntos de liga.</p>
-    <div class="lic-wrap">
-      <table class="lic">
-        <caption class="sr">Qué incluye cada licencia</caption>
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr">Ventaja</span></th>
-            <th scope="col"><img src="assets/site/img/kibi-personal.svg" alt="" width="56" height="56"><span>Personal</span></th>
-            <th scope="col"><img src="assets/site/img/kibi-promo.svg" alt="" width="56" height="56"><span>Promocional</span></th>
-            <th scope="col"><img src="assets/site/img/kibi-prensa.svg" alt="" width="56" height="56"><span>Prensa</span></th>
-            <th scope="col"><img src="assets/site/img/kibi-dev.svg" alt="" width="56" height="56"><span>Desarrollador</span></th>
-            <th scope="col" class="col-fd"><img src="assets/site/img/kibi-founding.svg" alt="" width="56" height="56"><span>Founding Developer</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="how"><th scope="row">Cómo se consigue</th><td>Premium: 14,99 €, compra única</td><td>En acciones promocionales</td><td>Para medios, a petición</td><td>Para quien prueba o colabora, a petición</td><td class="col-fd">Solo por invitación</td></tr>
-          <tr><th scope="row">App completa: 5 lenguajes, 120 días, proyectos y uso sin conexión</th><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">El mismo código en Mac y Windows; tus equipos, en Perfil → Mis equipos</th><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">Banners animados de la licencia</th><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td><span class="yes">Dos</span></td><td class="col-fd"><span class="yes">Los ocho</span></td></tr>
-          <tr><th scope="row">Meta semanal de lecciones con seguimiento</th><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">Tres aureolas para Kibi: Océano, Aurora y Atardecer</th><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">Ficha para capturas, sin datos de tu perfil</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">Cinco plantillas de proyecto editables, una por lenguaje</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="yes">Incluido</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-          <tr><th scope="row">Insignia dorada, ocho banners exclusivos con sello FD, piezas de gala y marco dorado en la vitrina</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="col-fd"><span class="yes">Incluido</span></td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h3 class="sub">Qué incluye la licencia</h3>
+    <p class="sub-lead">Todas desbloquean la app completa: cinco lenguajes, 120 días, proyectos y uso sin conexión. El mismo código vale en Mac y Windows. Los extras nunca dan puntos de liga.</p>
+    <ul class="lics">
+        <li>
+          <img src="assets/site/img/kibi-personal.svg" alt="" width="56" height="56">
+          <div><p class="lic-name">Personal</p><p class="lic-how">La que compras: 14,99&nbsp;€, una sola vez</p></div>
+          <p class="lic-extra">Dos banners animados y una meta semanal de lecciones con seguimiento.</p>
+        </li>
+    </ul>
+    <details class="lic-more">
+      <summary>Otras cuatro licencias, que no se venden</summary>
+      <ul class="lics">
+        <li>
+          <img src="assets/site/img/kibi-promo.svg" alt="" width="56" height="56">
+          <div><p class="lic-name">Promocional</p><p class="lic-how">En acciones promocionales</p></div>
+          <p class="lic-extra">Dos banners animados y tres aureolas para Kibi: Océano, Aurora y Atardecer.</p>
+        </li>
+        <li>
+          <img src="assets/site/img/kibi-prensa.svg" alt="" width="56" height="56">
+          <div><p class="lic-name">Prensa</p><p class="lic-how">Para medios, a petición</p></div>
+          <p class="lic-extra">Dos banners animados y una ficha para capturas, sin datos de tu perfil.</p>
+        </li>
+        <li>
+          <img src="assets/site/img/kibi-dev.svg" alt="" width="56" height="56">
+          <div><p class="lic-name">Desarrollador</p><p class="lic-how">Para quien prueba o colabora, a petición</p></div>
+          <p class="lic-extra">Dos banners animados y cinco plantillas de proyecto editables, una por lenguaje.</p>
+        </li>
+        <li>
+          <img src="assets/site/img/kibi-founding.svg" alt="" width="56" height="56">
+          <div><p class="lic-name">Founding Developer</p><p class="lic-how">Solo por invitación</p></div>
+          <p class="lic-extra">Los extras de todas las demás, insignia dorada, ocho banners exclusivos con sello FD, piezas de gala y marco dorado en la vitrina.</p>
+        </li>
+      </ul>
+    </details>
     <div class="lic-foot">
       <p>Activa o cambia tu licencia en Perfil → Licencia. Si cambias de equipo, Recuperar por cuenta la trae de vuelta.</p>
       <a class="btn btn-line" href="mailto:nibblebytesproyect@gmail.com?subject=Licencia%20de%20PouchByte">Pedir una licencia</a>

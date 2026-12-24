@@ -186,13 +186,24 @@
   const noVideo = () => { ctl.hidden = true; };
   v.addEventListener('error', noVideo, true);
   $('source', v)?.addEventListener('error', noVideo);
-  // Con movimiento reducido no arranca solo.
-  if (reduce.matches) { v.removeAttribute('autoplay'); v.pause(); pau.textContent = 'Reproducir'; pau.setAttribute('aria-pressed', 'true'); }
+  // En el móvil, con ahorro de datos o con movimiento reducido no arranca solo: el vídeo (2,7 MB) no se descarga hasta pulsar.
+  const narrow = matchMedia('(max-width: 640px)').matches;
+  if (reduce.matches || narrow || navigator.connection?.saveData) { pau.textContent = 'Reproducir'; pau.setAttribute('aria-pressed', 'true'); }
   // Fuera de pantalla se pausa (no gasta batería ni CPU).
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) v.pause();
     else if (pau.getAttribute('aria-pressed') !== 'true') v.play().catch(() => { /* el navegador no deja */ });
   }, { threshold: .2 }).observe(v);
+
+  /* ---------- pantallas estrechas: lo largo, plegado ---------- */
+  if (narrow) document.querySelectorAll('.req').forEach(d => { d.open = false; });
+  const more = $('#compareMore');
+  more.hidden = false; // Solo se ve en pantallas estrechas (site.css).
+  more.addEventListener('click', () => {
+    const all = $('#compare').classList.toggle('all');
+    more.setAttribute('aria-expanded', String(all));
+    more.textContent = all ? 'Ver menos' : 'Ver la comparación completa';
+  });
   snd.addEventListener('click', () => {
     const on = v.muted;
     v.muted = !on;
