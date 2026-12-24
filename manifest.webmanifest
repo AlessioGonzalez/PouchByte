@@ -5,8 +5,8 @@
   "start_url": "./curso.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F1F4F2",
-  "theme_color": "#F1F4F2",
+  "background_color": "#EEF3F0",
+  "theme_color": "#08302F",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

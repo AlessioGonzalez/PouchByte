@@ -205,3 +205,12 @@ test('la portada lleva la versión real del curso web en el pie y en sus archivo
   // Cloudflare deja que el navegador guarde el CSS y el JS 4 horas: la versión en la dirección evita mezclar página nueva y estilo viejo.
   for (const f of ['index.html', '404.html']) for (const [, u] of read(f).matchAll(/(?:href|src)="(\/?assets\/site\/[\w-]+\.(?:css|js)[^"]*)"/g)) assert.ok(u.endsWith(`?v=${v}`), `${f}: a ${u} le falta ?v=${v}`);
 });
+
+test('el curso y la portada comparten la paleta de la marca', () => {
+  const token = (css, n) => [...css.matchAll(new RegExp(`--${n}:(#[0-9A-Fa-f]{6})`, 'g'))].map(m => m[1].toUpperCase());
+  const site = read('assets/site/site.css'), app = read('assets/css/app.css');
+  for (const [a, b] of [['petrol-950', 'petrol-950'], ['petrol-900', 'petrol-900'], ['petrol-800', 'petrol-800'], ['petrol-700', 'petrol-700'], ['mint', 'mint'], ['orange', 'cta'], ['orange-600', 'cta-edge'], ['orange-ink', 'cta-ink'], ['paper', 'bg'], ['ink', 'ink'], ['line', 'line']]) {
+    const [color] = token(site, a);
+    assert.ok(color && token(app, b).includes(color), `--${a} de la portada (${color}) no es --${b} en el curso`);
+  }
+});

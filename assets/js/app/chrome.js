@@ -16,8 +16,7 @@ function applyColorScheme() {
   if (S.motion === 'reduce') de.dataset.motion = 'reduce'; else delete de.dataset.motion;
   de.dataset.code = codeThemeOpen(S.codeTheme) ? S.codeTheme : 'ink';
   try { localStorage.setItem('nibble.theme', th); localStorage.setItem('nibble.font', fs); localStorage.setItem('nibble.motion', S.motion === 'reduce' ? 'reduce' : ''); } catch (e) { /* */ }
-  const dark = th === 'dark' || (th === 'auto' && darkMQ && darkMQ.matches);
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = dark ? '#0B0B0D' : '#F6F6F4'; // los fondos --bg del bloque Nibble 5 de app.css
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = '#08302F'; // la placa (--petrol-900): la barra superior del móvil es igual en claro y oscuro
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => applyColorScheme());
 function applyTheme() {
