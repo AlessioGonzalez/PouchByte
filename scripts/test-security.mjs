@@ -75,7 +75,7 @@ test('sin CDN: las páginas, el service worker y la app solo cargan archivos pro
     const ext = [...html.matchAll(/<(script|link)\b(?![^>]*rel="canonical")[^>]*\b(src|href)="(https?:)?\/\/[^"]+"/g)].map(m => m[0]);
     assert.deepEqual(ext, [], `${f} carga archivos de otro dominio`);
     // La portada (index.html) no usa el tema de la app: su primer script es assets/site/early.js.
-    assert.ok(/<script src="assets\/(js\/theme|site\/early)\.js"><\/script>/.test(html), `${f} no carga theme.js ni early.js`);
+    assert.ok(/<script src="assets\/(js\/theme|site\/early)\.js(\?v=[\d.]+)?"><\/script>/.test(html), `${f} no carga theme.js ni early.js`);
     assert.ok(!/<script>(?!<\/script>)/.test(html), `${f} tiene un script en línea (lo bloquearía la CSP)`);
   }
   assert.ok(!/https?:\/\//.test(read('sw.js').replace(/\/\*[\s\S]*?\*\//g, '')), 'sw.js menciona otro dominio');
@@ -199,7 +199,9 @@ test('robots.txt, sitemap.xml y 404.html existen y se publican', () => {
   for (const [, u] of html.matchAll(/(?:href|src)="([^"]+)"/g)) assert.ok(u.startsWith('/') || u.startsWith('#'), `404.html: ${u} no es absoluta`);
 });
 
-test('el pie de la portada dice la versión real del curso web', () => {
+test('la portada lleva la versión real del curso web en el pie y en sus archivos', () => {
   const v = read('assets/js/app.js').match(/const VERSION = '([^']+)'/)[1];
   assert.ok(read('index.html').includes(`curso web ${v}<`), `pon «curso web ${v}» en el pie de index.html`);
+  // Cloudflare deja que el navegador guarde el CSS y el JS 4 horas: la versión en la dirección evita mezclar página nueva y estilo viejo.
+  for (const f of ['index.html', '404.html']) for (const [, u] of read(f).matchAll(/(?:href|src)="(\/?assets\/site\/[\w-]+\.(?:css|js)[^"]*)"/g)) assert.ok(u.endsWith(`?v=${v}`), `${f}: a ${u} le falta ?v=${v}`);
 });
