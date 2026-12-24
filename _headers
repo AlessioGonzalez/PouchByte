@@ -8,7 +8,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  # También para cualquier ruta que no existe (Cloudflare devuelve index.html): solo esta web la puede enmarcar.
+  # También para cualquier ruta que no existe (Cloudflare devuelve 404.html): solo esta web la puede enmarcar.
   # Se suma a las reglas de abajo y gana la más estricta ('none' en las páginas).
   Content-Security-Policy: frame-ancestors 'self'
 
@@ -31,6 +31,12 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 /privacidad.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/404
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/404.html
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 /sandbox

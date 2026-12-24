@@ -58,3 +58,12 @@ test('portada: "Empezar el curso" abre curso.html sin la bienvenida antigua', as
   await expect(page.locator('#landing')).toBeHidden();
   await expect(page.locator('#gateGo')).toBeVisible();
 });
+
+test('una dirección que no existe responde 404 con la página propia', async ({ page }) => {
+  const res = await page.goto('/no/existe');
+  expect(res.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible();
+  expect(await page.locator('img').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('link', { name: 'Volver a la portada' }).click();
+  await expect(page.locator('#top h1')).toBeVisible();
+});

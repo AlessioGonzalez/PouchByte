@@ -35,5 +35,9 @@ createServer(async (req, res) => {
     const gz = /text|javascript|json|svg|manifest/.test(type) && /gzip/.test(req.headers['accept-encoding'] || '');
     res.writeHead(200, Object.assign(headersFor(url), { 'Content-Type': type, 'Cache-Control': 'no-store' }, gz ? { 'Content-Encoding': 'gzip' } : {}));
     res.end(gz ? gzipSync(body) : body);
-  } catch (e) { res.writeHead(404); res.end(); }
+  } catch (e) {
+    // Como Cloudflare Pages: una dirección que no existe responde 404 con 404.html.
+    res.writeHead(404, Object.assign(headersFor(url), { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store' }));
+    res.end(await readFile(path.join(ROOT, '404.html')));
+  }
 }).listen(PORT, '127.0.0.1', () => console.log(`Nibble en http://127.0.0.1:${PORT}`));

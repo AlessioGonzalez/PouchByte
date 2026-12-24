@@ -178,3 +178,28 @@ test('_headers: cada página publicada lleva las cabeceras contra marcos ajenos 
     }
   }
 });
+
+test('el manifiesto es válido y sus iconos existen (la web se puede instalar)', () => {
+  const m = JSON.parse(read('manifest.webmanifest'));
+  assert.ok(m.name && m.display === 'standalone');
+  assert.equal(m.start_url, './curso.html');
+  for (const size of ['192x192', '512x512']) assert.ok(m.icons.some(i => i.sizes === size), `falta el icono ${size}`);
+  for (const i of m.icons) assert.ok(read(i.src).length > 0, `${i.src} está vacío`);
+});
+
+test('robots.txt, sitemap.xml y 404.html existen y se publican', () => {
+  const published = read('.github/workflows/pages.yml').match(/cp -r ([^\n]+) _site\//)[1].split(/\s+/);
+  for (const f of ['404.html', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest']) assert.ok(published.includes(f), `pages.yml no publica ${f}`);
+  assert.match(read('robots.txt'), /^Sitemap: https:\/\/pouchbyte\.com\/sitemap\.xml$/m);
+  const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(urls, ['https://pouchbyte.com/', 'https://pouchbyte.com/curso', 'https://pouchbyte.com/privacidad']);
+  // La 404 se sirve en cualquier ruta (/a/b/c): sus archivos y enlaces tienen que empezar por /.
+  const html = read('404.html');
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  for (const [, u] of html.matchAll(/(?:href|src)="([^"]+)"/g)) assert.ok(u.startsWith('/') || u.startsWith('#'), `404.html: ${u} no es absoluta`);
+});
+
+test('el pie de la portada dice la versión real del curso web', () => {
+  const v = read('assets/js/app.js').match(/const VERSION = '([^']+)'/)[1];
+  assert.ok(read('index.html').includes(`curso web ${v}<`), `pon «curso web ${v}» en el pie de index.html`);
+});
