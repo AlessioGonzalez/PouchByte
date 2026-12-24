@@ -1367,6 +1367,7 @@ h2{font-weight:650;letter-spacing:-.02em}
 .gate-terms input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--brand)}
 .gate-terms a{color:var(--lang-text);font-weight:600}
 .gate .note{margin:0;font-size:.8125rem}
+.gate-try{display:inline-flex;align-items:center;min-height:44px;color:var(--lang-text);font-weight:700}
 .delin{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:600 1rem var(--f-mono);letter-spacing:.06em}
 
 /* Revisión: los botones de acierto y fallo cambian de color sin transición (del azul al rojo pasaba por morado),
@@ -1525,4 +1526,12 @@ h1{font-weight:800}
     background:var(--petrol-900);color:var(--ink);border-bottom-color:var(--line)}
   .bottomnav{background:var(--petrol-900)}
   .bottomnav .navbtn.on{color:var(--mint)}
+}
+
+/* En móvil el registro va debajo del botón: con su aire y a todo el ancho. */
+@media (max-width:700px){
+  .hero-visual{justify-self:stretch;margin-top:12px}
+  .hero .register{width:100%}
+  .hero .reg-leds{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .hero .led i{width:clamp(18px,5.6vw,22px);height:clamp(18px,5.6vw,22px)}
 }

@@ -70,7 +70,7 @@ test('una dirección que no existe responde 404 con la página propia', async ({
 
 test('portada: en el móvil no se descarga el vídeo y lo largo va plegado', async ({ page }) => {
   const movil = page.viewportSize().width <= 640, videos = [];
-  page.on('request', r => { if (r.url().endsWith('.mp4')) videos.push(r.url()); });
+  page.on('request', r => { if (r.url().includes('.mp4')) videos.push(r.url()); });
   await page.goto('/');
   await expect(page.locator('#top h1')).toHaveCSS('opacity', '1');
   const rows = page.locator('#compare tbody tr'), more = page.locator('#compareMore'), req = page.locator('#p-mac .req');
@@ -97,4 +97,30 @@ test('portada: a la vista, la licencia que se compra; las otras cuatro, al despl
   await expect(page.locator('.lic-name:visible')).toHaveText(['Personal']);
   await page.locator('.lic-more summary').click();
   await expect(page.locator('.lic-name:visible')).toHaveCount(5);
+});
+
+test('edad: la lección de muestra se puede probar antes, sin guardar nada', async ({ page }) => {
+  await page.goto('/curso.html');
+  await page.locator('.gate-try').click();
+  await expect(page).toHaveURL(/\/#lesson$/);
+  await expect(page.locator('#lesson')).toBeInViewport();
+  await page.locator('#qOpts .opt').filter({ hasText: exact('Hola, Kibi') }).click();
+  await expect(page.locator('#byte span.on')).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem('nibble.gate'))).toBeNull();
+  // Entrar al curso sigue pidiendo la edad.
+  await page.goto('/curso.html');
+  await expect(page.locator('#gateGo')).toBeVisible();
+});
+
+test('portada: en el móvil lo largo va plegado y al ensanchar no se pierde nada', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const pasos = page.locator('#p-mac .steps');
+  await expect(pasos).toBeHidden();
+  await page.locator('#p-mac .fold > summary').click();
+  await expect(pasos).toBeVisible();
+  await page.locator('#p-mac .fold > summary').click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(pasos).toBeVisible();
+  await expect(page.locator('.fold > summary').first()).toBeHidden();
 });

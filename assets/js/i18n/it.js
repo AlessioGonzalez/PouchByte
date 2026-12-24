@@ -726,6 +726,7 @@ window.I18N.add('it', {
   "gate.privacy": "informativa sulla privacy",
   "gate.go": "Inizia",
   "gate.note": "Salviamo solo che hai almeno {n} anni, mai la tua età.",
+  "gate.try": "Prova prima una lezione (in spagnolo)",
   "data.title": "Scarica i miei dati",
   "data.desc": "Un file JSON con i tuoi progressi, la cronologia dei livelli, i suggerimenti e il profilo di lega.",
   "data.descLocal": "Un file JSON con i progressi salvati in questo browser.",

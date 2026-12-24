@@ -186,7 +186,7 @@
   const noVideo = () => { ctl.hidden = true; };
   v.addEventListener('error', noVideo, true);
   $('source', v)?.addEventListener('error', noVideo);
-  // En el móvil, con ahorro de datos o con movimiento reducido no arranca solo: el vídeo (2,7 MB) no se descarga hasta pulsar.
+  // En el móvil, con ahorro de datos o con movimiento reducido no arranca solo: el vídeo no se descarga hasta pulsar.
   const narrow = matchMedia('(max-width: 640px)').matches;
   if (reduce.matches || narrow || navigator.connection?.saveData) { pau.textContent = 'Reproducir'; pau.setAttribute('aria-pressed', 'true'); }
   // Fuera de pantalla se pausa (no gasta batería ni CPU).
@@ -196,7 +196,9 @@
   }, { threshold: .2 }).observe(v);
 
   /* ---------- pantallas estrechas: lo largo, plegado ---------- */
-  if (narrow) document.querySelectorAll('.req').forEach(d => { d.open = false; });
+  if (narrow) document.querySelectorAll('.req, .fold').forEach(d => { d.open = false; });
+  // Al ensanchar, el título de .fold desaparece (site.css): su contenido tiene que quedar abierto.
+  matchMedia('(min-width: 641px)').addEventListener('change', e => { if (e.matches) document.querySelectorAll('.fold').forEach(d => { d.open = true; }); });
   const more = $('#compareMore');
   more.hidden = false; // Solo se ve en pantallas estrechas (site.css).
   more.addEventListener('click', () => {

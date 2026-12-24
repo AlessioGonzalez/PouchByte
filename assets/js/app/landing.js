@@ -197,6 +197,8 @@ function gateOk() {
 }
 // Rango de "jugador" según la edad: solo decoración.
 const gateRank = a => (a < MIN_AGE ? 'gate.locked' : a < 18 ? 'gate.r1' : a < 30 ? 'gate.r2' : a < 60 ? 'gate.r3' : 'gate.r4');
+// Instalada como app, la portada reenvía aquí (early.js): el enlace a la lección de muestra no llevaría a ninguna parte.
+const INSTALLED = matchMedia('(display-mode: standalone)').matches;
 function ageGate() {
   return new Promise(resolve => {
     const el = document.createElement('div'), link = (h, k) => `<a href="${h}" target="_blank" rel="noopener">${t(k)}</a>`;
@@ -210,7 +212,8 @@ function ageGate() {
       <p class="gate-msg" id="gateMsg" role="status"></p>
       <label class="gate-terms"><input type="checkbox" id="gateTerms"><span>${t('gate.accept', { p: link('privacidad.html', 'gate.privacy') })}</span></label>
       <button class="btn primary big block" id="gateGo" type="button" disabled>${t('gate.go')}</button>
-      <p class="note">${t('gate.note', { n: MIN_AGE })}</p></div>`;
+      <p class="note">${t('gate.note', { n: MIN_AGE })}</p>
+      ${INSTALLED ? '' : `<a class="gate-try" href="./#lesson">${t('gate.try')}</a>`}</div>`;
     document.body.appendChild(el);
     const r = el.querySelector('#gateAge'), box = el.querySelector('#gateTerms'), go = el.querySelector('#gateGo');
     let moved = false, mood = 'idle';

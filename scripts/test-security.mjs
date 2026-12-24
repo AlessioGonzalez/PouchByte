@@ -203,7 +203,7 @@ test('la portada lleva la versión real del curso web en el pie y en sus archivo
   const v = read('assets/js/app.js').match(/const VERSION = '([^']+)'/)[1];
   assert.ok(read('index.html').includes(`curso web ${v}<`), `pon «curso web ${v}» en el pie de index.html`);
   // Cloudflare deja que el navegador guarde el CSS y el JS 4 horas: la versión en la dirección evita mezclar página nueva y estilo viejo.
-  for (const f of ['index.html', '404.html']) for (const [, u] of read(f).matchAll(/(?:href|src)="(\/?assets\/site\/[\w-]+\.(?:css|js)[^"]*)"/g)) assert.ok(u.endsWith(`?v=${v}`), `${f}: a ${u} le falta ?v=${v}`);
+  for (const f of ['index.html', '404.html']) for (const [, u] of read(f).matchAll(/(?:href|src)="(\/?assets\/site\/(?:media\/)?[\w-]+\.(?:css|js|mp4)[^"]*)"/g)) assert.ok(u.endsWith(`?v=${v}`), `${f}: a ${u} le falta ?v=${v}`);
 });
 
 test('el curso y la portada comparten la paleta de la marca', () => {
