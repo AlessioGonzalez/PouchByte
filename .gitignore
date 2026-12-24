@@ -1,5 +1,6 @@
 node_modules/
 _site/
+_prueba/
 .DS_Store
 Thumbs.db
 .legacy/

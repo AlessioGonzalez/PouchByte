@@ -895,7 +895,6 @@ window.I18N.add('en', {
   "faq.a5": "Yes. What you have opened stays saved in your browser, and from your profile you can download a whole course (Python included) to use it offline. With an account, your progress syncs when you are back online.",
   "faq.q6": "How much time do I need a day?",
   "faq.a6": "A level takes about 3 minutes. You choose your daily goal, from 5 to 20 minutes.",
-  "land.credit": "The 30-day challenge format is inspired by community challenges such as Asabeneh's 30 Days Of Python. PouchByte’s syllabus, lessons and exercises are its own.",
   "land.free": "Free and ad-free.",
   "land.foot": "© 2026 PouchByte. All rights reserved.",
   "auth.err.short": "The password must be at least 8 characters long.",

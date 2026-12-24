@@ -92,6 +92,15 @@ test('portada: en el móvil no se descarga el vídeo y lo largo va plegado', asy
   await expect(rows.last()).toBeVisible();
 });
 
+test('portada: la licencia se pide por correo (tarjeta Premium, pie de licencias y dudas)', async ({ page }) => {
+  await page.goto('/#licencias');
+  const mail = 'mailto:pouchbyte@gmail.com?subject=Licencia%20de%20PouchByte';
+  await expect(page.locator('.plan-mail')).toContainText('Para obtener la licencia, escríbenos a pouchbyte@gmail.com');
+  for (const a of ['.plan-mail a', '.lic-foot p a', '.lic-foot .btn']) await expect(page.locator(a)).toHaveAttribute('href', mail);
+  await page.getByText('¿Cómo consigo la licencia Premium?').click();
+  await expect(page.locator('.faq details[open] a')).toHaveAttribute('href', mail);
+});
+
 test('portada: a la vista, la licencia que se compra; las otras cuatro, al desplegar', async ({ page }) => {
   await page.goto('/#licencias');
   await expect(page.locator('.lic-name:visible')).toHaveText(['Personal']);
@@ -110,6 +119,21 @@ test('edad: la lección de muestra se puede probar antes, sin guardar nada', asy
   // Entrar al curso sigue pidiendo la edad.
   await page.goto('/curso.html');
   await expect(page.locator('#gateGo')).toBeVisible();
+});
+
+test('edad: en la primera visita se pide sin esperar a la conexión con las cuentas', async ({ page }) => {
+  let soltar; const espera = new Promise(r => { soltar = r; });
+  await page.route('**/assets/js/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: "window.SINTAXIS_CONFIG={supabaseUrl:'https://prueba.supabase.co',supabaseAnonKey:'prueba'};" }));
+  await page.route('**/assets/vendor/supabase-js*', async r => { await espera; await r.abort(); });
+  await page.route('https://prueba.supabase.co/**', r => r.abort());
+  await page.goto('/curso.html', { waitUntil: 'commit' });
+  await page.locator('#gateAge').fill('20');
+  await page.locator('#gateTerms').check();
+  await page.locator('#gateGo').click();
+  await expect(page.locator('.gate')).toHaveCount(0);
+  soltar();
+  await expect(page.locator('#shell')).toBeVisible();
+  await expect(page.locator('.gate')).toHaveCount(0);
 });
 
 test('portada: en el móvil lo largo va plegado y al ensanchar no se pierde nada', async ({ page }) => {

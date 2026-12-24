@@ -1,5 +1,5 @@
 # Cómo avisar de un fallo de seguridad en PouchByte: escribe a Contact con el asunto «Seguridad».
-Contact: mailto:nibblebytesproyect@gmail.com
+Contact: mailto:pouchbyte@gmail.com
 Expires: 2027-11-27T00:00:00.000Z
 Preferred-Languages: es, en
 Canonical: https://pouchbyte.com/.well-known/security.txt

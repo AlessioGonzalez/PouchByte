@@ -6,7 +6,8 @@ import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+// SITE=_site sirve otra carpeta: la copia ya unida con scripts/build-site.mjs.
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', process.env.SITE || '');
 const PORT = +process.env.PORT || 4173;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2',

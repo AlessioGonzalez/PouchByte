@@ -895,7 +895,6 @@ window.I18N.add('es', {
   "faq.a5": "Sí. Lo que ya has abierto queda guardado en tu navegador, y desde tu perfil puedes descargar un curso entero (con Python incluido) para usarlo sin internet. Con cuenta, el progreso se sincroniza al volver la conexión.",
   "faq.q6": "¿Cuánto tiempo necesito al día?",
   "faq.a6": "Un nivel dura unos 3 minutos. Tú eliges la meta diaria, de 5 a 20 minutos.",
-  "land.credit": "El formato de reto de 30 días se inspira en retos de la comunidad como 30 Days Of Python, de Asabeneh. El temario, las lecciones y los ejercicios de PouchByte son propios.",
   "land.free": "Gratis y sin anuncios.",
   "land.foot": "© 2026 PouchByte. Todos los derechos reservados.",
   "auth.err.short": "La contraseña debe tener al menos 8 caracteres.",

@@ -1,6 +1,6 @@
 # Qué hacer si algo va mal
 
-Guía de una página para incidentes de seguridad o pérdida de datos en Nibble. Contacto público: nibblebytesproyect@gmail.com (ver `SECURITY.md`).
+Guía de una página para incidentes de seguridad o pérdida de datos en Nibble. Contacto público: pouchbyte@gmail.com (ver `SECURITY.md`).
 
 ## 1. Una clave se ha filtrado
 

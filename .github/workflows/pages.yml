@@ -77,6 +77,14 @@ jobs:
       - name: Pruebas de interfaz
         run: npm run e2e
 
+      # Los mismos recorridos con el curso unido, que es lo que se publica (scripts/build-site.mjs).
+      - name: Pruebas de interfaz con el curso unido
+        run: |
+          mkdir -p _prueba
+          cp -r *.html manifest.webmanifest sw.js _headers assets content _prueba/
+          node scripts/build-site.mjs _prueba
+          SITE=_prueba npm run e2e -- --project movil-375
+
       - name: Configurar Supabase
         if: ${{ vars.SUPABASE_URL != '' && vars.SUPABASE_ANON_KEY != '' }}
         env:
@@ -105,6 +113,8 @@ jobs:
           # Los logos de marca (assets/brand) no los usa ninguna página publicada.
           rm -rf _site/assets/brand
           touch _site/.nojekyll
+          # Junta y comprime los scripts del curso: en el móvil tarda menos en abrir.
+          node scripts/build-site.mjs _site
 
       # Cloudflare Pages (proyecto "pouchbyte", dominio pouchbyte.com). La primera vez crea el proyecto;
       # si ya existe, ese paso falla sin importar y se sigue con la subida.

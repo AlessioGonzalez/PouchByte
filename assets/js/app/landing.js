@@ -9,6 +9,12 @@ const SNIPS = {
   cpp: ['int bits = 4;', 'std::cout << "nibble = " << bits << " bits";'],
 };
 let typerTimer = null;
+// Nadie ha entrado aún desde este navegador (sin bienvenida vista, sesión guardada ni vuelta de Google o del correo).
+function firstVisit() {
+  if (location.hash === '#inicio' || seenLanding() || Store.guestMode()) return false;
+  if (/(access_token|refresh_token|error_description|error_code|code)=/.test(location.hash + location.search)) return false;
+  try { return !Object.keys(localStorage).some(k => k.startsWith('sb-')); } catch (e) { return false; }
+}
 function seenLanding() { try { return !!localStorage.getItem(SEEN); } catch (e) { return true; } }
 // Enlaces a la política de privacidad y a las condiciones de uso (páginas en español).
 const legalLinks = () => `<a href="privacidad.html">${t('legal.privacy')}</a>`;
@@ -47,7 +53,7 @@ function renderLanding() {
    <section class="lsec reveal"><p class="eyebrow">${t('land.faqTag')}</p><h2>${t('land.faqTitle')}</h2><div class="faq">${[1, 2, 3, 4, 5, 6].map(n => `<details><summary>${t('faq.q' + n)}</summary><p>${t('faq.a' + n + (n === 2 && Store.configured ? 'acc' : ''))}</p></details>`).join('')}</div></section>
    <section class="lsec lfinal reveal">${kibi('happy', 96)}<h2>${t('land.finalTitle')}</h2>${startBtn}</section>
    </main>
-   <footer class="lfoot"><p>${t('land.foot')}</p><p>${t('land.credit')}</p><p>${legalLinks()}</p></footer>`;
+   <footer class="lfoot"><p>${t('land.foot')}</p><p>${legalLinks()}</p></footer>`;
   const io = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('#landing .reveal').forEach(el => (io ? io.observe(el) : el.classList.add('in')));
   startTyper();
@@ -284,7 +290,10 @@ async function boot() {
     }
     if (ev === 'signedout' && !$('#shell').hidden) { S = Store.state; LG = { st: 'idle' }; showAuth(); }
   });
-  const r = await Store.init();
+  // En la primera visita, la pantalla de edad no espera a la conexión: se ve mientras se prepara la cuenta.
+  const qs = new URLSearchParams(location.search), pick = qs.get('empezar'), first = firstVisit();
+  if (first && qs.has('empezar')) history.replaceState(null, '', location.pathname + location.hash);
+  const [r] = await Promise.all([Store.init(), first && !gateOk() ? ageGate() : null]);
   S = Store.state;
   // Vuelta de Google o de un enlace de correo: muestra el error si lo hay y quita los datos de la URL.
   const back = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.slice(1));
@@ -295,7 +304,6 @@ async function boot() {
   // La presentación vive ahora en la portada (index.html). Desde ella, "Empezar el curso" llega con ?empezar
   // o ?empezar=python; quien abre curso.html por primera vez también entra directo (su bienvenida antigua solo
   // queda en curso.html#inicio).
-  const qs = new URLSearchParams(location.search), pick = qs.get('empezar');
   if (qs.has('empezar')) history.replaceState(null, '', location.pathname + location.hash);
   if (location.hash === '#inicio') { await useLocale(S.locale || loc); showLanding(); return; }
   if (!Store.user && (Store.guestMode() || qs.has('empezar') || !seenLanding()) && !authMsg) { await useLocale(S.locale || loc); await leaveLanding('start', pick); return; }
